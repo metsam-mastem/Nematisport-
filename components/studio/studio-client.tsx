@@ -128,6 +128,8 @@ const labels = {
 export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }) {
   const isFa = locale === "fa";
   const t = labels[locale];
+  const firebaseMode = process.env.NEXT_PUBLIC_STUDIO_PROVIDER === "firebase";
+  const firebaseConfig = isFirebaseStudioConfigured();
   const [role, setRole] = useState<Role>("general");
   const [accessCode, setAccessCode] = useState("");
   const [format, setFormat] = useState<Format>("conversation");
@@ -142,10 +144,19 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
   const [firebaseAuthLoading, setFirebaseAuthLoading] = useState(true);
   const [operatorEmail, setOperatorEmail] = useState("");
   const [operatorPassword, setOperatorPassword] = useState("");
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [firebaseAuthLoading, setFirebaseAuthLoading] = useState(true);
+  const [operatorEmail, setOperatorEmail] = useState("");
+  const [operatorPassword, setOperatorPassword] = useState("");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const latestAnswer = useMemo(() => [...messages].reverse().find((item) => item.role === "model")?.text ?? "", [messages]);
 
   useEffect(() => {
+    if (firebaseMode) {
+      setProviderReady(firebaseConfig.configured);
+      setModel(firebaseConfig.model);
+      return;
+    }
     let active = true;
     fetch("/api/studio/chat", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("status_unavailable")))
@@ -156,20 +167,76 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
       })
       .catch(() => { if (active) setProviderReady(false); });
     return () => { active = false; };
-  }, []);
+  }, [firebaseMode, firebaseConfig.configured, firebaseConfig.model]);
+
+  useEffect(() => {
+    if (!firebaseMode || !firebaseConfig.configured) {
+      setFirebaseAuthLoading(false);
+      return;
+    }
+    try {
+      return observeFirebaseStudioAuth((user) => {
+        setFirebaseUser(user);
+        setFirebaseAuthLoading(false);
+      });
+    } catch {
+      setFirebaseAuthLoading(false);
+      setError(t.firebaseSetup);
+    }
+  }, [firebaseMode, firebaseConfig.configured, t.firebaseSetup]);
+
+  async function signInOperator(event: FormEvent) {
+    event.preventDefault();
+    if (!operatorEmail.trim() || !operatorPassword) {
+      setError(t.authRequired);
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      await signInFirebaseStudio(operatorEmail, operatorPassword);
+      setOperatorPassword("");
+    } catch {
+      setError(t.authError);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signOutOperator() {
+    try {
+      await signOutFirebaseStudio();
+      setMessages([]);
+      setError("");
+    } catch {
+      setError(t.authError);
+    }
+  }
 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
     const message = input.trim();
     if (!message || busy) return;
-    if (firebaseMode && !firebaseUser) { setError(t.authRequired); return; }
-    if (!firebaseMode && !accessCode.trim()) { setError(t.accessRequired); return; }
+    if (firebaseMode && !firebaseUser) {
+      setError(t.authRequired);
+      return;
+    }
+    if (!firebaseMode && !accessCode.trim()) {
+      setError(t.accessRequired);
+      return;
+    }
     const history = messages.slice(-8).map((item) => ({ role: item.role, text: item.text }));
     setMessages((current) => [...current, { role: "user", text: message }]);
     setInput("");
     setBusy(true);
     setError("");
     try {
+      if (firebaseMode) {
+        const result = await generateFirebaseStudioResponse({ message, role, format, history });
+        setMessages((current) => [...current, { role: "model", text: result.text, toolsUsed: result.toolsUsed }]);
+        setModel(result.model);
+        return;
+      }
       const response = await fetch("/api/studio/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-studio-access-code": accessCode },
@@ -182,8 +249,9 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
       }
       setMessages((current) => [...current, { role: "model", text: result.text, toolsUsed: Number(result.toolsUsed ?? 0) }]);
       setModel(result.model ?? "");
-    } catch {
-      setError(t.error);
+    } catch (caught) {
+      const code = caught instanceof Error ? caught.message : "";
+      setError(code === "firebase_studio_auth_required" ? t.authRequired : code === "firebase_studio_not_configured" ? t.firebaseSetup : t.error);
     } finally {
       setBusy(false);
     }
@@ -274,7 +342,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
     <main className={isFa ? "studio-shell studio-fa" : "studio-shell studio-en"} dir={isFa ? "rtl" : "ltr"} lang={isFa ? "fa-IR" : "en"}>
       <header className="studio-header">
         <a className="studio-brand" href={isFa ? "/" : "/en"}><span className="studio-mark">N<span>•</span></span><span>NEMATI<span>SPORT</span><small>APPAREL / PRINT</small></span></a>
-        <div className="studio-header-actions">{firebaseMode && firebaseUser && <><span className="studio-user-email">{firebaseUser.email}</span><button type="button" onClick={signOutOperator}>{t.signOut}</button></>}<a href={isFa ? "/en/studio" : "/studio"}>{isFa ? "EN" : "FA"} ↗</a><a href={isFa ? "/" : "/en"}>{isFa ? "وب‌سایت" : "Website"} ↗</a></div>
+        <div className="studio-header-actions">{firebaseMode && firebaseUser && <><span className="studio-user-email">{firebaseUser.email}</span><button type="button" onClick={signOutOperator}>{t.signOut}</button></>}{firebaseMode && firebaseUser && <><span className="studio-user-email">{firebaseUser.email}</span><button type="button" onClick={signOutOperator}>{t.signOut}</button></>}<a href={isFa ? "/en/studio" : "/studio"}>{isFa ? "EN" : "FA"} ↗</a><a href={isFa ? "/" : "/en"}>{isFa ? "وب‌سایت" : "Website"} ↗</a></div>
       </header>
 
       <section className="studio-intro">
@@ -299,8 +367,8 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
       ) : <div className="studio-workspace">
         <aside className="studio-sidebar">
           <div className="studio-field-label">{t.role}</div>
-          <label className="studio-field-label" htmlFor="studio-access-code">{t.accessCode}</label>
-          <input id="studio-access-code" className="studio-access-input" type="password" autoComplete="off" value={accessCode} onChange={(event) => setAccessCode(event.target.value)} placeholder={t.accessPlaceholder} />
+          {!firebaseMode && <><label className="studio-field-label" htmlFor="studio-access-code">{t.accessCode}</label>
+          <input id="studio-access-code" className="studio-access-input" type="password" autoComplete="off" value={accessCode} onChange={(event) => setAccessCode(event.target.value)} placeholder={t.accessPlaceholder} /></>}
           <div className="studio-role-list">
             {roles.map((item) => (
               <button key={item.id} className={role === item.id ? "studio-role active" : "studio-role"} onClick={() => setRole(item.id)} type="button">
