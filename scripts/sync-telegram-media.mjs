@@ -32,6 +32,7 @@ for (const item of manifest.items) {
   item.localAssets = localAssets;
 }
 
+manifest.source.note = 'Original Telegram CDN URLs are retained as provenance; verified local copies are stored under public/media/products/telegram and referenced through localAssets.';
 manifest.source.binaryMirrorUpdatedAt = new Date().toISOString();
 manifest.source.binaryMirrorStatus = 'verified';
 manifest.source.binaryMirrorCount = mirrored;
