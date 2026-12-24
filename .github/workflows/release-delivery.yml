@@ -65,12 +65,14 @@ jobs:
           const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
           const ref = process.env.GITHUB_REF || '';
           const tag = ref.startsWith('refs/tags/') ? ref.slice('refs/tags/'.length) : null;
+          let packageLockTracked = false;
+          try { execFileSync('git', ['ls-files', '--error-unmatch', 'package-lock.json'], { encoding: 'utf8' }); packageLockTracked = true; } catch {}
           const manifest = {
             schemaVersion: '1.0.0',
             product: 'Nematisport Platform',
             release: { tag, commit: sha, branch: process.env.GITHUB_REF_NAME || null },
             runtime: { node: process.version, npm: execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim(), target: 'linux-arm64-glibc' },
-            application: { name: pkg.name, version: pkg.version, framework: 'Next.js standalone', packageLockPresent: fs.existsSync('package-lock.json') },
+            application: { name: pkg.name, version: pkg.version, framework: 'Next.js standalone', packageLockPresent: packageLockTracked },
             verification: { unitTests: 'PASS', typecheck: 'PASS', productionBuild: 'PASS', sbom: 'GENERATED' },
             artifacts: [
               { path: 'nematisport-local-runtime-linux-arm64.tar.gz', mediaType: 'application/gzip', purpose: 'Standalone Node.js runtime for ARM64 Debian proot on Android' },
