@@ -25,25 +25,30 @@ Official Build Mode documentation describes prompt-to-app generation for:
 - Server-side secrets, npm packages, Firebase Firestore/Auth, and Workspace integrations.
 - GitHub two-way sync, ZIP export, Cloud Run deployment and a conflict-resolution UI.
 
-Useful visual/product patterns surfaced in the AI Studio gallery and start page include:
-- Ecommerce storefront (product gallery, cart, checkout).
-- SaaS/admin dashboard (roles, billing and audit-log pattern).
-- Small-business and service landing pages.
-- Portfolio and event pages.
+### 2.1 Template findings
 
-Use these as interface and flow references, not as evidence that the generated app has production-grade commerce or security.
+The current official template gallery includes a particularly relevant **Editorial fashion store** starter (24 sample products, lookbook, search and checkout). Other useful starters include:
+- Sales pipeline CRM with Kanban stages, forecasts and deal records.
+- Client portal with milestones, approvals, files and invoices.
+- Executive analytics dashboard with retention, funnels and reports.
+- Subscription billing dashboard with invoices, plans and dunning.
 
-### 2.1 AI Studio use cases for this repository
+These are valuable as UI/workflow references for storefront, CRM, approvals and dashboards. They are demo starters, not production-ready commerce or security systems; sample product facts and transaction flows must be replaced with verified Nematisport data and server-side business rules.
+
+Useful broader gallery categories include ecommerce, SaaS/admin dashboards, small-business/service pages, portfolios and event pages.
+
+### 2.2 AI Studio use cases for this repository
 
 | Nematisport gap | AI Studio experiment | Acceptance gate before adoption |
 |---|---|---|
+| Storefront UX | Remix the Editorial fashion store, replace its lookbook/product presentation with sports/combat apparel collections | Product facts come from SQLite; variant and availability validation is server-side |
 | Admin/catalogue UX | Generate product editor, variant matrix, media provenance and review queue | Existing SQLite schema remains authoritative; server-side validation and RBAC tests |
-| Quotation flow | Generate a guided sportswear/printing enquiry form and quote preview | Quote data contract, consent, validation and audit trail |
+| CRM/quotation | Remix Sales pipeline CRM / Client portal patterns for enquiries, quote revisions and approvals | Quote data contract, consent, validation and audit trail |
 | Operations dashboard | Prototype order, production and print-job dashboards | Values derive from database queries; no mock/demo values in production |
 | AI assistant | Prototype function-calling tools for read-only catalogue and order lookups | Allowlist tools, role checks, bounded context, no autonomous price/stock mutation |
 | Android UX | Prototype a native Kotlin/Compose shell only if a real native requirement appears | Compare maintenance cost with current installable PWA + Termux runtime |
 
-### 2.2 Safe integration rules
+### 2.3 Safe integration rules
 
 - Import or connect only to a dedicated development branch/workspace first. Do not point an agent at `main` for unconstrained edits.
 - Make a clean Git backup before linking or changing sync settings. Official documentation supports two-way sync; community support threads also document cases where a disconnected workspace cannot be re-linked to the old repository. Treat sync as a convenience, not a backup.
@@ -158,6 +163,7 @@ Do not mix stock ledger movements with creative assets, or quote drafts with acc
 
 ### Google AI Studio
 - Build Mode: https://ai.google.dev/gemini-api/docs/aistudio-build-mode
+- Official starter templates: https://aistudio.google.com/templates
 - Gemini platform Studio overview: https://docs.cloud.google.com/gemini/platform/studio
 - Studio capabilities: https://docs.cloud.google.com/gemini/platform/studio/capabilities
 - Function calling: https://docs.cloud.google.com/gemini/platform/models/tools/function-calling
