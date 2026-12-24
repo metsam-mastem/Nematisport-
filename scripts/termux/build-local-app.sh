@@ -2,6 +2,7 @@
 set -euo pipefail
 PROJECT_DIR="${HOME}/projects/Nematisport-"
 ARTIFACT_DIR="${HOME}/.local/share/nematisport/artifacts"
+RUNTIME_DIR="${HOME}/.local/share/nematisport/runtime"
 if [ ! -f "${PROJECT_DIR}/package.json" ]; then echo "Clone Nematisport- into ~/projects first."; exit 1; fi
 proot-distro login debian --bind "${HOME}:${HOME}" -- bash -lc "
 set -euo pipefail
@@ -16,7 +17,8 @@ npm run build
 mkdir -p .next/standalone/.next/static .next/standalone/public
 cp -a .next/static/. .next/standalone/.next/static/
 cp -a public/. .next/standalone/public/
-mkdir -p '${ARTIFACT_DIR}'
+mkdir -p '${ARTIFACT_DIR}' '${RUNTIME_DIR}'
+cp -a .next/standalone/. '${RUNTIME_DIR}/'
 tar -czf '${ARTIFACT_DIR}/nematisport-local-runtime-arm64.tar.gz' -C .next/standalone .
 sha256sum '${ARTIFACT_DIR}/nematisport-local-runtime-arm64.tar.gz' > '${ARTIFACT_DIR}/nematisport-local-runtime-arm64.tar.gz.sha256'
 "
