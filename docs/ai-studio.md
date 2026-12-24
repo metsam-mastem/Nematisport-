@@ -60,7 +60,7 @@ Never put a Gemini API key, Firebase Admin private key, or App Check debug token
 
 ## Local development
 
-For local development, use a Firebase App Check debug provider and register its debug token in the Firebase Console. Keep debug tokens out of source control and production. The production implementation always expects a valid reCAPTCHA Enterprise site key.
+For local development, set `NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG=true` in an untracked local environment file. The SDK will emit a debug token; register it in the Firebase Console and keep it out of source control and production. The production implementation always expects a valid reCAPTCHA Enterprise site key.
 
 ## Legacy fallback
 
