@@ -172,7 +172,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
           <div className="section-head"><div><div className="eyebrow"><span className="eyebrow-line" />{t.productsLabel}</div><h2>{t.productsTitle}</h2></div><p>{t.productsText}</p></div>
           <div className="product-grid">
             {productVisuals.map((product, i) => <article className="product-card" key={product.code}>
-              <Link href={`${isFa ? "/store" : "/en/store"}?product=${product.code}`} className={`product-visual product-photo ${product.className}`} aria-label={isFa ? `مشاهده محصول ${product.labelFa}` : `Explore product ${product.code}`}>
+              <Link href={isFa ? `/products/${product.code}` : `/en/products/${product.code}`} className={`product-visual product-photo ${product.className}`} aria-label={isFa ? `مشاهده محصول ${product.labelFa}` : `Explore product ${product.code}`}>
                 <img src={product.image} alt={isFa ? product.labelFa : product.labelEn} loading="lazy" decoding="async" />
                 <span className="product-code">NEMATI / #{product.code}</span>
                 <span className="product-brand">{product.brand}</span>
