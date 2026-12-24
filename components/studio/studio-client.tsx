@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useRef, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 type Role = "general" | "sales" | "product" | "production" | "marketing" | "operations";
 type Format = "conversation" | "product_copy" | "quotation_draft" | "technical_brief" | "social_post" | "production_checklist";
@@ -61,7 +61,7 @@ const labels = {
     error: "پاسخ دریافت نشد. اتصال، سهمیه Gemini و پیکربندی کلید را بررسی کنید.",
     setup: "برای فعال‌سازی، GEMINI_API_KEY باید در متغیرهای محیطی محرمانه Vercel ثبت شود.",
     unavailable: "قابلیت تشخیص گفتار به مرورگر یا زبان دستگاه وابسته است.",
-    new: "گفت‌وگوی جدید",
+    new: "گفت‌وگوی جدید",\n    connected: "اتصال آماده",\n    notConnected: "کلید Gemini تنظیم نشده",\n    quota: "سهمیه Gemini تمام شده یا محدودیت نرخ اعمال شده است.",\n    throttled: "تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید.",
     exportChat: "دریافت کل گفت‌وگو",
     starters: ["برای یک سفارش عمده لباس رزمی، اطلاعات لازم برای پیش‌فاکتور را استخراج کن.", "برای یک محصول ورزشی، محتوای کامل صفحه محصول بنویس.", "برای سفارش چاپ DTF، چک‌لیست فنی و کنترل کیفیت بساز."],
   },
@@ -91,7 +91,7 @@ const labels = {
     error: "No response. Check connectivity, Gemini quota and API key configuration.",
     setup: "Set GEMINI_API_KEY as a server-only Vercel environment variable to activate the Studio.",
     unavailable: "Speech recognition depends on browser and device language support.",
-    new: "New conversation",
+    new: "New conversation",\n    connected: "Provider configured",\n    notConnected: "Gemini key not configured",\n    quota: "Gemini quota exhausted or rate limited.",\n    throttled: "Too many requests. Try again shortly.",
     exportChat: "Export conversation",
     starters: ["Prepare an information checklist for a wholesale combatwear quotation.", "Write a complete product page for a sportswear item.", "Create a technical and quality checklist for a DTF print order."],
   },
@@ -108,9 +108,9 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
   const [error, setError] = useState("");
-  const [model, setModel] = useState("");
+  const [model, setModel] = useState("");\n  const [providerReady, setProviderReady] = useState<boolean | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
-  const latestAnswer = useMemo(() => [...messages].reverse().find((item) => item.role === "model")?.text ?? "", [messages]);
+  const latestAnswer = useMemo(() => [...messages].reverse().find((item) => item.role === "model")?.text ?? "", [messages]);\n\n  useEffect(() => {\n    let active = true;\n    fetch("/api/studio/chat", { cache: "no-store" })\n      .then((response) => response.ok ? response.json() : Promise.reject(new Error("status_unavailable")))\n      .then((status: { configured?: boolean; model?: string }) => {\n        if (!active) return;\n        setProviderReady(Boolean(status.configured));\n        if (status.model) setModel(status.model);\n      })\n      .catch(() => { if (active) setProviderReady(false); });\n    return () => { active = false; };\n  }, []);
 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
@@ -130,7 +130,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
       });
       const result = await response.json();
       if (!response.ok) {
-        setError(result.error === "studio_access_not_configured" ? t.accessSetup : result.error === "studio_access_denied" ? t.accessDenied : result.setup ? t.setup : result.error === "gemini_not_configured" ? t.setup : t.error);
+        setError(result.error === "studio_access_not_configured" ? t.accessSetup : result.error === "studio_access_denied" ? t.accessDenied : result.error === "gemini_quota_exceeded" ? t.quota : result.error === "rate_limit_exceeded" ? t.throttled : result.setup ? t.setup : result.error === "gemini_not_configured" ? t.setup : t.error);
         return;
       }
       setMessages((current) => [...current, { role: "model", text: result.text, toolsUsed: Number(result.toolsUsed ?? 0) }]);
@@ -240,7 +240,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
         </aside>
 
         <section className="studio-chat">
-          <div className="studio-chat-top"><div><span className="studio-live-dot" /> GEMINI WORKSPACE <small>{model || "API READY WHEN CONFIGURED"}</small></div><div className="studio-chat-tools">{messages.length > 0 && <button type="button" onClick={downloadConversation}>{t.exportChat}</button>}<button type="button" onClick={reset}>{t.new}</button></div></div>
+          <div className="studio-chat-top"><div><span className={providerReady ? "studio-live-dot" : "studio-live-dot studio-live-dot-off"} /> GEMINI WORKSPACE <small>{providerReady === null ? (isFa ? "در حال بررسی اتصال..." : "Checking provider...") : providerReady ? `${t.connected} · ${model || "Gemini"}` : t.notConnected}</small></div><div className="studio-chat-tools">{messages.length > 0 && <button type="button" onClick={downloadConversation}>{t.exportChat}</button>}<button type="button" onClick={reset}>{t.new}</button></div></div>
           <div className="studio-messages" aria-live="polite">
             {messages.length === 0 ? <div className="studio-empty"><div className="studio-empty-mark">N<span>•</span></div><h2>{t.emptyTitle}</h2><p>{t.emptyText}</p><div className="studio-starters">{t.starters.map((starter) => <button key={starter} type="button" onClick={() => setInput(starter)}>{starter}</button>)}</div></div> : messages.map((item, index) => (
               <article className={item.role === "user" ? "studio-message user" : "studio-message model"} key={index}>
