@@ -170,6 +170,10 @@ export async function POST(request: Request) {
         ? [...conversationInput, ...steps]
         : [{ type: "user_input", content: prompt }, ...steps];
 
+      if (functionCalls.some((call: { id?: string }) => typeof call.id !== "string" || !call.id)) {
+        return NextResponse.json({ error: "invalid_agent_tool_call" }, { status: 502 });
+      }
+
       const functionResults = functionCalls.map((call: { id?: string; name?: string; arguments?: unknown }) => {
         const toolName = typeof call.name === "string" ? call.name : "";
         const toolResult = executeStudioTool(toolName, parseToolArguments(call.arguments), mediaCatalog.items);
