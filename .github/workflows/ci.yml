@@ -20,4 +20,6 @@ jobs:
           node -e 'const a=require("./npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x === "string" ? x : x.title)}))'
       - run: npm run test
       - run: npm run typecheck
+      - run: npm run lint
+      - run: npm audit --audit-level=high
       - run: npm run build
