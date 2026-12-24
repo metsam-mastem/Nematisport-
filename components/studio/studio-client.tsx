@@ -62,6 +62,8 @@ const labels = {
     setup: "برای فعال‌سازی، GEMINI_API_KEY باید در متغیرهای محیطی محرمانه Vercel ثبت شود.",
     unavailable: "قابلیت تشخیص گفتار به مرورگر یا زبان دستگاه وابسته است.",
     new: "گفت‌وگوی جدید",
+    exportChat: "دریافت کل گفت‌وگو",
+    starters: ["برای یک سفارش عمده لباس رزمی، اطلاعات لازم برای پیش‌فاکتور را استخراج کن.", "برای یک محصول ورزشی، محتوای کامل صفحه محصول بنویس.", "برای سفارش چاپ DTF، چک‌لیست فنی و کنترل کیفیت بساز."],
   },
   en: {
     eyebrow: "NEMATISPORT / INTELLIGENCE WORKSPACE",
@@ -90,6 +92,8 @@ const labels = {
     setup: "Set GEMINI_API_KEY as a server-only Vercel environment variable to activate the Studio.",
     unavailable: "Speech recognition depends on browser and device language support.",
     new: "New conversation",
+    exportChat: "Export conversation",
+    starters: ["Prepare an information checklist for a wholesale combatwear quotation.", "Write a complete product page for a sportswear item.", "Create a technical and quality checklist for a DTF print order."],
   },
 };
 
@@ -236,9 +240,9 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
         </aside>
 
         <section className="studio-chat">
-          <div className="studio-chat-top"><div><span className="studio-live-dot" /> GEMINI WORKSPACE <small>{model || "API READY WHEN CONFIGURED"}</small></div><button type="button" onClick={reset}>{t.new}</button></div>
+          <div className="studio-chat-top"><div><span className="studio-live-dot" /> GEMINI WORKSPACE <small>{model || "API READY WHEN CONFIGURED"}</small></div><div className="studio-chat-tools">{messages.length > 0 && <button type="button" onClick={downloadConversation}>{t.exportChat}</button>}<button type="button" onClick={reset}>{t.new}</button></div></div>
           <div className="studio-messages" aria-live="polite">
-            {messages.length === 0 ? <div className="studio-empty"><div className="studio-empty-mark">N<span>•</span></div><h2>{t.emptyTitle}</h2><p>{t.emptyText}</p></div> : messages.map((item, index) => (
+            {messages.length === 0 ? <div className="studio-empty"><div className="studio-empty-mark">N<span>•</span></div><h2>{t.emptyTitle}</h2><p>{t.emptyText}</p><div className="studio-starters">{t.starters.map((starter) => <button key={starter} type="button" onClick={() => setInput(starter)}>{starter}</button>)}</div></div> : messages.map((item, index) => (
               <article className={item.role === "user" ? "studio-message user" : "studio-message model"} key={index}>
                 <span>{item.role === "user" ? (isFa ? "درخواست شما" : "Your request") : `NEMATISPORT AI${item.toolsUsed ? ` · ${item.toolsUsed} ${isFa ? "ابزار خواندنی" : "read-only tools"}` : ""}`}</span>
                 <div dir="auto">{item.text}</div>
