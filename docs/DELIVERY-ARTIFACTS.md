@@ -15,12 +15,12 @@ Do not infer payment readiness, inventory accuracy, production capacity or deliv
 The `Release delivery` workflow produces:
 | Artifact | Path | Purpose |
 |---|---|---|
-| Source snapshot | `source.tar.gz` | Immutable Git archive of the release commit |
+| ARM64 app runtime | `nematisport-local-runtime-linux-arm64.tar.gz` | Standalone Next.js runtime for Debian proot on Android ARM64 |\n| Source snapshot | `source.tar.gz` | Immutable Git archive of the release commit |
 | Software bill of materials | `sbom.cdx.json` | CycloneDX dependency inventory |
 | Delivery manifest | `delivery-manifest.json` | Release identity, verification results and deployment limitations |
 | Checksums | `SHA256SUMS` | SHA-256 integrity verification |
 
-Artifacts are uploaded to the GitHub Actions run for 90 days. A version tag (`v*`) also publishes a GitHub Release. Manual runs package evidence without publishing a version release.
+Artifacts are built on the `ubuntu-24.04-arm` runner and uploaded to the GitHub Actions run for 90 days. The runtime archive targets ARM64 Linux with glibc and runs inside Debian proot on Android; it is not an APK or a native Termux/Bionic binary. A version tag (`v*`) also publishes a GitHub Release. Manual runs package evidence without publishing a version release.
 
 ## Current local-first baseline
 | Area | State | Evidence / limitation |
