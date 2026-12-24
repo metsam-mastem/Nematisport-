@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -euo pipefail
 pkg install -y proot-distro
-if ! proot-distro list | grep -q '^  debian'; then proot-distro install debian; fi
+if [ ! -d "$PREFIX/var/lib/proot-distro/installed-rootfs/debian" ]; then proot-distro install debian; fi
 proot-distro login debian -- bash -lc '
 set -euo pipefail
 apt-get update
