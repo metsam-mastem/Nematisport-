@@ -24,14 +24,14 @@
   --ink:#101c29;--dark:#0b1521;--paper:#f4f0e7;--white:#fffdf8;--line:#d8d1c5;--muted:#697582;
   --lime:#f1b83b;--persian-turquoise:#0b8d8a;--lapis:#214b83;--pomegranate:#c73e4e;--rose:#e87972;
   --fa:"Vazirmatn Variable",sans-serif;--fa-display:"Estedad Variable","Vazirmatn Variable",sans-serif;--en:"Roboto",sans-serif;
-  --scroll-progress:0;
+  --scroll-progress:0%;
 }
 html{scroll-behavior:smooth;scroll-padding-top:92px}
 body{font-family:var(--fa);background:var(--paper);color:var(--ink)}
 .site-en{font-family:var(--en)}
 .site-fa h1,.site-fa h2,.site-fa h3,.site-fa .brand-name{font-family:var(--fa-display),var(--fa)}
 .site-en h1,.site-en h2,.site-en h3,.site-en .brand-name{font-family:var(--en)}
-.scroll-progress{position:fixed;inset:0 auto auto 0;width:calc(var(--scroll-progress)*100%);height:3px;background:linear-gradient(90deg,var(--persian-turquoise),var(--lime),var(--pomegranate));z-index:1000;pointer-events:none;transform-origin:left}
+.scroll-progress{position:fixed;inset:0 auto auto 0;width:var(--scroll-progress);height:3px;background:linear-gradient(90deg,var(--persian-turquoise),var(--lime),var(--pomegranate));z-index:1000;pointer-events:none;transform-origin:left}
 .site-fa .scroll-progress{inset-inline-start:0}
 .header{position:sticky;top:0;z-index:100;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .topline{background:linear-gradient(90deg,#0b1521,#183d58 55%,#0b1521)}
