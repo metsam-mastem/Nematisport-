@@ -1,6 +1,8 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import type { User } from "firebase/auth";
+import { generateFirebaseStudioResponse, isFirebaseStudioConfigured, observeFirebaseStudioAuth, signInFirebaseStudio, signOutFirebaseStudio } from "@/lib/firebase-studio";
 
 type Role = "general" | "sales" | "product" | "production" | "marketing" | "operations";
 type Format = "conversation" | "product_copy" | "quotation_draft" | "technical_brief" | "social_post" | "production_checklist";
@@ -68,6 +70,14 @@ const labels = {
     throttled: "تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید.",
     exportChat: "دریافت کل گفت‌وگو",
     printChat: "چاپ / ذخیره PDF",
+    email: "ایمیل اپراتور",
+    password: "گذرواژه",
+    signIn: "ورود امن",
+    signOut: "خروج",
+    authRequired: "برای استفاده از استودیو، ابتدا وارد حساب اپراتور شوید.",
+    authLoading: "در حال بررسی نشست...",
+    firebaseSetup: "پیکربندی Firebase کامل نیست. متغیرهای عمومی Firebase و کلید سایت reCAPTCHA Enterprise را تنظیم کنید.",
+    authError: "ورود ناموفق بود. اطلاعات حساب و فعال‌بودن Email/Password را بررسی کنید.",
     starters: ["برای یک سفارش عمده لباس رزمی، اطلاعات لازم برای پیش‌فاکتور را استخراج کن.", "برای یک محصول ورزشی، محتوای کامل صفحه محصول بنویس.", "برای سفارش چاپ DTF، چک‌لیست فنی و کنترل کیفیت بساز."],
   },
   en: {
@@ -103,6 +113,14 @@ const labels = {
     throttled: "Too many requests. Try again shortly.",
     exportChat: "Export conversation",
     printChat: "Print / Save PDF",
+    email: "Operator email",
+    password: "Password",
+    signIn: "Secure sign in",
+    signOut: "Sign out",
+    authRequired: "Sign in with an operator account to use the Studio.",
+    authLoading: "Checking session...",
+    firebaseSetup: "Firebase configuration is incomplete. Set the public Firebase configuration and reCAPTCHA Enterprise site key.",
+    authError: "Sign-in failed. Check the operator account and Email/Password provider configuration.",
     starters: ["Prepare an information checklist for a wholesale combatwear quotation.", "Write a complete product page for a sportswear item.", "Create a technical and quality checklist for a DTF print order."],
   },
 };
@@ -110,6 +128,8 @@ const labels = {
 export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }) {
   const isFa = locale === "fa";
   const t = labels[locale];
+  const firebaseMode = process.env.NEXT_PUBLIC_STUDIO_PROVIDER === "firebase";
+  const firebaseConfig = isFirebaseStudioConfigured();
   const [role, setRole] = useState<Role>("general");
   const [accessCode, setAccessCode] = useState("");
   const [format, setFormat] = useState<Format>("conversation");
@@ -120,10 +140,19 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
   const [error, setError] = useState("");
   const [model, setModel] = useState("");
   const [providerReady, setProviderReady] = useState<boolean | null>(null);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [firebaseAuthLoading, setFirebaseAuthLoading] = useState(true);
+  const [operatorEmail, setOperatorEmail] = useState("");
+  const [operatorPassword, setOperatorPassword] = useState("");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const latestAnswer = useMemo(() => [...messages].reverse().find((item) => item.role === "model")?.text ?? "", [messages]);
 
   useEffect(() => {
+    if (firebaseMode) {
+      setProviderReady(firebaseConfig.configured);
+      setModel(firebaseConfig.model);
+      return;
+    }
     let active = true;
     fetch("/api/studio/chat", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("status_unavailable")))
@@ -134,19 +163,76 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
       })
       .catch(() => { if (active) setProviderReady(false); });
     return () => { active = false; };
-  }, []);
+  }, [firebaseMode, firebaseConfig.configured, firebaseConfig.model]);
+
+  useEffect(() => {
+    if (!firebaseMode || !firebaseConfig.configured) {
+      setFirebaseAuthLoading(false);
+      return;
+    }
+    try {
+      return observeFirebaseStudioAuth((user) => {
+        setFirebaseUser(user);
+        setFirebaseAuthLoading(false);
+      });
+    } catch {
+      setFirebaseAuthLoading(false);
+      setError(t.firebaseSetup);
+    }
+  }, [firebaseMode, firebaseConfig.configured, t.firebaseSetup]);
+
+  async function signInOperator(event: FormEvent) {
+    event.preventDefault();
+    if (!operatorEmail.trim() || !operatorPassword) {
+      setError(t.authRequired);
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      await signInFirebaseStudio(operatorEmail, operatorPassword);
+      setOperatorPassword("");
+    } catch {
+      setError(t.authError);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signOutOperator() {
+    try {
+      await signOutFirebaseStudio();
+      setMessages([]);
+      setError("");
+    } catch {
+      setError(t.authError);
+    }
+  }
 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
     const message = input.trim();
     if (!message || busy) return;
-    if (!accessCode.trim()) { setError(t.accessRequired); return; }
+    if (firebaseMode && !firebaseUser) {
+      setError(t.authRequired);
+      return;
+    }
+    if (!firebaseMode && !accessCode.trim()) {
+      setError(t.accessRequired);
+      return;
+    }
     const history = messages.slice(-8).map((item) => ({ role: item.role, text: item.text }));
     setMessages((current) => [...current, { role: "user", text: message }]);
     setInput("");
     setBusy(true);
     setError("");
     try {
+      if (firebaseMode) {
+        const result = await generateFirebaseStudioResponse({ message, role, format, history });
+        setMessages((current) => [...current, { role: "model", text: result.text, toolsUsed: result.toolsUsed }]);
+        setModel(result.model);
+        return;
+      }
       const response = await fetch("/api/studio/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-studio-access-code": accessCode },
@@ -159,8 +245,9 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
       }
       setMessages((current) => [...current, { role: "model", text: result.text, toolsUsed: Number(result.toolsUsed ?? 0) }]);
       setModel(result.model ?? "");
-    } catch {
-      setError(t.error);
+    } catch (caught) {
+      const code = caught instanceof Error ? caught.message : "";
+      setError(code === "firebase_studio_auth_required" ? t.authRequired : code === "firebase_studio_not_configured" ? t.firebaseSetup : t.error);
     } finally {
       setBusy(false);
     }
@@ -251,7 +338,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
     <main className={isFa ? "studio-shell studio-fa" : "studio-shell studio-en"} dir={isFa ? "rtl" : "ltr"} lang={isFa ? "fa-IR" : "en"}>
       <header className="studio-header">
         <a className="studio-brand" href={isFa ? "/" : "/en"}><span className="studio-mark">N<span>•</span></span><span>NEMATI<span>SPORT</span><small>APPAREL / PRINT</small></span></a>
-        <div className="studio-header-actions"><a href={isFa ? "/en/studio" : "/studio"}>{isFa ? "EN" : "FA"} ↗</a><a href={isFa ? "/" : "/en"}>{isFa ? "وب‌سایت" : "Website"} ↗</a></div>
+        <div className="studio-header-actions">{firebaseMode && firebaseUser && <><span className="studio-user-email">{firebaseUser.email}</span><button type="button" onClick={signOutOperator}>{t.signOut}</button></>}<a href={isFa ? "/en/studio" : "/studio"}>{isFa ? "EN" : "FA"} ↗</a><a href={isFa ? "/" : "/en"}>{isFa ? "وب‌سایت" : "Website"} ↗</a></div>
       </header>
 
       <section className="studio-intro">
@@ -260,11 +347,24 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
         <p>{t.subtitle}</p>
       </section>
 
-      <div className="studio-workspace">
+      {firebaseMode && !firebaseUser ? (
+        <section className="studio-auth-card">
+          <div className="studio-eyebrow">FIREBASE AUTH / OPERATOR SESSION</div>
+          <h2>{isFa ? "ورود اپراتور" : "Operator sign in"}</h2>
+          {!firebaseConfig.configured ? <p>{t.firebaseSetup}</p> : firebaseAuthLoading ? <p>{t.authLoading}</p> : <form onSubmit={signInOperator}>
+            <label htmlFor="studio-operator-email">{t.email}</label>
+            <input id="studio-operator-email" type="email" autoComplete="username" value={operatorEmail} onChange={(event) => setOperatorEmail(event.target.value)} required />
+            <label htmlFor="studio-operator-password">{t.password}</label>
+            <input id="studio-operator-password" type="password" autoComplete="current-password" value={operatorPassword} onChange={(event) => setOperatorPassword(event.target.value)} required />
+            <button type="submit" disabled={busy || !operatorEmail.trim() || !operatorPassword}>{busy ? "…" : t.signIn}</button>
+          </form>}
+          {error && <div className="studio-error" role="alert">{error}</div>}
+        </section>
+      ) : <div className="studio-workspace">
         <aside className="studio-sidebar">
           <div className="studio-field-label">{t.role}</div>
-          <label className="studio-field-label" htmlFor="studio-access-code">{t.accessCode}</label>
-          <input id="studio-access-code" className="studio-access-input" type="password" autoComplete="off" value={accessCode} onChange={(event) => setAccessCode(event.target.value)} placeholder={t.accessPlaceholder} />
+          {!firebaseMode && <><label className="studio-field-label" htmlFor="studio-access-code">{t.accessCode}</label>
+          <input id="studio-access-code" className="studio-access-input" type="password" autoComplete="off" value={accessCode} onChange={(event) => setAccessCode(event.target.value)} placeholder={t.accessPlaceholder} /></>}
           <div className="studio-role-list">
             {roles.map((item) => (
               <button key={item.id} className={role === item.id ? "studio-role active" : "studio-role"} onClick={() => setRole(item.id)} type="button">
@@ -303,7 +403,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
           {latestAnswer && <div className="studio-output-actions"><button type="button" onClick={copyAnswer}>{t.copy}</button><button type="button" onClick={downloadAnswer}>{t.download}</button><button type="button" onClick={speakAnswer}>{t.speak}</button><button type="button" onClick={() => window.speechSynthesis?.cancel()}>{t.stop}</button></div>}
           <p className="studio-footnote">{t.disclaimer}</p>
         </section>
-      </div>
+      </div>}
     </main>
   );
 }
