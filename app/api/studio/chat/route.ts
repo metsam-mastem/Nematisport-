@@ -36,12 +36,7 @@ export async function POST(request:Request){
  if(code&&!verifyStudioAccessCode(code,request.headers.get("x-studio-access-code")||""))return NextResponse.json({error:"studio_access_denied"},{status:401});
  try{
   const base=getBaseUrl(),prompt=buildStudioPrompt(normalized.value);
-  const history=Array.isArray((payload as {history?:unknown})?.history)?((payload as {history:unknown[]}).history).slice(-8).flatMap(entry=>{
-   if(!entry||typeof entry!=="object")return [];
-   const item=entry as {role?:unknown;text?:unknown};
-   if(!["user","model","assistant"].includes(String(item.role))||typeof item.text!=="string")return [];
-   return [{role:item.role==="user"?"user":"assistant",content:item.text.slice(0,6000)}];
-  }):[];
+  const history=normalized.value.history.map(item=>({role:item.role==="user"?"user":"assistant",content:item.text.slice(0,2000)}));
   const response=await fetch(`${base}/chat/completions`,{
    method:"POST",headers:{"Content-Type":"application/json"},
    body:JSON.stringify({model:process.env.LOCAL_LLM_MODEL||"local-model",messages:[{role:"system",content:prompt},...history,{role:"user",content:normalized.value.message}],temperature:0.55,max_tokens:1200,stream:false}),
