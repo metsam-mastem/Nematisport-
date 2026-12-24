@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   const clientIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   if (!clientIp) return NextResponse.json({ error: "client_ip_unavailable" }, { status: 503 });
   try {
-    const rateResponse = await fetch(`${supabaseUrl.replace(/\\/$/, "")}/rest/v1/rpc/consume_commerce_rate_limit`, {
+    const rateResponse = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/rpc/consume_commerce_rate_limit`, {
       method: "POST",
       headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ p_scope: "order_create", p_ip: clientIp, p_limit: 5, p_window_seconds: 900 }),
