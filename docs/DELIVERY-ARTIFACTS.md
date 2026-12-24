@@ -1,87 +1,65 @@
 # Delivery and artifact engineering
 
 ## Scope
-
-This repository uses a release pipeline that separates source changes, verification evidence, packaged artifacts, and deployment state. A successful build is not equivalent to a production release; a published release is not equivalent to a completed business workflow.
+The release pipeline separates source changes, verification evidence and packaged artifacts. A successful build is not equivalent to a production release or a completed business workflow.
 
 ## Delivery states
-
-Use only these evidence states:
-
 - `PASS`: the exact check completed and evidence is available.
 - `FAIL`: the check ran and failed.
 - `NOT RUN`: no execution evidence exists.
 - `BLOCKED`: execution cannot proceed because a prerequisite is missing.
 
-Do not infer payment readiness, inventory accuracy, production capacity, or delivery dates from a successful software build.
+Do not infer payment readiness, inventory accuracy, production capacity or delivery dates from a successful software build.
 
 ## Artifact set
-
 The `Release delivery` workflow produces:
-
 | Artifact | Path | Purpose |
 |---|---|---|
 | Source snapshot | `source.tar.gz` | Immutable Git archive of the release commit |
 | Software bill of materials | `sbom.cdx.json` | CycloneDX dependency inventory |
-| Delivery manifest | `delivery-manifest.json` | Release identity, verification results, artifact inventory and deployment limitations |
-| Checksums | `SHA256SUMS` | SHA-256 integrity verification for generated files |
+| Delivery manifest | `delivery-manifest.json` | Release identity, verification results and deployment limitations |
+| Checksums | `SHA256SUMS` | SHA-256 integrity verification |
 
-Artifacts are uploaded to the GitHub Actions run for 90 days. A version tag (`v*`) also publishes a GitHub Release with the same files attached. Manual runs package evidence without publishing a version release.
+Artifacts are uploaded to the GitHub Actions run for 90 days. A version tag (`v*`) also publishes a GitHub Release. Manual runs package evidence without publishing a version release.
 
-## Release procedure
-
-1. Merge reviewed changes to `main`.
-2. Confirm CI passes: unit tests, TypeScript validation and production build.
-3. Create and push a semantic version tag only for an approved release.
-4. Run the `Release delivery` workflow.
-5. Download the artifact bundle and verify checksums with `sha256sum -c SHA256SUMS`.
-6. Inspect `delivery-manifest.json` and the SBOM.
-7. Deploy to Preview/staging and run route, authentication, data, and critical workflow checks.
-8. Promote to Production only after acceptance evidence is recorded.
-9. Record the deployment ID, commit SHA, environment, URL, smoke-test result and rollback reference.
-
-## Current platform baseline (2026-12-24)
-
+## Current local-first baseline
 | Area | State | Evidence / limitation |
 |---|---|---|
-| GitHub repository | PASS | Public repository; main branch writable |
-| Unit tests / TypeScript / build | PASS | Main CI run 51597034738 (run #100) after Railway configuration merge; all verify steps succeeded |
-| Vercel Production | PASS | Production deployment `dpl_BkiDqkL7r8po9igG3uAxhSwT5f9R`, alias `nematisport-platform.vercel.app`; currently serves commit `b8a29a53` |
-| Vercel latest main | NOT RUN | No Production deployment of the latest main commit `9afc6878` was recorded in this audit |
-| Railway project | PASS | Project and production environment created |
-| Railway service deployment | BLOCKED | Railway GitHub App cannot read this repository yet |
-| Supabase-backed enquiry | NOT RUN | Do not create real customer records as a smoke test |
-| Payment production onboarding | BLOCKED | Merchant credentials and acceptance are not configured; sandbox stays enabled |
-| Current stock/prices | NOT RUN | Must be verified from authoritative business records |
-| Admin/RBAC completion | NOT RUN | Do not treat shared operator code as durable role-based identity |
-| Full checkout UI | NOT RUN | Commerce APIs exist, but customer checkout flow is not complete |
-| Release artifact execution | NOT RUN | PR #19 adds the workflow; no successful package artifact has been generated yet |
+| GitHub source and CI | PASS | Source branch and automated tests are available |
+| SQLite persistence | PASS | Inquiry, catalogue, order, stock, rate-limit and audit tables are implemented; CI tests cover core transactions |
+| Local AI adapter | PASS | Studio calls loopback llama.cpp OpenAI-compatible endpoint |
+| Qwen3 model installed on target phone | NOT RUN | Installer is committed; physical-device download and inference have not been executed |
+| PWA manifest and service worker | PASS | Installable PWA shell is included; runtime server remains required |
+| Native Android APK | NOT RUN | Not produced by this PWA package |
+| External payments | BLOCKED | Disabled in local-only mode because public gateway callbacks cannot reach localhost |
+| Active product catalogue | NOT RUN | Historical Telegram prices and stock remain unverified and are not imported as live products |
+| Product administration | NOT RUN | Local product/variant management UI is still required |
+| Backup/restore exercise | NOT RUN | Database backup and restore are not yet acceptance-tested |
+
+## Release procedure
+1. Review and merge the change set.
+2. Confirm CI passes: unit tests, TypeScript validation and production build.
+3. Create a semantic version tag only for an approved release.
+4. Run the `Release delivery` workflow.
+5. Download the artifact bundle and verify checksums with `sha256sum -c SHA256SUMS`.
+6. Inspect the delivery manifest and SBOM.
+7. Install the PWA from the local browser while the Termux/Proot runtime is active.
+8. Record device, Android version, model checksum, database path and smoke-test results.
 
 ## Operational requirements
-
-- Never commit API keys, service-role credentials, merchant secrets, private keys, or real customer data.
-- Keep service-role credentials server-side only.
-- Keep payment sandbox mode enabled until merchant approval and a successful end-to-end sandbox test.
-- Do not use fabricated stock, prices, lead times, certifications, or in-house capacity.
-- Preserve the last known-good production deployment and its alias until a replacement passes acceptance.
-- Use Preview for risky changes; require explicit production approval for data migrations, payment activation, and destructive operations.
-- Keep rollback instructions and the deployment commit SHA with each release.
+- Never commit API keys, merchant secrets, private keys, model weights, SQLite files or real customer data.
+- Keep the model endpoint bound to loopback.
+- Back up SQLite before updates or device migration.
+- Keep payment disabled until a public callback runtime and end-to-end sandbox verification exist.
+- Do not use fabricated stock, prices, lead times, certifications or in-house capacity.
+- Preserve the last known-good source revision and database backup before schema changes.
 
 ## Known delivery gaps
-
-- No package lockfile is currently committed; CI and release packaging use `npm install`. Add and commit a lockfile before claiming deterministic dependency installation.
-- No complete Playwright acceptance suite is present in the current implementation plan.
-- No verified backup/restore exercise is recorded.
-- No production checkout acceptance, payment reconciliation, shipping integration, or operational notification evidence is recorded.
-- Railway is not yet a running deployment target; the GitHub App authorization is a hard prerequisite.
-- Vercel Production is still pinned to the earlier commerce foundation commit; later Studio/Firebase and Railway work has only appeared in non-production deployments until separately promoted.
+- No package lockfile is currently committed; CI and release packaging use `npm install`.
+- No complete Playwright acceptance suite is present.
+- No verified database backup/restore exercise is recorded.
+- No native Android APK has been generated.
+- No production checkout/payment acceptance or shipping integration is recorded.
 
 ## Change control
-
-Every release candidate must identify:
-- source commit and tag;
-- test run and result;
-- artifact names, media types and SHA-256 checksums;
-- environment and deployment identifier;
-- smoke-test evidence;
-- unresolved risks and rollback target.
+Every release candidate must identify source commit and tag, test run and result, artifact names and SHA-256 checksums, target device/runtime, smoke-test evidence, unresolved risks and rollback target.
