@@ -9,6 +9,7 @@ type CheckoutInput = {
   address?: string;
   notes?: string;
   items?: Array<{ variantId?: string; quantity?: number }>;
+  idempotencyKey?: string;
 };
 
 export async function POST(request: Request) {
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
   const items = input.items || [];
   if (name.length < 2 || name.length > 120 || phone.length < 8 || phone.length > 24 ||
       (input.email && input.email.length > 254) || (input.address && input.address.length > 1000) ||
-      (input.notes && input.notes.length > 2000) || !Array.isArray(items) || items.length < 1 || items.length > 30 ||
+      (input.notes && input.notes.length > 2000) || !/^[0-9a-f-]{36}$/i.test(input.idempotencyKey || "") || !Array.isArray(items) || items.length < 1 || items.length > 30 ||
       items.some((item) => !/^[0-9a-f-]{36}$/i.test(item.variantId || "") || !Number.isInteger(item.quantity) || (item.quantity || 0) < 1 || (item.quantity || 0) > 1000)) {
     return NextResponse.json({ error: "invalid_checkout_input" }, { status: 422 });
   }
@@ -56,6 +57,7 @@ export async function POST(request: Request) {
         p_address: input.address?.trim() || null,
         p_notes: input.notes?.trim() || null,
         p_items: items.map((item) => ({ variant_id: item.variantId, quantity: item.quantity })),
+        p_idempotency_key: input.idempotencyKey,
         p_shipping_toman: 0,
       }),
       cache: "no-store",
