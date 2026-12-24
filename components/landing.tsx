@@ -168,8 +168,8 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
           <div className="section-head"><div><div className="eyebrow"><span className="eyebrow-line" />{t.productsLabel}</div><h2>{t.productsTitle}</h2></div><p>{t.productsText}</p></div>
           <div className="product-grid">
             {productVisuals.map((product, i) => <article className="product-card" key={product.code}>
-              <div className={`product-visual ${product.className}`}><span className="product-code">{product.code}</span><strong>{product.mark}</strong><span className="product-orbit" /><span className="product-number">0{i + 1}</span></div>
-              <div className="product-info"><h3>{isFa ? product.labelFa : product.labelEn}</h3><span>{isFa ? "سفارش تکی و عمده" : "Retail & wholesale"}</span><a href="#custom" aria-label={isFa ? "سفارش محصول" : "Order product"}><ArrowUpLeft size={17} /></a></div>
+              <Link href={`${isFa ? "/collections" : "/en/collections"}/${product.slug}`} className={`product-visual ${product.className}`} aria-label={isFa ? `مشاهده مجموعه ${product.labelFa}` : `Explore ${product.labelEn}`}><span className="product-code">{product.code}</span><strong>{product.mark}</strong><span className="product-orbit" /><span className="product-number">0{i + 1}</span></Link>
+              <div className="product-info"><h3>{isFa ? product.labelFa : product.labelEn}</h3><span>{isFa ? "کاتالوگ و استعلام" : "Catalogue & enquiry"}</span><Link href={`${isFa ? "/collections" : "/en/collections"}/${product.slug}`} aria-label={isFa ? "مشاهده مجموعه" : "Explore collection"}><ArrowUpLeft size={17} /></Link></div>
             </article>)}
           </div>
         </div>
