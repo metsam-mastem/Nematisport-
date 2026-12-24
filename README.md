@@ -4,9 +4,9 @@ Persian-first bilingual commerce and operations platform for sports/combat appar
 
 ## Runtime architecture
 - Next.js 15, React 19 and TypeScript
-- Node.js 22 on Android Termux (ARM64)
+- Node.js 22 inside Debian proot on Android Termux (ARM64)
 - SQLite through Node.js built-in `node:sqlite`
-- llama.cpp local inference with Qwen3 0.6B Q4_K_M
+- llama.cpp native Termux inference with Qwen3 0.6B Q4_K_M
 - Installable Android PWA
 - Persian RTL and English LTR
 
@@ -23,10 +23,9 @@ See [Local-first Android Runtime](docs/LOCAL-FIRST-ANDROID.md) and [Termux scrip
 
 ```bash
 bash scripts/termux/install-local-ai.sh
-npm install
-npm run local:ai:start
-# In another Termux session:
-npm run local:start
+bash scripts/termux/install-local-app-runtime.sh
+# Session 1: npm run local:ai:start
+# Session 2: npm run local:start
 ```
 
 Open `http://127.0.0.1:3000` on the device and install Nematisport from the browser's Install app menu.
@@ -35,5 +34,5 @@ Open `http://127.0.0.1:3000` on the device and install Nematisport from the brow
 - Historical Telegram prices and stock are unverified and are not imported as live catalogue data.
 - Checkout requires reviewed active product variants in SQLite.
 - External payment callbacks are disabled in local-only mode.
-- PWA is installable but is not a self-contained native APK; Termux provides its runtime.
+- PWA is installable but is not a self-contained native APK; Termux and Debian proot provide its runtime.
 - Back up `~/.local/share/nematisport/nematisport.sqlite` separately.
