@@ -38,7 +38,7 @@ export default function StudioClient({locale="fa"}:{locale?:"fa"|"en"}){
    const response=await fetch("/api/studio/chat",{method:"POST",headers:{"Content-Type":"application/json","x-studio-access-code":accessCode},body:JSON.stringify({message,role,format,history})});
    const result=await response.json();
    if(!response.ok){
-    const map:Record<string,string>={studio_access_denied:isFa?"کد دسترسی معتبر نیست.":"Invalid access code.",local_model_unavailable:isFa?"مدل محلی اجرا نیست؛ سرور llama.cpp را در Termux روشن کنید.":"Local model is offline. Start llama.cpp in Termux.",rate_limit_exceeded:isFa?"تعداد درخواست‌ها زیاد است.":"Rate limit reached."};
+    const map:Record<string,string>={studio_access_denied:isFa?"کد دسترسی معتبر نیست.":"Invalid access code.",studio_access_not_configured:isFa?"دسترسی استودیو در محیط تولید پیکربندی نشده است؛ متغیر STUDIO_ACCESS_CODE را در محیط سرور تنظیم کنید.":"Studio access is not configured for production. Set STUDIO_ACCESS_CODE in the server environment.",invalid_origin:isFa?"مبدأ درخواست معتبر نیست.":"Request origin is not allowed.",request_too_large:isFa?"حجم درخواست بیش از حد مجاز است.":"Request body is too large.",local_storage_unavailable:isFa?"ذخیره‌ساز محلی در دسترس نیست.":"Local storage is unavailable.",local_model_unavailable:isFa?"مدل محلی اجرا نیست؛ سرور llama.cpp را در Termux روشن کنید.":"Local model is offline. Start llama.cpp in Termux.",rate_limit_exceeded:isFa?"تعداد درخواست‌ها زیاد است.":"Rate limit reached."};
     throw new Error(map[result.error]||(isFa?"اجرای مدل محلی ناموفق بود.":"Local inference failed."));
    }
    setMessages(current=>[...current,{role:"model",text:result.text}]);setModel(result.model||model);
