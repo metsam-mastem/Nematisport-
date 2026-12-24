@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { buildStudioPrompt, extractStudioOutput, normalizeStudioRequest } from "@/lib/studio-context.mjs";
+import { verifyStudioAccessCode } from "@/lib/studio-access.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -59,6 +60,15 @@ export async function POST(request: Request) {
   const normalized = normalizeStudioRequest(payload);
   if (!normalized.ok || !normalized.value) {
     return NextResponse.json({ error: "error" in normalized ? normalized.error : "invalid_request" }, { status: 422 });
+  }
+
+  const configuredAccessCode = process.env.STUDIO_ACCESS_CODE;
+  if (!configuredAccessCode) {
+    return NextResponse.json({ error: "studio_access_not_configured", setup: "Add STUDIO_ACCESS_CODE as a server-only Vercel environment variable." }, { status: 503 });
+  }
+  const suppliedAccessCode = request.headers.get("x-studio-access-code") ?? "";
+  if (!verifyStudioAccessCode(configuredAccessCode, suppliedAccessCode)) {
+    return NextResponse.json({ error: "studio_access_denied" }, { status: 401 });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
