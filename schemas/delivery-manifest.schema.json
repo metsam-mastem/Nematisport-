@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nematisport.example/schemas/delivery-manifest.schema.json",
+  "title": "Nematisport Delivery Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "product",
+    "release",
+    "runtime",
+    "application",
+    "verification",
+    "artifacts",
+    "deployment",
+    "limitations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "product": {
+      "type": "string",
+      "minLength": 1
+    },
+    "release": {
+      "type": "object",
+      "required": [
+        "commit"
+      ],
+      "properties": {
+        "tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "node",
+        "npm"
+      ],
+      "properties": {
+        "node": {
+          "type": "string"
+        },
+        "npm": {
+          "type": "string"
+        }
+      }
+    },
+    "application": {
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "framework",
+        "packageLockPresent"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "framework": {
+          "type": "string"
+        },
+        "packageLockPresent": {
+          "type": "boolean"
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": [
+        "unitTests",
+        "typecheck",
+        "productionBuild",
+        "sbom"
+      ],
+      "properties": {
+        "unitTests": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT RUN",
+            "BLOCKED"
+          ]
+        },
+        "typecheck": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT RUN",
+            "BLOCKED"
+          ]
+        },
+        "productionBuild": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT RUN",
+            "BLOCKED"
+          ]
+        },
+        "sbom": {
+          "enum": [
+            "GENERATED",
+            "FAILED"
+          ]
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "mediaType",
+          "purpose"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "mediaType": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "deployment": {
+      "type": "object"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
