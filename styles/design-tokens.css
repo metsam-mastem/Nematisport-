@@ -1,0 +1,41 @@
+/**
+ * Nematisport Commercial Design Tokens
+ * Persian-first, RTL/LTR, mobile-first.
+ */
+:root {
+  --ns-ink:#0f1720; --ns-ink-soft:#1e293b;
+  --ns-paper:#f7f4ee; --ns-paper-elevated:#fffcf7; --ns-white:#fff;
+  --ns-lime:#e8c547; --ns-turquoise:#0d9488; --ns-lapis:#1e3a5f;
+  --ns-pomegranate:#c2410c; --ns-rose:#e11d48;
+  --ns-surface-1:#f7f4ee; --ns-surface-2:#efebe3; --ns-surface-3:#e5e0d6;
+  --ns-surface-dark:#0f1720; --ns-surface-dark-elevated:#1e293b;
+  --ns-line:#d6d0c4; --ns-line-strong:#b8b1a3; --ns-line-dark:#334155;
+  --ns-text:#0f1720; --ns-text-muted:#64748b; --ns-text-on-dark:#f1f5f9; --ns-text-on-accent:#0f1720;
+  --ns-success:#0d9488; --ns-warning:#e8c547; --ns-error:#e11d48; --ns-info:#1e3a5f;
+  --font-fa:"Vazirmatn Variable","Vazirmatn",system-ui,sans-serif;
+  --font-fa-display:"Estedad Variable","Estedad","Vazirmatn Variable",sans-serif;
+  --font-en:"Roboto",system-ui,-apple-system,sans-serif;
+  --font-mono:"DM Mono",ui-monospace,"Cascadia Code",monospace;
+  --text-xs:.75rem; --text-sm:.875rem; --text-base:1rem; --text-lg:1.125rem;
+  --text-xl:1.25rem; --text-2xl:1.5rem; --text-3xl:1.875rem; --text-4xl:2.25rem; --text-5xl:3rem;
+  --space-1:.25rem; --space-2:.5rem; --space-3:.75rem; --space-4:1rem;
+  --space-5:1.25rem; --space-6:1.5rem; --space-8:2rem; --space-10:2.5rem;
+  --space-12:3rem; --space-16:4rem; --space-20:5rem; --space-24:6rem;
+  --radius-sm:2px; --radius-md:4px; --radius-lg:8px; --radius-xl:12px; --radius-2xl:16px; --radius-full:9999px;
+  --shadow-sm:0 1px 2px rgb(15 23 32 / .05); --shadow-md:0 4px 12px rgb(15 23 32 / .08);
+  --shadow-lg:0 12px 32px rgb(15 23 32 / .12); --shadow-xl:0 24px 48px rgb(15 23 32 / .16);
+  --ease-out:cubic-bezier(.2,.8,.2,1); --ease-in-out:cubic-bezier(.4,0,.2,1);
+  --duration-fast:150ms; --duration-normal:250ms; --duration-slow:400ms;
+  --header-height:88px; --container-max:1200px; --rail-width:300px; --inspector-width:280px;
+  /* Transitional aliases; legacy globals.css remains authoritative for its existing site palette. */
+  --fa:var(--font-fa); --en:var(--font-en); --mono:var(--font-mono);
+}
+[data-theme="studio"],.studio-theme {
+  --ns-surface-1:#0f1720; --ns-surface-2:#1e293b; --ns-surface-3:#334155;
+  --ns-text:#f1f5f9; --ns-text-muted:#94a3b8; --ns-line:#334155;
+  --ns-paper:#0f1720; --ns-paper-elevated:#1e293b; color-scheme:dark;
+}
+:focus-visible { outline:2px solid var(--ns-turquoise); outline-offset:2px; }
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
+}
