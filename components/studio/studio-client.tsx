@@ -4,7 +4,7 @@ import { FormEvent, useMemo, useRef, useState } from "react";
 
 type Role = "general" | "sales" | "product" | "production" | "marketing" | "operations";
 type Format = "conversation" | "product_copy" | "quotation_draft" | "technical_brief" | "social_post" | "production_checklist";
-type Message = { role: "user" | "model"; text: string };
+type Message = { role: "user" | "model"; text: string; toolsUsed?: number };
 type SpeechRecognitionLike = {
   lang: string;
   interimResults: boolean;
@@ -129,7 +129,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
         setError(result.error === "studio_access_not_configured" ? t.accessSetup : result.error === "studio_access_denied" ? t.accessDenied : result.setup ? t.setup : result.error === "gemini_not_configured" ? t.setup : t.error);
         return;
       }
-      setMessages((current) => [...current, { role: "model", text: result.text }]);
+      setMessages((current) => [...current, { role: "model", text: result.text, toolsUsed: Number(result.toolsUsed ?? 0) }]);
       setModel(result.model ?? "");
     } catch {
       setError(t.error);
@@ -240,7 +240,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
           <div className="studio-messages" aria-live="polite">
             {messages.length === 0 ? <div className="studio-empty"><div className="studio-empty-mark">N<span>•</span></div><h2>{t.emptyTitle}</h2><p>{t.emptyText}</p></div> : messages.map((item, index) => (
               <article className={item.role === "user" ? "studio-message user" : "studio-message model"} key={index}>
-                <span>{item.role === "user" ? (isFa ? "درخواست شما" : "Your request") : "NEMATISPORT AI"}</span>
+                <span>{item.role === "user" ? (isFa ? "درخواست شما" : "Your request") : `NEMATISPORT AI${item.toolsUsed ? ` · ${item.toolsUsed} ${isFa ? "ابزار خواندنی" : "read-only tools"}` : ""}`}</span>
                 <div dir="auto">{item.text}</div>
               </article>
             ))}
