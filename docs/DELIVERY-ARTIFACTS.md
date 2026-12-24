@@ -15,7 +15,8 @@ Do not infer payment readiness, inventory accuracy, production capacity or deliv
 The `Release delivery` workflow produces:
 | Artifact | Path | Purpose |
 |---|---|---|
-| ARM64 app runtime | `nematisport-local-runtime-linux-arm64.tar.gz` | Standalone Next.js runtime for Debian proot on Android ARM64 |\n| Source snapshot | `source.tar.gz` | Immutable Git archive of the release commit |
+| ARM64 app runtime | `nematisport-local-runtime-linux-arm64.tar.gz` | Standalone Next.js runtime for Debian proot on Android ARM64 |
+| Source snapshot | `source.tar.gz` | Immutable Git archive of the release commit |
 | Software bill of materials | `sbom.cdx.json` | CycloneDX dependency inventory |
 | Delivery manifest | `delivery-manifest.json` | Release identity, verification results and deployment limitations |
 | Checksums | `SHA256SUMS` | SHA-256 integrity verification |
