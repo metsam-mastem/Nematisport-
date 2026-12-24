@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 type SearchParams = Promise<{ status?: string }>;
 
 const messages: Record<string, { fa: string; en: string }> = {
@@ -19,7 +21,7 @@ export default async function PaymentResultPage({ searchParams }: { searchParams
       <p className="eyebrow">NEMATISPORT · PAYMENT</p>
       <h1 style={{ margin: "20px 0", fontSize: "clamp(28px, 5vw, 48px)" }}>{message.fa}</h1>
       <p dir="ltr" style={{ opacity: 0.75 }}>{message.en}</p>
-      <a className="button button-lime" href="/" style={{ display: "inline-flex", marginTop: 32 }}>بازگشت به فروشگاه</a>
+      <Link className="button button-lime" href="/" style={{ display: "inline-flex", marginTop: 32 }}>بازگشت به فروشگاه</Link>
     </main>
   );
 }

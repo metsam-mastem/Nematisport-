@@ -90,7 +90,7 @@ export default function WebGLFabricScene() {
 
     let frame = 0;
     let active = false;
-    let start = performance.now();
+    const start = performance.now();
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 1.35);
       const width = Math.max(1, Math.floor(canvas.clientWidth * ratio));
