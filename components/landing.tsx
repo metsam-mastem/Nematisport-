@@ -10,7 +10,7 @@ type Locale = "fa" | "en";
 const copy = {
   fa: {
     eyebrow: "تولید پوشاک • چاپ تخصصی • سفارش سازمانی",
-    nav: ["پوشاک ورزشی", "خدمات چاپ", "تولید سفارشی", "درباره مجموعه"],
+    nav: ["پوشاک ورزشی", "فروشگاه", "خدمات چاپ", "تولید سفارشی", "درباره مجموعه"],
     wholesale: "همکاری عمده",
     heroTag: "از ایده تا محصول نهایی",
     heroTitle: "لباس تیم شما،\nبا امضای شما.",
@@ -45,7 +45,7 @@ const copy = {
   },
   en: {
     eyebrow: "APPAREL • SPECIALTY PRINT • CUSTOM PRODUCTION",
-    nav: ["Sportswear", "Print services", "Custom production", "About"],
+    nav: ["Sportswear", "Store", "Print services", "Custom production", "About"],
     wholesale: "Wholesale",
     heroTag: "From concept to finished product",
     heroTitle: "Your teamwear.\nYour signature.",
@@ -101,7 +101,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
           <span className="brand-name">NEMATI<span>SPORT</span><small>APPAREL / PRINT</small></span>
         </Link>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {t.nav.map((item, i) => <a key={item} href={["#apparel", "#printing", "#custom", "#about"][i]} onClick={() => setMenuOpen(false)}>{item}</a>)}
+          {t.nav.map((item, i) => <Link key={item} href={["#apparel", isFa ? "/store" : "/en/store", "#printing", "#custom", "#about"][i]} onClick={() => setMenuOpen(false)}>{item}</Link>)}
         </nav>
         <div className="header-actions">
           <Link className="language" href={isFa ? "/en" : "/"}>{isFa ? "EN" : "FA"} <span>↗</span></Link>
@@ -116,7 +116,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
           <h1>{t.heroTitle.split("\n").map((line, i) => <span key={line}>{line}{i === 0 && <br />}</span>)}</h1>
           <p>{t.heroText}</p>
           <div className="hero-actions">
-            <a className="button button-lime" href="#apparel">{t.ctaPrimary}<ArrowLeft size={17} /></a>
+            <Link className="button button-lime" href={isFa ? "/store" : "/en/store"}>{t.ctaPrimary}<ArrowLeft size={17} /></Link>
             <a className="button button-outline" href="#custom">{t.ctaSecondary}<ArrowDownLeft size={16} /></a>
           </div>
           <div className="hero-meta"><span><i /> {isFa ? "پاسخ‌گویی به سفارش‌های سازمانی" : "B2B & custom enquiries"}</span><span>{isFa ? "ایران / سفارش آنلاین" : "Iran / Online orders"}</span></div>
