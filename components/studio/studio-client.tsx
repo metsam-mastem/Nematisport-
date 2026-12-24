@@ -67,6 +67,7 @@ const labels = {
     quota: "سهمیه Gemini تمام شده یا محدودیت نرخ اعمال شده است.",
     throttled: "تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید.",
     exportChat: "دریافت کل گفت‌وگو",
+    printChat: "چاپ / ذخیره PDF",
     starters: ["برای یک سفارش عمده لباس رزمی، اطلاعات لازم برای پیش‌فاکتور را استخراج کن.", "برای یک محصول ورزشی، محتوای کامل صفحه محصول بنویس.", "برای سفارش چاپ DTF، چک‌لیست فنی و کنترل کیفیت بساز."],
   },
   en: {
@@ -101,6 +102,7 @@ const labels = {
     quota: "Gemini quota exhausted or rate limited.",
     throttled: "Too many requests. Try again shortly.",
     exportChat: "Export conversation",
+    printChat: "Print / Save PDF",
     starters: ["Prepare an information checklist for a wholesale combatwear quotation.", "Write a complete product page for a sportswear item.", "Create a technical and quality checklist for a DTF print order."],
   },
 };
@@ -233,6 +235,11 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function printConversation() {
+    if (!messages.length) return;
+    window.print();
+  }
+
   function reset() {
     setMessages([]);
     setError("");
@@ -274,7 +281,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
         </aside>
 
         <section className="studio-chat">
-          <div className="studio-chat-top"><div><span className={providerReady ? "studio-live-dot" : "studio-live-dot studio-live-dot-off"} /> GEMINI WORKSPACE <small>{providerReady === null ? (isFa ? "در حال بررسی اتصال..." : "Checking provider...") : providerReady ? `${t.connected} · ${model || "Gemini"}` : t.notConnected}</small></div><div className="studio-chat-tools">{messages.length > 0 && <button type="button" onClick={downloadConversation}>{t.exportChat}</button>}<button type="button" onClick={reset}>{t.new}</button></div></div>
+          <div className="studio-chat-top"><div><span className={providerReady ? "studio-live-dot" : "studio-live-dot studio-live-dot-off"} /> GEMINI WORKSPACE <small>{providerReady === null ? (isFa ? "در حال بررسی اتصال..." : "Checking provider...") : providerReady ? `${t.connected} · ${model || "Gemini"}` : t.notConnected}</small></div><div className="studio-chat-tools">{messages.length > 0 && <><button type="button" onClick={downloadConversation}>{t.exportChat}</button><button type="button" onClick={printConversation}>{t.printChat}</button></>}<button type="button" onClick={reset}>{t.new}</button></div></div>
           <div className="studio-messages" aria-live="polite">
             {messages.length === 0 ? <div className="studio-empty"><div className="studio-empty-mark">N<span>•</span></div><h2>{t.emptyTitle}</h2><p>{t.emptyText}</p><div className="studio-starters">{t.starters.map((starter) => <button key={starter} type="button" onClick={() => setInput(starter)}>{starter}</button>)}</div></div> : messages.map((item, index) => (
               <article className={item.role === "user" ? "studio-message user" : "studio-message model"} key={index}>
