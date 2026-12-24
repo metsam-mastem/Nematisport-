@@ -1,90 +1,89 @@
 import { NextResponse } from "next/server";
+import { createCommerceOrder, consumeRateLimit } from "@/lib/local-db.mjs";
 
 export const runtime = "nodejs";
 
 type CheckoutInput = {
-  customerName?: string;
-  phone?: string;
-  email?: string;
-  address?: string;
-  notes?: string;
-  items?: Array<{ variantId?: string; quantity?: number }>;
-  idempotencyKey?: string;
+  customerName?: unknown;
+  phone?: unknown;
+  email?: unknown;
+  address?: unknown;
+  notes?: unknown;
+  items?: unknown;
+  idempotencyKey?: unknown;
 };
 
-export async function POST(request: Request) {
-  const baseUrl = process.env.APP_BASE_URL;
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!baseUrl || !supabaseUrl || !serviceKey) {
-    return NextResponse.json({ error: "checkout_configuration_incomplete" }, { status: 503 });
-  }
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export async function POST(request: Request) {
   const origin = request.headers.get("origin");
-  try {
-    if (!origin || new URL(origin).origin !== new URL(baseUrl).origin) {
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== new URL(request.url).origin) {
+        return NextResponse.json({ error: "invalid_origin" }, { status: 403 });
+      }
+    } catch {
       return NextResponse.json({ error: "invalid_origin" }, { status: 403 });
     }
-  } catch {
-    return NextResponse.json({ error: "invalid_origin" }, { status: 403 });
   }
 
-  const clientIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (!clientIp) return NextResponse.json({ error: "client_ip_unavailable" }, { status: 503 });
+  const clientKey = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+    || request.headers.get("x-real-ip") || "local-device";
   try {
-    const rateResponse = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/rpc/consume_commerce_rate_limit`, {
-      method: "POST",
-      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_scope: "order_create", p_ip: clientIp, p_limit: 5, p_window_seconds: 900 }),
-      cache: "no-store",
-    });
-    if (!rateResponse.ok) return NextResponse.json({ error: "rate_limit_unavailable" }, { status: 503 });
-    if (!(await rateResponse.json())) return NextResponse.json({ error: "rate_limit_exceeded" }, { status: 429 });
+    if (!consumeRateLimit("checkout", clientKey, 5, 15 * 60 * 1000)) {
+      return NextResponse.json({ error: "rate_limit_exceeded" }, { status: 429 });
+    }
   } catch {
-    return NextResponse.json({ error: "rate_limit_unavailable" }, { status: 503 });
+    return NextResponse.json({ error: "local_storage_unavailable" }, { status: 503 });
   }
 
   let input: CheckoutInput;
-  try { input = await request.json(); } catch { return NextResponse.json({ error: "invalid_json" }, { status: 400 }); }
+  try {
+    input = await request.json();
+  } catch {
+    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
+  }
 
-  const name = input.customerName?.trim() || "";
-  const phone = input.phone?.trim() || "";
-  const items = input.items || [];
-  if (name.length < 2 || name.length > 120 || phone.length < 8 || phone.length > 24 ||
-      (input.email && input.email.length > 254) || (input.address && input.address.length > 1000) ||
-      (input.notes && input.notes.length > 2000) || !/^[0-9a-f-]{36}$/i.test(input.idempotencyKey || "") || !Array.isArray(items) || items.length < 1 || items.length > 30 ||
-      items.some((item) => !/^[0-9a-f-]{36}$/i.test(item.variantId || "") || !Number.isInteger(item.quantity) || (item.quantity || 0) < 1 || (item.quantity || 0) > 1000)) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return NextResponse.json({ error: "invalid_checkout_input" }, { status: 422 });
+  }
+  const name = typeof input.customerName === "string" ? input.customerName.trim() : "";
+  const phone = typeof input.phone === "string" ? input.phone.trim() : "";
+  const email = typeof input.email === "string" ? input.email.trim() : "";
+  const address = typeof input.address === "string" ? input.address.trim() : "";
+  const notes = typeof input.notes === "string" ? input.notes.trim() : "";
+  const items = input.items;
+
+  if (
+    name.length < 2 || name.length > 120 ||
+    phone.length < 8 || phone.length > 24 ||
+    (input.email != null && (typeof input.email !== "string" || email.length > 254 || !EMAIL_PATTERN.test(email))) ||
+    (input.address != null && (typeof input.address !== "string" || address.length > 1000)) ||
+    (input.notes != null && (typeof input.notes !== "string" || notes.length > 2000)) ||
+    typeof input.idempotencyKey !== "string" || !UUID_PATTERN.test(input.idempotencyKey) ||
+    !Array.isArray(items) || items.length < 1 || items.length > 30 ||
+    items.some((item) => !item || typeof item !== "object" ||
+      typeof item.variantId !== "string" || !UUID_PATTERN.test(item.variantId) ||
+      !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 1000)
+  ) {
     return NextResponse.json({ error: "invalid_checkout_input" }, { status: 422 });
   }
 
   try {
-    const response = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/rpc/create_commerce_order`, {
-      method: "POST",
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        p_customer_name: name,
-        p_phone: phone,
-        p_email: input.email?.trim() || null,
-        p_address: input.address?.trim() || null,
-        p_notes: input.notes?.trim() || null,
-        p_items: items.map((item) => ({ variant_id: item.variantId, quantity: item.quantity })),
-        p_idempotency_key: input.idempotencyKey,
-        p_shipping_toman: 0,
-      }),
-      cache: "no-store",
+    const order = createCommerceOrder({
+      customerName: name,
+      phone,
+      email: email || undefined,
+      address: address || undefined,
+      notes: notes || undefined,
+      idempotencyKey: input.idempotencyKey,
+      items: items.map((item) => ({ variantId: item.variantId, quantity: item.quantity })),
     });
-    if (!response.ok) {
-      const detail = await response.text();
-      const error = detail.includes("insufficient_stock") ? "insufficient_stock" : detail.includes("variant_unavailable") ? "variant_unavailable" : "order_creation_failed";
-      return NextResponse.json({ error }, { status: error === "order_creation_failed" ? 502 : 409 });
-    }
-    const order = await response.json();
-    return NextResponse.json({ order }, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: "checkout_unavailable" }, { status: 502 });
+    return NextResponse.json({ order }, { status: order.reused ? 200 : 201 });
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "order_creation_failed";
+    const known = ["variant_unavailable", "insufficient_stock", "order_total_overflow"].includes(code);
+    return NextResponse.json({ error: known ? code : "order_creation_failed" }, { status: known ? 409 : 503 });
   }
 }

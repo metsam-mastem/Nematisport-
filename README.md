@@ -1,52 +1,42 @@
 # Nematisport Platform
 
-Persian-first bilingual commerce platform for sports/combat apparel manufacturing and commercial printing.
+Persian-first bilingual commerce and operations platform for sports/combat apparel manufacturing and commercial printing.
 
-## Product configuration
-- Brand: Nematisport
-- Primary market: Iran
-- Languages: Persian (default, RTL) and English (LTR)
-- Commerce paths: retail, wholesale and custom orders
-- Business units: apparel manufacturing and printing services
-- Hosting: Vercel Production; Railway configured as an alternate target
-- Stack: Next.js 15, React 19, TypeScript, PostgreSQL/Supabase
+## Runtime architecture
+- Next.js 15, React 19 and TypeScript
+- Node.js 22 inside Debian proot on Android Termux (ARM64)
+- SQLite through Node.js built-in `node:sqlite`
+- llama.cpp native Termux inference with Qwen3 0.6B Q4_K_M
+- Installable Android PWA
+- Persian RTL and English LTR
 
-## Implemented capabilities
-- Responsive Persian-first landing page and English route.
-- Bilingual collections, catalogue and product detail routes for source-backed catalogue references 35–44.
-- Self-hosted Persian and English typography; reduced-motion and WebGL fallback behavior.
-- Custom apparel, printing and wholesale inquiry intake with server-side validation and Supabase persistence adapter.
-- Commerce/payment backend foundation: order lifecycle primitives, inventory reservation/release, idempotency, rate limits and Zarinpal sandbox adapter.
-- Bilingual AI Studio with provider integrations, readiness reporting, bounded read-only catalogue/service/order tools, Markdown export and browser-native PDF output.
-- Railway Node 22/Nixpacks deployment configuration and operating guide.
-- Release artifact pipeline is proposed in PR #19; it is not part of main until merged and executed successfully.
+## Local-first features
+- Local enquiry persistence
+- Local product and variant catalogue
+- Transactional order creation and stock reservation
+- Persistent rate-limit counters and audit events
+- Local AI Studio without Gemini/Firebase inference
+- No required Vercel or Supabase runtime
 
-## Not yet production-ready
-- Current live catalogue prices and stock are not verified; do not infer them from historical posts.
-- Customer cart and checkout UI are incomplete.
-- Admin identity/RBAC and operational administration are incomplete.
-- Payment production onboarding and live merchant credentials are not configured; Zarinpal sandbox remains enabled.
-- Shipping, refund reconciliation, invoice and notification workflows are incomplete.
-- Current production acceptance for Supabase-backed enquiry, checkout and payment is not recorded.
-- Railway project exists, but service deployment is blocked until Railway's GitHub App is authorized for this repository.
-- Firebase AI Logic code exists as an optional provider path; do not treat Firebase Auth/App Check as configured or operational without runtime verification.
+## Android / Termux
+See [Local-first Android Runtime](docs/LOCAL-FIRST-ANDROID.md) and [Termux scripts](scripts/termux/README.md).
 
-## Development
 ```bash
-npm install
-npm run dev
-npm run test
-npm run typecheck
-npm run build
+bash scripts/termux/install-local-ai.sh
+bash scripts/termux/install-local-app-runtime.sh
+bash scripts/termux/install-runtime-artifact.sh ~/storage/downloads/nematisport-local-runtime-linux-arm64.tar.gz
+# Or build locally: bash scripts/termux/build-local-app.sh
+# Session 1:
+bash scripts/termux/start-local-ai.sh
+# Session 2:
+bash scripts/termux/start-local-production.sh
 ```
 
-## Delivery and release
-See [Delivery and Artifact Engineering](docs/DELIVERY-ARTIFACTS.md) and [Railway Deployment](docs/RAILWAY_DEPLOYMENT.md). Release evidence must include the source commit, CI result, software bill of materials, delivery manifest, checksums, deployment ID and smoke-test results.
+Open `http://127.0.0.1:3000` on the device and install Nematisport from the browser's Install app menu.
 
-## Operational constraints
-- Never commit API keys, service-role credentials, merchant secrets, private keys or customer data.
-- Keep service-role credentials server-side only.
-- Keep payment sandbox mode enabled until merchant approval and a successful end-to-end sandbox test.
-- Do not advertise equipment, in-house capacity, verified stock, prices, certifications or delivery dates without evidence.
-- Preserve order-time price snapshots and financial audit history.
-- Require tests and evidence for production changes.
+## Operational limits
+- Historical Telegram prices and stock are unverified and are not imported as live catalogue data.
+- Checkout requires reviewed active product variants in SQLite.
+- External payment callbacks are disabled in local-only mode.
+- PWA is installable but is not a self-contained native APK; Termux and Debian proot provide its runtime.
+- Back up `~/.local/share/nematisport/nematisport.sqlite` separately.

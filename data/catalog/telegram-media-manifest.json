@@ -5,7 +5,10 @@
     "extractionMethod": "public Telegram embed HTML",
     "extractedAt": "2026-12-24",
     "mediaHost": "cdn4.telesco.pe",
-    "note": "Original post images are referenced by their public Telegram CDN URLs; no binary mirror has been created. Rehosting can be added to Supabase Storage after storage bucket setup."
+    "note": "Original Telegram CDN URLs are retained as provenance; verified local copies are stored under public/media/products/telegram and referenced through localAssets.",
+    "binaryMirrorUpdatedAt": "2026-12-24T20:57:48.040Z",
+    "binaryMirrorStatus": "verified",
+    "binaryMirrorCount": 11
   },
   "items": [
     {
@@ -25,6 +28,22 @@
       "images": [
         "https://cdn4.telesco.pe/file/uq8JQBk6hFLc7ZemBy3EUIUcVWlZ7AEKX3ksnZCVgv9cKl9Jip5_N_fDDwxQHDTpPfmCzHeto1cyEqqRx8azWf1Q12Tbgqf1iMVjJElXaSSuRU-dNdw0xJmNN77Pl9oHWwFL10ZpoUWnnDTabZe4c2xRPMw3rtnZJjGl3feVzQ7Fgi0nVZMXi9eAGWGF-oLMv95bfZ3EaxjjSVqshEOIGeQ8PD-grHOKbyk6VuDaRW0KxO2oH8ou0zpZwxBOGdzv6f6gMV9FMLaCwcF1rRuthDF9RLt7LPex9Zhvb9MqqNtZ-143X1wHi_GywcFJRrpVekb1GHeDM7WgxpAv5i_Gcg.jpg",
         "https://cdn4.telesco.pe/file/fSSCi3ALJXUmi8ONOE9F-bKtFEcFCY09qrtsaybDqE83tmU6_Wjx1W8Gmmj1qrcZQFvY3QhveJFnOEvgSWHgU1IYumA1mjkS3KMkB2TyMCLC0RstcdUAFw5K28hbvWiAKOEcCcY20nhr19lwcueq9SpZ_fVYwN8pClsiIBMSQaMD4HSV7hDZJYGX8pByO-xPtqItM3XoK4saBx52WLIg_PF2t-MYVFrYh8Xq1gKf1Y68xdFcZNbTkyNweAV08LahdLKpayAZUQdWw-9__ENoojtwbRksHn6ZlrWp2VSiC7t3OBa529drNGPbM8YL_WjCnIvLTozzpBfw10qwSThVmw.jpg"
+      ],
+      "localAssets": [
+        {
+          "path": "/media/products/telegram/35-01.jpg",
+          "sourceUrl": "https://cdn4.telesco.pe/file/uq8JQBk6hFLc7ZemBy3EUIUcVWlZ7AEKX3ksnZCVgv9cKl9Jip5_N_fDDwxQHDTpPfmCzHeto1cyEqqRx8azWf1Q12Tbgqf1iMVjJElXaSSuRU-dNdw0xJmNN77Pl9oHWwFL10ZpoUWnnDTabZe4c2xRPMw3rtnZJjGl3feVzQ7Fgi0nVZMXi9eAGWGF-oLMv95bfZ3EaxjjSVqshEOIGeQ8PD-grHOKbyk6VuDaRW0KxO2oH8ou0zpZwxBOGdzv6f6gMV9FMLaCwcF1rRuthDF9RLt7LPex9Zhvb9MqqNtZ-143X1wHi_GywcFJRrpVekb1GHeDM7WgxpAv5i_Gcg.jpg",
+          "mimeType": "image/jpeg",
+          "bytes": 61446,
+          "sha256": "999d9fc8325cbb543a95287051383c6b8234625159f8ce21a39588eea7e24ef1"
+        },
+        {
+          "path": "/media/products/telegram/35-02.jpg",
+          "sourceUrl": "https://cdn4.telesco.pe/file/fSSCi3ALJXUmi8ONOE9F-bKtFEcFCY09qrtsaybDqE83tmU6_Wjx1W8Gmmj1qrcZQFvY3QhveJFnOEvgSWHgU1IYumA1mjkS3KMkB2TyMCLC0RstcdUAFw5K28hbvWiAKOEcCcY20nhr19lwcueq9SpZ_fVYwN8pClsiIBMSQaMD4HSV7hDZJYGX8pByO-xPtqItM3XoK4saBx52WLIg_PF2t-MYVFrYh8Xq1gKf1Y68xdFcZNbTkyNweAV08LahdLKpayAZUQdWw-9__ENoojtwbRksHn6ZlrWp2VSiC7t3OBa529drNGPbM8YL_WjCnIvLTozzpBfw10qwSThVmw.jpg",
+          "mimeType": "image/jpeg",
+          "bytes": 140885,
+          "sha256": "09a0fdf8c79be9f03adfa5f33ef7b6af62e81b93dbbde1f7e027de5b5cbbccbf"
+        }
       ]
     },
     {
@@ -44,6 +63,15 @@
       "date": "2025-07-10",
       "images": [
         "https://cdn4.telesco.pe/file/B0bKc5HIcmbSrYHy5E2KUBZwOTZMM0LMYicp4_VNTFSgML9a-GIPLzM9_vZ5EIgpRMM8BVnKWz2Z1yEwVIIhJDy-RSiKyHLCBfjYgOszO8bi-qzQK8p96ty2XeR3Mb14m1OxAJQPWqU89KbHYD707qajfqgY3GJCraPljCWigLqhGctkXV4gxAIhBbveWjJHXjk58XebGUl55yU86LyCx8NhMgSMiVlb4um2lgYmDes6NvBITRTkFPMdMc3SIQf8BWtDsaskEP6vx6dZhBN9habQfL2UMoqhgIHZ_21yUIyIqZPS5asFrojfdhy_4m__6cOc1y2rBjv1JfbgnU9fow.jpg"
+      ],
+      "localAssets": [
+        {
+          "path": "/media/products/telegram/36-01.jpg",
+          "sourceUrl": "https://cdn4.telesco.pe/file/B0bKc5HIcmbSrYHy5E2KUBZwOTZMM0LMYicp4_VNTFSgML9a-GIPLzM9_vZ5EIgpRMM8BVnKWz2Z1yEwVIIhJDy-RSiKyHLCBfjYgOszO8bi-qzQK8p96ty2XeR3Mb14m1OxAJQPWqU89KbHYD707qajfqgY3GJCraPljCWigLqhGctkXV4gxAIhBbveWjJHXjk58XebGUl55yU86LyCx8NhMgSMiVlb4um2lgYmDes6NvBITRTkFPMdMc3SIQf8BWtDsaskEP6vx6dZhBN9habQfL2UMoqhgIHZ_21yUIyIqZPS5asFrojfdhy_4m__6cOc1y2rBjv1JfbgnU9fow.jpg",
+          "mimeType": "image/jpeg",
+          "bytes": 74053,
+          "sha256": "eb0a332a44d92abf95d2c641f4d26d3d9237556158666cca4eaa59b1f7b0eb8c"
+        }
       ]
     },
     {
@@ -62,6 +90,15 @@
       "date": "2025-12-21",
       "images": [
         "https://cdn4.telesco.pe/file/BsfGpqzEZuURWyYA10EEI7eNamz718lGiR4Mx3-bi750LAvWnENq1F6FSTrZUMxApLCAltOA8CJqgC4koOygCyVQTXkgSQI2XV_wMecHW9o7Pd2JZrcEpbr7r-BbublRbtpwYdzcsOjjYAj1IrirFj_Cd06cEWkBq0FjQtduURhZdBNEaF0tAJSHiRRg_17Jhzs2T8b0ohwub2-zI0oYDJJ2jCRwpqsgPkuNJTSgtPT4edV9sX_t6eJih1zN7yG9med48T9Tmm58RhO5F_zAEUTDQAXv1ZRlr1ObWgpg9fPSGdMSziTOLoKANEXoNf7Xo-wOD7psPnTcaztk-Fe1hg.jpg"
+      ],
+      "localAssets": [
+        {
+          "path": "/media/products/telegram/37-01.jpg",
+          "sourceUrl": "https://cdn4.telesco.pe/file/BsfGpqzEZuURWyYA10EEI7eNamz718lGiR4Mx3-bi750LAvWnENq1F6FSTrZUMxApLCAltOA8CJqgC4koOygCyVQTXkgSQI2XV_wMecHW9o7Pd2JZrcEpbr7r-BbublRbtpwYdzcsOjjYAj1IrirFj_Cd06cEWkBq0FjQtduURhZdBNEaF0tAJSHiRRg_17Jhzs2T8b0ohwub2-zI0oYDJJ2jCRwpqsgPkuNJTSgtPT4edV9sX_t6eJih1zN7yG9med48T9Tmm58RhO5F_zAEUTDQAXv1ZRlr1ObWgpg9fPSGdMSziTOLoKANEXoNf7Xo-wOD7psPnTcaztk-Fe1hg.jpg",
+          "mimeType": "image/jpeg",
+          "bytes": 75163,
+          "sha256": "f4754a52744f82607464b62b762fda51755ad35bd5255dd9c838c4416132e0bf"
+        }
       ]
     },
     {
@@ -80,6 +117,15 @@
       "date": "2025-09-29",
       "images": [
         "https://cdn4.telesco.pe/file/oWQoJxSR8l16WTT4ud6w1UGN1Hb6nhDkaBrZb7SQqokD-zmd0XHWOHDu9wrNKyyiA9lkZZvlEnEQVoQZsjOz2PBtYFm9Pr-Eq-XgxBQi9v5hrnioo_JlMau2IieNueIsci53lXeNG5LSQrIPOs1DpNyM19KpiX-MpRtlfQLPzN0tAx9LhzPWUO4nwebfYWy7dbcu2u9YJwvTvmKX_fBaMdhBbZEIFmyEybcNDTSep1LEGc7OmkD8aR-NhCjfpx8zcYId22h-w_68bLmvcS-Ki79NDoSRAzAeFbYO2zjN_YRKOmp6W0TCnWq0yZvgBXS_uznfq4rT6NBfNpvCArDr7Q.jpg"
+      ],
+      "localAssets": [
+        {
+          "path": "/media/products/telegram/38-01.jpg",
+          "sourceUrl": "https://cdn4.telesco.pe/file/oWQoJxSR8l16WTT4ud6w1UGN1Hb6nhDkaBrZb7SQqokD-zmd0XHWOHDu9wrNKyyiA9lkZZvlEnEQVoQZsjOz2PBtYFm9Pr-Eq-XgxBQi9v5hrnioo_JlMau2IieNueIsci53lXeNG5LSQrIPOs1DpNyM19KpiX-MpRtlfQLPzN0tAx9LhzPWUO4nwebfYWy7dbcu2u9YJwvTvmKX_fBaMdhBbZEIFmyEybcNDTSep1LEGc7OmkD8aR-NhCjfpx8zcYId22h-w_68bLmvcS-Ki79NDoSRAzAeFbYO2zjN_YRKOmp6W0TCnWq0yZvgBXS_uznfq4rT6NBfNpvCArDr7Q.jpg",
+          "mimeType": "image/jpeg",
+          "bytes": 80408,
+          "sha256": "4ab24046a010242623fbd65fd54c1be3f3b5eb7391edb977560f923f70268241"
+        }
       ]
     },
     {
@@ -99,6 +145,15 @@
       "date": "2025-12-24",
       "images": [
         "https://cdn4.telesco.pe/file/DIhDgqAnfjDUzevWhipXFFCWxlJ0DiaIQ4DowDtSLBtrnSPK_5j-50qsnU4rcnyQarnRCDeLdy_NhOLLXGUp7GPkvpJB4o2qfawcbjv_X14RoYODAkpJxRHD9JpN5EL_39rqkbOsARgu_rxn23KR7ZVC9Oe6a1BJSzoSUn8byWxIr4kA10bk3upne-T4a9SuSZ_ogK3j5kNoGOt4L9EtcZcaX0nmEmDSfiDjGYQiVg9_uJlIp9UR0QExK4gs17Ec7-YAlmSRQ-tX9ZiT6ucVaREGfWu5XAywlRaMCfnr0VRFQ5L3gcJyogO7vzMXbT8bK03HxeWOYGRAr1W7fuwwZA.jpg"
+      ],
+      "localAssets": [
+        {
+          "path": "/media/products/telegram/39-01.jpg",
+          "sourceUrl": "https://cdn4.telesco.pe/file/DIhDgqAnfjDUzevWhipXFFCWxlJ0DiaIQ4DowDtSLBtrnSPK_5j-50qsnU4rcnyQarnRCDeLdy_NhOLLXGUp7GPkvpJB4o2qfawcbjv_X14RoYODAkpJxRHD9JpN5EL_39rqkbOsARgu_rxn23KR7ZVC9Oe6a1BJSzoSUn8byWxIr4kA10bk3upne-T4a9SuSZ_ogK3j5kNoGOt4L9EtcZcaX0nmEmDSfiDjGYQiVg9_uJlIp9UR0QExK4gs17Ec7-YAlmSRQ-tX9ZiT6ucVaREGfWu5XAywlRaMCfnr0VRFQ5L3gcJyogO7vzMXbT8bK03HxeWOYGRAr1W7fuwwZA.jpg",
+          "mimeType": "image/jpeg",
+          "bytes": 82945,
+          "sha256": "6d65e989b0bdfb5155e473c8a87a0e0b9bc977dc07846c1ebb408ffe6158bb74"
+        }
       ]
     },
     {
@@ -116,6 +171,15 @@
       "date": "2026-08-15",
       "images": [
         "https://cdn4.telesco.pe/file/NG3WCYWfryy0C8zWkubvHRwb8MoYiAMZu1WZVL9QE29b4MO30uEVfLbGHe5GQ0OvjjS1YNUUdnkoD_d_lrxmhHmrn9voCT-rsKhGeO3CjAGfhanLQ9N7DOl_w1VQbA6TyqyLbqSopqFQQTnGdFw7gecJ5jik2BZmv1gsN430Ksi_dBoy89NIzbGgSAmWVci-POrPcuUdicyOW0iMhpDhEhFQU06Ypws72Rya3B4DNktc0EjYbisS_E5U5MRtRrvN7QGrCV9tP_tp5OlFN0fYNUs-zKXjZZhcz5DbQMwK4e4szY6Qj41xR6iySWVv0onRf2C-sbWd1XEo57tOxnkPfg.jpg"
+      ],
+      "localAssets": [
+        {
+          "path": "/media/products/telegram/40-01.jpg",
+          "sourceUrl": "https://cdn4.telesco.pe/file/NG3WCYWfryy0C8zWkubvHRwb8MoYiAMZu1WZVL9QE29b4MO30uEVfLbGHe5GQ0OvjjS1YNUUdnkoD_d_lrxmhHmrn9voCT-rsKhGeO3CjAGfhanLQ9N7DOl_w1VQbA6TyqyLbqSopqFQQTnGdFw7gecJ5jik2BZmv1gsN430Ksi_dBoy89NIzbGgSAmWVci-POrPcuUdicyOW0iMhpDhEhFQU06Ypws72Rya3B4DNktc0EjYbisS_E5U5MRtRrvN7QGrCV9tP_tp5OlFN0fYNUs-zKXjZZhcz5DbQMwK4e4szY6Qj41xR6iySWVv0onRf2C-sbWd1XEo57tOxnkPfg.jpg",
+          "mimeType": "image/jpeg",
+          "bytes": 157269,
+          "sha256": "423874df2429049a5c954b236c69c53a8066de223128f93abc39c574080d518c"
+        }
       ]
     },
     {
@@ -133,6 +197,15 @@
       "date": "2026-08-16",
       "images": [
         "https://cdn4.telesco.pe/file/nuLFcyAcXW44MfOGnkj0Ov4c1u9jzM_mvMZzWywrIUVFaLQHlpQaAkABEeTx2KWxNBtkxbKYwCghOIInaVIPNItcbXBbToeeF-h8852jy9KEZ05DbD-xD1ZXBa5Hi6kjujtQZxg7lU37rB90UAhsqtzqN6JGs9SUJL8k-C64jTSp2eUOUEmSYtK9v1iFKfuZc14t1aV8EM7vD7EUR_oMBSCBISWXhH7VjEN9g1kyQAdQMrYveKgmzn0JYcaueX3ECt1qOKPxnyYGmE24FkO_lKdb7Y82tMWGi9d7osCg1uLBtgxUU1XGkrB3Dz0wQNj_iFG6Btv00wHcJq2blLUZAQ.jpg"
+      ],
+      "localAssets": [
+        {
+          "path": "/media/products/telegram/41-01.jpg",
+          "sourceUrl": "https://cdn4.telesco.pe/file/nuLFcyAcXW44MfOGnkj0Ov4c1u9jzM_mvMZzWywrIUVFaLQHlpQaAkABEeTx2KWxNBtkxbKYwCghOIInaVIPNItcbXBbToeeF-h8852jy9KEZ05DbD-xD1ZXBa5Hi6kjujtQZxg7lU37rB90UAhsqtzqN6JGs9SUJL8k-C64jTSp2eUOUEmSYtK9v1iFKfuZc14t1aV8EM7vD7EUR_oMBSCBISWXhH7VjEN9g1kyQAdQMrYveKgmzn0JYcaueX3ECt1qOKPxnyYGmE24FkO_lKdb7Y82tMWGi9d7osCg1uLBtgxUU1XGkrB3Dz0wQNj_iFG6Btv00wHcJq2blLUZAQ.jpg",
+          "mimeType": "image/jpeg",
+          "bytes": 197279,
+          "sha256": "36440b4a5b2206f7e24c9777fcd44205ff7119253f35be7f911152ef7da703bd"
+        }
       ]
     },
     {
@@ -151,6 +224,15 @@
       "date": "2026-08-16",
       "images": [
         "https://cdn4.telesco.pe/file/ojw9whGaiDtAEWNLdvZZos-O1hUsC9sn1mCwt02D8Iw2Ynwj2vpJzqv6512yIxjoL6k-FwTt1HwHe4VzI5QgCLeQ2O0PYTJuQcNZTcr4nJBdxLB0bv3vlh-WhsD__17ttox9hCDaWEMWwb7cVw5suS-OTlaFgBxodhyOnOn4hTMn4mOZyu5stVz8vh8ghDiEwjqXAORkNswxxgv025NJr8ykcnJjr5I_ra-7L4k1k3uUsn4yaCT6vj1MB3x7T8_iF8sCMFhgbphPhVLnKNwkvksxMZNRRIILOlnr4HnmqyxoLWAmzQskWM0lVD3IQSlS9uBXbUyH2PjZTVZk8OF7gw.jpg"
+      ],
+      "localAssets": [
+        {
+          "path": "/media/products/telegram/42-01.jpg",
+          "sourceUrl": "https://cdn4.telesco.pe/file/ojw9whGaiDtAEWNLdvZZos-O1hUsC9sn1mCwt02D8Iw2Ynwj2vpJzqv6512yIxjoL6k-FwTt1HwHe4VzI5QgCLeQ2O0PYTJuQcNZTcr4nJBdxLB0bv3vlh-WhsD__17ttox9hCDaWEMWwb7cVw5suS-OTlaFgBxodhyOnOn4hTMn4mOZyu5stVz8vh8ghDiEwjqXAORkNswxxgv025NJr8ykcnJjr5I_ra-7L4k1k3uUsn4yaCT6vj1MB3x7T8_iF8sCMFhgbphPhVLnKNwkvksxMZNRRIILOlnr4HnmqyxoLWAmzQskWM0lVD3IQSlS9uBXbUyH2PjZTVZk8OF7gw.jpg",
+          "mimeType": "image/jpeg",
+          "bytes": 197279,
+          "sha256": "36440b4a5b2206f7e24c9777fcd44205ff7119253f35be7f911152ef7da703bd"
+        }
       ]
     },
     {
@@ -169,6 +251,15 @@
       "date": "2026-08-16",
       "images": [
         "https://cdn4.telesco.pe/file/GgwUVCr5hTzp646TBGIWiwBa1gF8-j63GLedpY5mS1pDW5l-ERexzgJPmWTl46PFWApzH49nUeJVGKa1EQJxCYxY4FNzKAnStDVdYcpomVt5-FZRUBFeZ3D1FLRYU1wzS-stFmtKgym-BDt5qCyrI-80eyaPWc8REV3KQsz_VWXz0pOd8YRzlWsO4Rg1mzrXwYNmitVdZdxobE_XgNw1wuVSrwKVa1nDYct0arnFEo1TJDCa0oGZ9AX0kVcs9KpotPjmU-abtt7zjoEliX2KQsscsvImvrmSpijwCMpFg7sY0zECpFXJAy9Z-u6lQVgACRlMrkce-nZcnPx-ZHsczQ.jpg"
+      ],
+      "localAssets": [
+        {
+          "path": "/media/products/telegram/43-01.jpg",
+          "sourceUrl": "https://cdn4.telesco.pe/file/GgwUVCr5hTzp646TBGIWiwBa1gF8-j63GLedpY5mS1pDW5l-ERexzgJPmWTl46PFWApzH49nUeJVGKa1EQJxCYxY4FNzKAnStDVdYcpomVt5-FZRUBFeZ3D1FLRYU1wzS-stFmtKgym-BDt5qCyrI-80eyaPWc8REV3KQsz_VWXz0pOd8YRzlWsO4Rg1mzrXwYNmitVdZdxobE_XgNw1wuVSrwKVa1nDYct0arnFEo1TJDCa0oGZ9AX0kVcs9KpotPjmU-abtt7zjoEliX2KQsscsvImvrmSpijwCMpFg7sY0zECpFXJAy9Z-u6lQVgACRlMrkce-nZcnPx-ZHsczQ.jpg",
+          "mimeType": "image/jpeg",
+          "bytes": 177037,
+          "sha256": "b9808c58f4575d35236413efae4fcd7e1f72d63fda174b4ec52af14198d6be2f"
+        }
       ]
     },
     {
@@ -186,6 +277,15 @@
       "date": "2026-10-03",
       "images": [
         "https://cdn4.telesco.pe/file/ekjsiLIlq_4zpDFaKzMK9NNS7Q0an-58Uw76cWFOzT2Os_cTrqLXjHj1lToWEALPbyDELLhAFNUC-yH9XpuNYZLT7UbV1CAOvzHyB8tpOAY5omnfYi1yWd7hPM1Z3cc45DTg3LPR6Mqnq-pnXrFD8ykO6gsbXBPvsvyADItG99aVppNGIhkCP2EOViWvtfwOoaixZXSeNSsfnsYwrhupzxDoElx7qlHnfouBvccCA4XHZyYSsThcI15ahM_CghiltgCjQ26LtzcXqbX2alD2y4MFww9odOzq19bhJ402mhOBDbnAUTeqsmluXcPj75ArJBRvde2g8Sh6OKoqxDxA0A.jpg"
+      ],
+      "localAssets": [
+        {
+          "path": "/media/products/telegram/44-01.jpg",
+          "sourceUrl": "https://cdn4.telesco.pe/file/ekjsiLIlq_4zpDFaKzMK9NNS7Q0an-58Uw76cWFOzT2Os_cTrqLXjHj1lToWEALPbyDELLhAFNUC-yH9XpuNYZLT7UbV1CAOvzHyB8tpOAY5omnfYi1yWd7hPM1Z3cc45DTg3LPR6Mqnq-pnXrFD8ykO6gsbXBPvsvyADItG99aVppNGIhkCP2EOViWvtfwOoaixZXSeNSsfnsYwrhupzxDoElx7qlHnfouBvccCA4XHZyYSsThcI15ahM_CghiltgCjQ26LtzcXqbX2alD2y4MFww9odOzq19bhJ402mhOBDbnAUTeqsmluXcPj75ArJBRvde2g8Sh6OKoqxDxA0A.jpg",
+          "mimeType": "image/jpeg",
+          "bytes": 130855,
+          "sha256": "3cf44cda6b4ec2579db071fa183930b85c2571c4bcb6da7b434c9976963717f7"
+        }
       ]
     }
   ]

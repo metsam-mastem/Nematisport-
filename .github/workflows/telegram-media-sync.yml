@@ -1,0 +1,58 @@
+name: Telegram product media sync
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+  push:
+    branches:
+      - main
+      - feat/local-first-sqlite-android
+    paths:
+      - '.github/workflows/telegram-media-sync.yml'
+      - 'data/catalog/telegram-media-manifest.json'
+      - 'scripts/sync-telegram-media.mjs'
+      - 'lib/telegram-media-sync.mjs'
+      - 'lib/telegram-media-sync.test.mjs'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telegram-media-sync-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, 'mirror verified Telegram product images')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify media pipeline tests
+        run: node --test lib/telegram-media-sync.test.mjs
+
+      - name: Download and verify Telegram product images
+        run: node scripts/sync-telegram-media.mjs
+
+      - name: Commit verified media assets
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/media/products/telegram data/catalog/telegram-media-manifest.json
+          if git diff --cached --quiet; then
+            echo "No media changes detected."
+            exit 0
+          fi
+          git commit -m "chore(media): mirror verified Telegram product images"
+          git push

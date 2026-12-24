@@ -3,6 +3,9 @@ name: Release delivery
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
+      - feat/local-first-sqlite-android
     tags:
       - "v*"
 
@@ -15,7 +18,7 @@ concurrency:
 
 jobs:
   package:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -39,12 +42,21 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Package ARM64 standalone runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .next/standalone/.next/static .next/standalone/public release-artifacts
+          cp -a .next/static/. .next/standalone/.next/static/
+          cp -a public/. .next/standalone/public/
+          tar -czf release-artifacts/nematisport-local-runtime-linux-arm64.tar.gz -C .next/standalone .
+          sha256sum release-artifacts/nematisport-local-runtime-linux-arm64.tar.gz > release-artifacts/nematisport-local-runtime-linux-arm64.tar.gz.sha256
+
       - name: Generate release evidence and SBOM
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p release-artifacts
-          npm sbom --sbom-format cyclonedx --output release-artifacts/sbom.cdx.json
+          npm sbom --sbom-format cyclonedx > release-artifacts/sbom.cdx.json
           git archive --format=tar.gz --output release-artifacts/source.tar.gz HEAD
           node <<'NODE'
           const fs = require('node:fs');
@@ -53,52 +65,46 @@ jobs:
           const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
           const ref = process.env.GITHUB_REF || '';
           const tag = ref.startsWith('refs/tags/') ? ref.slice('refs/tags/'.length) : null;
+          let packageLockTracked = false;
+          try { execFileSync('git', ['ls-files', '--error-unmatch', 'package-lock.json'], { encoding: 'utf8' }); packageLockTracked = true; } catch {}
           const manifest = {
             schemaVersion: '1.0.0',
             product: 'Nematisport Platform',
             release: { tag, commit: sha, branch: process.env.GITHUB_REF_NAME || null },
-            runtime: { node: process.version, npm: execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim() },
-            application: { name: pkg.name, version: pkg.version, framework: 'Next.js', packageLockPresent: fs.existsSync('package-lock.json') },
-            verification: {
-              unitTests: 'PASS',
-              typecheck: 'PASS',
-              productionBuild: 'PASS',
-              sbom: 'GENERATED'
-            },
+            runtime: { node: process.version, npm: execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim(), target: 'linux-arm64-glibc' },
+            application: { name: pkg.name, version: pkg.version, framework: 'Next.js standalone', packageLockPresent: packageLockTracked },
+            verification: { unitTests: 'PASS', typecheck: 'PASS', productionBuild: 'PASS', sbom: 'GENERATED' },
             artifacts: [
+              { path: 'nematisport-local-runtime-linux-arm64.tar.gz', mediaType: 'application/gzip', purpose: 'Standalone Node.js runtime for ARM64 Debian proot on Android' },
               { path: 'source.tar.gz', mediaType: 'application/gzip', purpose: 'Reproducible source snapshot' },
               { path: 'sbom.cdx.json', mediaType: 'application/vnd.cyclonedx+json', purpose: 'CycloneDX software bill of materials' }
             ],
-            deployment: {
-              productionHost: 'Vercel',
-              alternateHost: 'Railway',
-              railwayDeployment: 'NOT RUN',
-              productionAlias: 'nematisport-platform.vercel.app'
-            },
+            deployment: { profile: 'local-first', pwaInstallable: true, externalHosting: 'NOT USED', nativeAndroidApk: 'NOT BUILT' },
             limitations: [
-              'This workflow packages source and evidence; it does not assert that external credentials or payment onboarding are configured.',
-              'Railway deployment requires the Railway GitHub App to be authorized for this repository.'
+              'The runtime archive targets ARM64 Linux with glibc and must run inside Debian proot on Android; it is not a native Bionic binary or APK.',
+              'Node.js 22 must be installed inside Debian proot. llama.cpp and the Qwen model are installed separately in Termux.',
+              'The PWA requires the local Next.js server to remain running.',
+              'External payment callbacks are disabled in loopback-only mode.'
             ]
           };
           fs.writeFileSync('release-artifacts/delivery-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
           NODE
-          (cd release-artifacts && sha256sum source.tar.gz sbom.cdx.json delivery-manifest.json > SHA256SUMS)
+          (cd release-artifacts && sha256sum nematisport-local-runtime-linux-arm64.tar.gz sbom.cdx.json source.tar.gz delivery-manifest.json > SHA256SUMS)
           {
             echo "## Release delivery evidence"
             echo "- Commit: $(git rev-parse HEAD)"
-            echo "- Node: $(node --version)"
+            echo "- Target runtime: Linux ARM64 / Debian proot"
             echo "- Unit tests: PASS"
             echo "- TypeScript: PASS"
             echo "- Production build: PASS"
-            echo "- SBOM: generated"
-            echo "- Source archive: generated"
-            echo "- Delivery manifest and SHA-256 checksums: generated"
+            echo "- ARM64 standalone runtime: generated"
+            echo "- SBOM, source archive, delivery manifest and SHA-256 checksums: generated"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload delivery artifact bundle
         uses: actions/upload-artifact@v4
         with:
-          name: nematisport-delivery-${{ github.ref_name }}
+          name: nematisport-local-arm64-${{ github.run_number }}
           path: release-artifacts/
           if-no-files-found: error
           retention-days: 90
