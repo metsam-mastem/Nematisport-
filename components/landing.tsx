@@ -83,7 +83,7 @@ const copy = {
   },
 } as const;
 
-const productVisuals = mediaCatalog.items.slice(0, 4).map((item, index) => ({
+const productVisuals = [...mediaCatalog.items].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4).map((item, index) => ({
   code: item.code,
   className: ["visual-combat", "visual-team", "visual-train", "visual-custom"][index],
   labelFa: item.nameFa,
