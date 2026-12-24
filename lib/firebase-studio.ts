@@ -86,7 +86,7 @@ export async function generateFirebaseStudioResponse(input: {
   history: Array<{ role: "user" | "model"; text: string }>;
 }) {
   const config = getFirebaseStudioConfig(publicEnv);
-  if (!config.configured) throw new Error("firebase_studio_not_configured");
+  if (!config.configured || !config.firebaseConfig) throw new Error("firebase_studio_not_configured");
   const auth = getFirebaseStudioAuth();
   if (!auth.currentUser) throw new Error("firebase_studio_auth_required");
 
