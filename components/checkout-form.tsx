@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import { useCart } from "./cart-provider";
 
 type Locale = "fa" | "en";
@@ -23,6 +23,7 @@ export default function CheckoutForm({ locale = "fa" }: { locale?: Locale }) {
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
+  const idempotencyRef = useRef<{ fingerprint: string; key: string } | null>(null);
 
   const canSubmit = useMemo(() =>
     items.length > 0 && customerName.trim().length >= 2 &&
@@ -35,19 +36,24 @@ export default function CheckoutForm({ locale = "fa" }: { locale?: Locale }) {
     setError(null);
     setStep("sending");
     try {
+      const payload = {
+        customerName: customerName.trim(),
+        phone: phone.trim(),
+        email: email.trim() || undefined,
+        address: address.trim() || undefined,
+        notes: notes.trim() || undefined,
+        // Only identifiers and quantities are sent. The server reads price, name and stock from SQLite.
+        items: items.map((item) => ({ variantId: item.variantId, quantity: item.quantity })),
+      };
+      const fingerprint = JSON.stringify(payload);
+      const idempotencyKey = idempotencyRef.current?.fingerprint === fingerprint
+        ? idempotencyRef.current.key
+        : crypto.randomUUID();
+      idempotencyRef.current = { fingerprint, key: idempotencyKey };
       const response = await fetch("/api/checkout/requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          customerName: customerName.trim(),
-          phone: phone.trim(),
-          email: email.trim() || undefined,
-          address: address.trim() || undefined,
-          notes: notes.trim() || undefined,
-          idempotencyKey: crypto.randomUUID(),
-          // Only identifiers and quantities are sent. The server reads price, name and stock from SQLite.
-          items: items.map((item) => ({ variantId: item.variantId, quantity: item.quantity })),
-        }),
+        body: JSON.stringify({ ...payload, idempotencyKey }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.request?.id) {
@@ -67,6 +73,7 @@ export default function CheckoutForm({ locale = "fa" }: { locale?: Locale }) {
         throw new Error(messages[data.error] || data.error || (english ? "Could not submit the request." : "ثبت درخواست ناموفق بود."));
       }
       setResult(data.request);
+      idempotencyRef.current = null;
       clear();
       setStep("complete");
     } catch (cause) {
