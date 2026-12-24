@@ -56,7 +56,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm sbom --sbom-format cyclonedx --output release-artifacts/sbom.cdx.json
+          npm sbom --sbom-format cyclonedx > release-artifacts/sbom.cdx.json
           git archive --format=tar.gz --output release-artifacts/source.tar.gz HEAD
           node <<'NODE'
           const fs = require('node:fs');
