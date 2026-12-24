@@ -16,13 +16,15 @@ async function db(path: string, init: RequestInit = {}) {
   const c = config();
   return fetch(`${c.url}/rest/v1/${path}`, {
     ...init,
-    headers: {
-      apikey: c.key,
-      Authorization: `Bearer ${c.key}`,
-      "Content-Type": "application/json",
-      ...(init.headers || {}),
-    },
+    headers: { apikey: c.key, Authorization: `Bearer ${c.key}`, "Content-Type": "application/json", ...(init.headers || {}) },
     cache: "no-store",
+  });
+}
+
+async function cancelOrder(orderId: string, paymentId?: string) {
+  return db("rpc/cancel_commerce_order", {
+    method: "POST",
+    body: JSON.stringify({ p_order_id: orderId, p_payment_id: paymentId || null }),
   });
 }
 
@@ -38,9 +40,9 @@ export async function POST(request: Request) {
     const c = config();
     const orderResponse = await db(`commerce_orders?id=eq.${input.orderId}&select=id,order_number,total_toman,status,customer_name,phone,email`);
     if (!orderResponse.ok) return NextResponse.json({ error: "order_lookup_failed" }, { status: 502 });
-    const orders = await orderResponse.json();
-    const order = orders[0];
-    if (!order || order.status !== "pending_payment" || !Number.isSafeInteger(order.total_toman) || order.total_toman < 1000) {
+    const order = (await orderResponse.json())[0];
+    const amountToman = Number(order?.total_toman);
+    if (!order || order.status !== "pending_payment" || !Number.isSafeInteger(amountToman) || amountToman < 1000) {
       return NextResponse.json({ error: "order_not_payable" }, { status: 409 });
     }
 
@@ -58,31 +60,31 @@ export async function POST(request: Request) {
     const insertResponse = await db("payment_transactions", {
       method: "POST",
       headers: { Prefer: "return=representation" },
-      body: JSON.stringify({ order_id: order.id, provider: "zarinpal", amount_toman: order.total_toman, status: "initiated", idempotency_key: input.idempotencyKey }),
+      body: JSON.stringify({ order_id: order.id, provider: "zarinpal", amount_toman: amountToman, status: "initiated", idempotency_key: input.idempotencyKey }),
     });
     if (!insertResponse.ok) return NextResponse.json({ error: "payment_record_create_failed" }, { status: 502 });
     const payment = (await insertResponse.json())[0];
 
     const sandbox = process.env.ZARINPAL_SANDBOX === "true";
-    const endpoints = zarinpalEndpoints(sandbox);
     const payload = buildZarinpalRequest({
       merchantId: c.merchantId,
-      amountToman: order.total_toman,
+      amountToman,
       callbackUrl: `${c.baseUrl}/api/payments/zarinpal/callback`,
       description: `Nematisport order ${order.order_number}`,
       mobile: order.phone,
       email: order.email || undefined,
     });
-    const gatewayResponse = await fetch(endpoints.request, {
+    const gatewayResponse = await fetch(zarinpalEndpoints(sandbox).request, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(payload),
       cache: "no-store",
     });
-    const result = await gatewayResponse.json();
+    const result = await gatewayResponse.json().catch(() => null);
     const authority = result?.data?.authority;
     if (!gatewayResponse.ok || result?.data?.code !== 100 || !authority) {
       await db(`payment_transactions?id=eq.${payment.id}`, { method: "PATCH", body: JSON.stringify({ status: "failed", gateway_response: { code: result?.data?.code ?? null } }) });
+      await cancelOrder(order.id, payment.id);
       return NextResponse.json({ error: "gateway_request_failed" }, { status: 502 });
     }
     const updateResponse = await db(`payment_transactions?id=eq.${payment.id}`, {
@@ -90,7 +92,10 @@ export async function POST(request: Request) {
       headers: { Prefer: "return=minimal" },
       body: JSON.stringify({ authority, status: "pending", gateway_response: { request_code: result.data.code } }),
     });
-    if (!updateResponse.ok) return NextResponse.json({ error: "payment_state_update_failed" }, { status: 502 });
+    if (!updateResponse.ok) {
+      await cancelOrder(order.id, payment.id);
+      return NextResponse.json({ error: "payment_state_update_failed" }, { status: 502 });
+    }
     return NextResponse.json({ paymentUrl: zarinpalPaymentUrl(authority, sandbox) });
   } catch (error) {
     const message = error instanceof Error ? error.message : "payment_configuration_error";
