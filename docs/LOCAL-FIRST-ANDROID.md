@@ -39,3 +39,8 @@ npm run typecheck
 npm run lint
 npm run build
 ```
+
+## Telegram product media
+
+The repository-owned media sync workflow validates HTTPS Telegram CDN sources, verifies image signatures and writes SHA-256 metadata into the catalogue manifest. Verified files are stored under public/media/products/telegram and referenced through each item's localAssets array. Original CDN URLs remain in the manifest for provenance. Product media records are references only: they do not establish current price, availability or a purchasable SQLite variant.
+
