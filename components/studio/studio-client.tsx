@@ -1,0 +1,250 @@
+"use client";
+
+import { FormEvent, useMemo, useRef, useState } from "react";
+
+type Role = "general" | "sales" | "product" | "production" | "marketing" | "operations";
+type Format = "conversation" | "product_copy" | "quotation_draft" | "technical_brief" | "social_post" | "production_checklist";
+type Message = { role: "user" | "model"; text: string };
+type SpeechRecognitionLike = {
+  lang: string;
+  interimResults: boolean;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+
+const roles: { id: Role; fa: string; en: string; detail: string }[] = [
+  { id: "general", fa: "مشاور عمومی", en: "Business advisor", detail: "پاسخ‌گویی و تحلیل" },
+  { id: "sales", fa: "فروش و مشتری", en: "Sales", detail: "سرنخ، استعلام و پیش‌فاکتور" },
+  { id: "product", fa: "مدیریت محصول", en: "Product", detail: "کاتالوگ و مشخصات محصول" },
+  { id: "production", fa: "تولید و چاپ", en: "Production", detail: "فرآیند، مواد و کنترل کیفیت" },
+  { id: "marketing", fa: "بازاریابی", en: "Marketing", detail: "محتوا و کمپین" },
+  { id: "operations", fa: "عملیات", en: "Operations", detail: "گردش کار و بهره‌وری" },
+];
+
+const formats: { id: Format; fa: string; en: string }[] = [
+  { id: "conversation", fa: "گفت‌وگو", en: "Conversation" },
+  { id: "product_copy", fa: "محتوای محصول", en: "Product content" },
+  { id: "quotation_draft", fa: "پیش‌نویس پیش‌فاکتور", en: "Quotation draft" },
+  { id: "technical_brief", fa: "شرح فنی", en: "Technical brief" },
+  { id: "social_post", fa: "پست شبکه اجتماعی", en: "Social post" },
+  { id: "production_checklist", fa: "چک‌لیست تولید", en: "Production checklist" },
+];
+
+const labels = {
+  fa: {
+    eyebrow: "NEMATISPORT / INTELLIGENCE WORKSPACE",
+    title: "استودیو هوشمند",
+    subtitle: "محیط کار هوش مصنوعی برای فروش، محصول، تولید، چاپ و بازاریابی نعمتی‌اسپرت.",
+    role: "عامل تخصصی",
+    format: "قالب خروجی",
+    placeholder: "درخواست، مسئله یا مشخصات کار را بنویسید...",
+    send: "ارسال درخواست",
+    listening: "در حال شنیدن...",
+    voice: "ورودی صوتی",
+    speak: "خواندن پاسخ",
+    stop: "توقف صدا",
+    download: "دریافت فایل Markdown",
+    copy: "کپی خروجی",
+    emptyTitle: "شروع یک گردش کار",
+    emptyText: "عامل تخصصی و قالب خروجی را انتخاب کنید. اطلاعات کسب‌وکار در هر درخواست به مدل ارائه می‌شود.",
+    model: "مدل",
+    disclaimer: "اطلاعات زمینه‌ای در هر درخواست به مدل تزریق می‌شود؛ این فرایند آموزش مجدد یا حافظه دائمی مدل نیست. قیمت، موجودی، ظرفیت و زمان تحویل بدون داده تأییدشده اعلام نمی‌شود.",
+    error: "پاسخ دریافت نشد. اتصال، سهمیه Gemini و پیکربندی کلید را بررسی کنید.",
+    setup: "برای فعال‌سازی، GEMINI_API_KEY باید در متغیرهای محیطی محرمانه Vercel ثبت شود.",
+    unavailable: "قابلیت تشخیص گفتار به مرورگر یا زبان دستگاه وابسته است.",
+    new: "گفت‌وگوی جدید",
+  },
+  en: {
+    eyebrow: "NEMATISPORT / INTELLIGENCE WORKSPACE",
+    title: "AI Studio",
+    subtitle: "An AI workspace for Nematisport sales, products, production, print and marketing.",
+    role: "Specialist agent",
+    format: "Output format",
+    placeholder: "Describe the task, question or production requirements...",
+    send: "Run request",
+    listening: "Listening...",
+    voice: "Voice input",
+    speak: "Read response",
+    stop: "Stop audio",
+    download: "Download Markdown",
+    copy: "Copy output",
+    emptyTitle: "Start a workflow",
+    emptyText: "Choose a specialist agent and output format. Business context is supplied with every request.",
+    model: "Model",
+    disclaimer: "Business context is injected per request; this is not model fine-tuning or persistent model memory. Prices, stock, capacity and lead times are never invented.",
+    error: "No response. Check connectivity, Gemini quota and API key configuration.",
+    setup: "Set GEMINI_API_KEY as a server-only Vercel environment variable to activate the Studio.",
+    unavailable: "Speech recognition depends on browser and device language support.",
+    new: "New conversation",
+  },
+};
+
+export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }) {
+  const isFa = locale === "fa";
+  const t = labels[locale];
+  const [role, setRole] = useState<Role>("general");
+  const [format, setFormat] = useState<Format>("conversation");
+  const [input, setInput] = useState("");
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [error, setError] = useState("");
+  const [model, setModel] = useState("");
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const latestAnswer = useMemo(() => [...messages].reverse().find((item) => item.role === "model")?.text ?? "", [messages]);
+
+  async function submit(event?: FormEvent) {
+    event?.preventDefault();
+    const message = input.trim();
+    if (!message || busy) return;
+    const history = messages.slice(-8).map((item) => ({ role: item.role, text: item.text }));
+    setMessages((current) => [...current, { role: "user", text: message }]);
+    setInput("");
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/studio/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, role, format, history }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setError(result.setup ? t.setup : result.error === "gemini_not_configured" ? t.setup : t.error);
+        return;
+      }
+      setMessages((current) => [...current, { role: "model", text: result.text }]);
+      setModel(result.model ?? "");
+    } catch {
+      setError(t.error);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function startVoice() {
+    const browserWindow = window as Window & {
+      SpeechRecognition?: SpeechRecognitionConstructor;
+      webkitSpeechRecognition?: SpeechRecognitionConstructor;
+    };
+    const Constructor = browserWindow.SpeechRecognition ?? browserWindow.webkitSpeechRecognition;
+    if (!Constructor) {
+      setError(t.unavailable);
+      return;
+    }
+    const recognition = new Constructor();
+    recognition.lang = isFa ? "fa-IR" : "en-US";
+    recognition.interimResults = true;
+    recognition.onresult = (event) => {
+      const transcript = Array.from(event.results).map((result) => result[0]?.transcript ?? "").join("");
+      setInput(transcript);
+    };
+    recognition.onerror = () => {
+      setListening(false);
+      setError(t.unavailable);
+    };
+    recognition.onend = () => setListening(false);
+    recognitionRef.current = recognition;
+    setListening(true);
+    setError("");
+    recognition.start();
+  }
+
+  function stopVoice() {
+    recognitionRef.current?.stop();
+    setListening(false);
+  }
+
+  function speakAnswer() {
+    if (!latestAnswer || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(latestAnswer);
+    utterance.lang = isFa ? "fa-IR" : "en-US";
+    utterance.rate = 1;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function downloadAnswer() {
+    if (!latestAnswer) return;
+    const content = `# Nematisport Studio\n\nRole: ${role}\nFormat: ${format}\nModel: ${model || "Gemini"}\n\n---\n\n${latestAnswer}\n`;
+    const url = URL.createObjectURL(new Blob([content], { type: "text/markdown;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `nematisport-studio-${format}.md`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function copyAnswer() {
+    if (latestAnswer) void navigator.clipboard?.writeText(latestAnswer);
+  }
+
+  function reset() {
+    setMessages([]);
+    setError("");
+    setInput("");
+    window.speechSynthesis?.cancel();
+  }
+
+  return (
+    <main className={isFa ? "studio-shell studio-fa" : "studio-shell studio-en"} dir={isFa ? "rtl" : "ltr"} lang={isFa ? "fa-IR" : "en"}>
+      <header className="studio-header">
+        <a className="studio-brand" href={isFa ? "/" : "/en"}><span className="studio-mark">N<span>•</span></span><span>NEMATI<span>SPORT</span><small>APPAREL / PRINT</small></span></a>
+        <div className="studio-header-actions"><a href={isFa ? "/en/studio" : "/studio"}>{isFa ? "EN" : "FA"} ↗</a><a href={isFa ? "/" : "/en"}>{isFa ? "وب‌سایت" : "Website"} ↗</a></div>
+      </header>
+
+      <section className="studio-intro">
+        <div className="studio-eyebrow">{t.eyebrow}</div>
+        <h1>{t.title}</h1>
+        <p>{t.subtitle}</p>
+      </section>
+
+      <div className="studio-workspace">
+        <aside className="studio-sidebar">
+          <div className="studio-field-label">{t.role}</div>
+          <div className="studio-role-list">
+            {roles.map((item) => (
+              <button key={item.id} className={role === item.id ? "studio-role active" : "studio-role"} onClick={() => setRole(item.id)} type="button">
+                <strong>{isFa ? item.fa : item.en}</strong><small>{item.detail}</small>
+              </button>
+            ))}
+          </div>
+          <label className="studio-field-label" htmlFor="studio-format">{t.format}</label>
+          <select id="studio-format" value={format} onChange={(event) => setFormat(event.target.value as Format)}>
+            {formats.map((item) => <option key={item.id} value={item.id}>{isFa ? item.fa : item.en}</option>)}
+          </select>
+          <div className="studio-context-card"><span>CONTEXT / 01</span><strong>Nematisport Business Profile</strong><p>{isFa ? "بازار ایران · پوشاک ورزشی و رزمی · چاپ و سفارش اختصاصی" : "Iran market · sportswear · combat apparel · print & custom orders"}</p></div>
+          <p className="studio-disclaimer">{t.disclaimer}</p>
+        </aside>
+
+        <section className="studio-chat">
+          <div className="studio-chat-top"><div><span className="studio-live-dot" /> GEMINI WORKSPACE <small>{model || "API READY WHEN CONFIGURED"}</small></div><button type="button" onClick={reset}>{t.new}</button></div>
+          <div className="studio-messages" aria-live="polite">
+            {messages.length === 0 ? <div className="studio-empty"><div className="studio-empty-mark">N<span>•</span></div><h2>{t.emptyTitle}</h2><p>{t.emptyText}</p></div> : messages.map((item, index) => (
+              <article className={item.role === "user" ? "studio-message user" : "studio-message model"} key={index}>
+                <span>{item.role === "user" ? (isFa ? "درخواست شما" : "Your request") : "NEMATISPORT AI"}</span>
+                <div dir="auto">{item.text}</div>
+              </article>
+            ))}
+            {busy && <div className="studio-thinking"><i /><i /><i /> {isFa ? "در حال پردازش درخواست..." : "Processing request..."}</div>}
+          </div>
+          {error && <div className="studio-error" role="alert">{error}</div>}
+          <form className="studio-composer" onSubmit={submit}>
+            <textarea value={input} onChange={(event) => setInput(event.target.value)} placeholder={t.placeholder} rows={3} maxLength={12000} />
+            <div className="studio-composer-actions">
+              <button className="studio-voice" type="button" onClick={listening ? stopVoice : startVoice}>{listening ? t.listening : t.voice}</button>
+              <span>{input.length.toLocaleString(isFa ? "fa-IR" : "en-US")} / 12000</span>
+              <button className="studio-submit" type="submit" disabled={busy || !input.trim()}>{busy ? "…" : t.send} ↗</button>
+            </div>
+          </form>
+          {latestAnswer && <div className="studio-output-actions"><button type="button" onClick={copyAnswer}>{t.copy}</button><button type="button" onClick={downloadAnswer}>{t.download}</button><button type="button" onClick={speakAnswer}>{t.speak}</button><button type="button" onClick={() => window.speechSynthesis?.cancel()}>{t.stop}</button></div>}
+          <p className="studio-footnote">{t.disclaimer}</p>
+        </section>
+      </div>
+    </main>
+  );
+}
