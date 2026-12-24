@@ -9,7 +9,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const { code } = await params; const item = mediaCatalog.items.find((entry) => entry.code === code); if (!item) notFound();
   return <main className="catalog-page" dir="ltr" lang="en"><div className="catalog-wrap">
     <Link href="/en/collections/combat" className="catalog-back">← Back to combat apparel</Link>
-    <div className="product-detail-layout"><div className="product-detail-gallery">{item.images.map((image, index) => <div key={image} className="product-detail-image" style={{ backgroundImage: `url("${image}")` }} aria-label={`Product image ${index + 1} for ${code}`} />)}</div>
+    <div className="product-detail-layout"><div className="product-detail-gallery">{item.images.map((image, index) => <div key={image} className="product-detail-image"><img src={image} alt={`Product image ${index + 1} for ${code}`} loading={index === 0 ? "eager" : "lazy"} decoding="async" /></div>)}</div>
       <div className="product-detail-copy"><p className="catalog-eyebrow">NEMATISPORT / PRODUCT / {item.code}</p><h1>{item.code === "43" ? "Professional kickboxing set" : "Professional kickboxing shorts"}</h1><p className="product-brand">{item.brand}</p>
         <p className="catalog-lead">This product reference comes from a post on the official channel. Current pricing and size-level stock must be confirmed before an order is placed.</p>
         <h2>Sizes listed in source</h2><div className="size-list">{item.sizes.map((size) => <span key={size}>{size}</span>)}</div>
