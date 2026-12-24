@@ -20,6 +20,10 @@ Persian-first bilingual commerce platform for sports/combat apparel manufacturin
 - Product family catalogue presentation
 - Custom-order workflow presentation
 - Telegram contact integration
+- Custom apparel / printing / wholesale enquiry form
+- Server-side request validation and Supabase REST persistence adapter
+- RLS-restricted SQL migration for public enquiry submission
+- Native Node.js validation tests
 
 ## MVP modules
 1. Product catalogue, variants and pricing
