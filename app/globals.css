@@ -204,3 +204,24 @@ html.motion-ready [data-reveal].is-visible{opacity:1;transform:translateY(0)}
 .catalog-product:hover .catalog-product-image img{transform:scale(1.045)}
 .product-detail-image{overflow:hidden}
 .product-detail-image img{display:block;width:100%;height:100%;object-fit:cover}
+
+
+/* Product photography and generated campaign assets */
+.product-visual.product-photo{display:block;background:#172b3b;isolation:isolate}
+.product-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .65s cubic-bezier(.2,.8,.2,1);z-index:-1}
+.product-card:hover .product-photo img{transform:scale(1.055)}
+.product-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07142166 0%,transparent 34%,#07142199 100%);pointer-events:none}
+.product-photo .product-code,.product-photo .product-brand,.product-photo .product-number{position:absolute;z-index:1;color:#fff;text-shadow:0 1px 8px #0009}
+.product-photo .product-code{top:15px;left:15px;font:9px var(--mono);letter-spacing:.1em}
+.product-photo .product-brand{bottom:15px;left:15px;font:700 12px var(--en);letter-spacing:.12em}
+.product-photo .product-number{bottom:15px;right:15px;font:10px var(--mono)}
+.product-info{min-height:76px}
+.product-info>div{min-width:0}
+.product-info>div>span{display:block;color:var(--muted);font:10px var(--en);margin-top:5px}
+.stock-label{font-size:10px;color:#0b7773;white-space:nowrap}
+.stock-out{color:#b43e4b}
+.hero-art{background-image:linear-gradient(115deg,#07142188,#07142133),url('/media/campaign/hero-combat-sportswear.jpg');background-size:cover;background-position:center}
+.capability-apparel{background-image:linear-gradient(100deg,#101d2be8,#1d4b68a8),url('/media/campaign/training-detail.jpg');background-size:cover;background-position:center}
+.capability-print{background-image:linear-gradient(100deg,#c9892bdd,#d7a94bbd),url('/media/campaign/textile-printing.jpg');background-size:cover;background-position:center}
+.capability-print .capability-icon,.capability-print .card-index,.capability-print h3,.capability-print p,.capability-print .text-link{position:relative;z-index:1}
+@media(max-width:680px){.product-photo{height:190px}.product-info{min-height:88px}.stock-label{font-size:9px}}
