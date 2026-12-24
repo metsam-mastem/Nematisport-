@@ -66,13 +66,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "gemini_not_configured", setup: "Add GEMINI_API_KEY as a server-only Vercel environment variable." }, { status: 503 });
   }
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
   if (!/^[a-zA-Z0-9._-]{3,80}$/.test(model)) {
     return NextResponse.json({ error: "gemini_model_configuration_invalid" }, { status: 500 });
   }
 
   const prompt = buildStudioPrompt(normalized.value);
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
 
   try {
     const response = await fetch(endpoint, {
@@ -82,14 +82,13 @@ export async function POST(request: Request) {
         "x-goog-api-key": apiKey,
       },
       body: JSON.stringify({
-        system_instruction: {
-          parts: [{ text: "You are Nematisport Studio. Follow the supplied business context, role, output format, and factual constraints. Respond in the language of the user's request." }],
-        },
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: {
+        model,
+        store: false,
+        system_instruction: "You are Nematisport Studio. Follow the supplied business context, role, output format, and factual constraints. Respond in the language of the user's request.",
+        input: prompt,
+        generation_config: {
           temperature: 0.65,
-          topP: 0.9,
-          maxOutputTokens: 4096,
+          max_output_tokens: 4096,
         },
       }),
       cache: "no-store",
