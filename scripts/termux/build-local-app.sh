@@ -13,9 +13,9 @@ if [ ! -d node_modules ]; then npm install; fi
 npm test
 npm run typecheck
 npm run build
-mkdir -p .next/standalone/.next
-cp -a .next/static .next/standalone/.next/static
-cp -a public .next/standalone/public
+mkdir -p .next/standalone/.next/static .next/standalone/public
+cp -a .next/static/. .next/standalone/.next/static/
+cp -a public/. .next/standalone/public/
 mkdir -p "'" ${ARTIFACT_DIR} "'"
 tar -czf "'" ${ARTIFACT_DIR} "'/nematisport-local-runtime-arm64.tar.gz -C .next/standalone .
 sha256sum "'" ${ARTIFACT_DIR} "'/nematisport-local-runtime-arm64.tar.gz > "'" ${ARTIFACT_DIR} "'/nematisport-local-runtime-arm64.tar.gz.sha256"
