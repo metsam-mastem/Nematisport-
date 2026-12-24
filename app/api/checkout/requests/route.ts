@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createCartCheckoutRequest, consumeRateLimit } from "@/lib/local-db.mjs";
+import { readJsonBody } from "@/lib/read-json-body.mjs";
 
 export const runtime = "nodejs";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -23,9 +24,26 @@ export async function POST(request: Request) {
     }
   }
 
+  const clientKey = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+    || request.headers.get("x-real-ip") || "local-device";
+  try {
+    if (!consumeRateLimit("cart_checkout_request", clientKey, 5, 15 * 60 * 1000)) {
+      return NextResponse.json({ error: "rate_limit_exceeded" }, { status: 429 });
+    }
+  } catch {
+    return NextResponse.json({ error: "local_storage_unavailable" }, { status: 503 });
+  }
+
   let input: Input;
-  try { input = await request.json(); }
-  catch { return NextResponse.json({ error: "invalid_json" }, { status: 400 }); }
+  try {
+    input = await readJsonBody(request) as Input;
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "invalid_json";
+    return NextResponse.json(
+      { error: code === "request_too_large" ? code : "invalid_json" },
+      { status: code === "request_too_large" ? 413 : 400 },
+    );
+  }
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     return NextResponse.json({ error: "invalid_checkout_input" }, { status: 422 });
   }
@@ -56,11 +74,6 @@ export async function POST(request: Request) {
   }
 
   try {
-    const clientKey = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-      || request.headers.get("x-real-ip") || "local-device";
-    if (!consumeRateLimit("cart_checkout_request", clientKey, 5, 15 * 60 * 1000)) {
-      return NextResponse.json({ error: "rate_limit_exceeded" }, { status: 429 });
-    }
     const result = createCartCheckoutRequest({
       customerName: name, phone, email: email || undefined,
       address: address || undefined, notes: notes || undefined,
