@@ -83,12 +83,16 @@ const copy = {
   },
 } as const;
 
-const productVisuals = [
-  { slug: "combat", code: "01 / COMBAT", className: "visual-combat", mark: "FIGHT", labelFa: "پوشاک رزمی", labelEn: "Combat apparel" },
-  { slug: "teamwear", code: "02 / TEAM", className: "visual-team", mark: "TEAM", labelFa: "لباس تیمی", labelEn: "Teamwear" },
-  { slug: "training", code: "03 / TRAIN", className: "visual-train", mark: "MOVE", labelFa: "فیتنس و تمرین", labelEn: "Fitness & training" },
-  { slug: "custom", code: "04 / CUSTOM", className: "visual-custom", mark: "MAKE", labelFa: "پوشاک سفارشی", labelEn: "Custom apparel" },
-];
+const productVisuals = mediaCatalog.items.slice(0, 4).map((item, index) => ({
+  code: item.code,
+  className: ["visual-combat", "visual-team", "visual-train", "visual-custom"][index],
+  labelFa: item.nameFa,
+  labelEn: index === 1 ? "Kickboxing shorts · 19 pieces" : "Professional kickboxing shorts",
+  brand: item.brand,
+  image: item.images[0],
+  post: item.post,
+  stockStatus: item.stockStatus,
+}));
 
 export default function Landing({ locale = "fa" }: { locale?: Locale }) {
   const t = copy[locale];
@@ -168,8 +172,17 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
           <div className="section-head"><div><div className="eyebrow"><span className="eyebrow-line" />{t.productsLabel}</div><h2>{t.productsTitle}</h2></div><p>{t.productsText}</p></div>
           <div className="product-grid">
             {productVisuals.map((product, i) => <article className="product-card" key={product.code}>
-              <Link href={`${isFa ? "/collections" : "/en/collections"}/${product.slug}`} className={`product-visual ${product.className}`} aria-label={isFa ? `مشاهده مجموعه ${product.labelFa}` : `Explore ${product.labelEn}`}><span className="product-code">{product.code}</span><strong>{product.mark}</strong><span className="product-orbit" /><span className="product-number">0{i + 1}</span></Link>
-              <div className="product-info"><h3>{isFa ? product.labelFa : product.labelEn}</h3><span>{isFa ? "کاتالوگ و استعلام" : "Catalogue & enquiry"}</span><Link href={`${isFa ? "/collections" : "/en/collections"}/${product.slug}`} aria-label={isFa ? "مشاهده مجموعه" : "Explore collection"}><ArrowUpLeft size={17} /></Link></div>
+              <Link href={`${isFa ? "/store" : "/en/store"}?product=${product.code}`} className={`product-visual product-photo ${product.className}`} aria-label={isFa ? `مشاهده محصول ${product.labelFa}` : `Explore product ${product.code}`}>
+                <img src={product.image} alt={isFa ? product.labelFa : product.labelEn} loading="lazy" decoding="async" />
+                <span className="product-code">NEMATI / #{product.code}</span>
+                <span className="product-brand">{product.brand}</span>
+                <span className="product-number">0{i + 1}</span>
+              </Link>
+              <div className="product-info">
+                <div><h3>{isFa ? product.labelFa : product.labelEn}</h3><span>{isFa ? product.brand : product.brand}</span></div>
+                <span className={product.stockStatus === "out_of_stock" ? "stock-label stock-out" : "stock-label"}>{isFa ? (product.stockStatus === "out_of_stock" ? "ناموجود" : "استعلام موجودی") : (product.stockStatus === "out_of_stock" ? "Out of stock" : "Check availability")}</span>
+                <a href={product.post} target="_blank" rel="noreferrer" aria-label={isFa ? "مشاهده پست اصلی تلگرام" : "View original Telegram post"}><ArrowUpLeft size={17} /></a>
+              </div>
             </article>)}
           </div>
         </div>
