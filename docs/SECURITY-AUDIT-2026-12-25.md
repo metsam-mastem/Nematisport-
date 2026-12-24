@@ -35,3 +35,6 @@ The Studio route now fails closed in production when STUDIO_ACCESS_CODE is missi
 ## Release gate
 
 Do not declare production-ready until authenticated administration, verified catalogue import, reservation lifecycle, backup/restore drills, deployment-boundary security, payment decision and real-device RTL/LTR acceptance are evidenced.
+
+
+Origin headers are checked when present; their absence is accepted for non-browser clients and must not be treated as authentication. Production access is enforced by STUDIO_ACCESS_CODE.
