@@ -13,8 +13,7 @@ const copy = {
     nav: ["پوشاک ورزشی", "خدمات چاپ", "تولید سفارشی", "درباره مجموعه"],
     wholesale: "همکاری عمده",
     heroTag: "از ایده تا محصول نهایی",
-    heroTitle: "لباس تیم شما،
-با امضای شما.",
+    heroTitle: "لباس تیم شما،\nبا امضای شما.",
     heroText: "تولید پوشاک ورزشی و رزمی، چاپ تخصصی روی لباس و خدمات چاپ تجاری؛ با امکان سفارش تکی، عمده و اختصاصی.",
     ctaPrimary: "مشاهده محصولات",
     ctaSecondary: "ثبت سفارش اختصاصی",
@@ -49,8 +48,7 @@ const copy = {
     nav: ["Sportswear", "Print services", "Custom production", "About"],
     wholesale: "Wholesale",
     heroTag: "From concept to finished product",
-    heroTitle: "Your teamwear.
-Your signature.",
+    heroTitle: "Your teamwear.\nYour signature.",
     heroText: "Sports and combat apparel manufacturing, garment decoration and commercial printing — with retail, wholesale and custom order paths.",
     ctaPrimary: "Explore products",
     ctaSecondary: "Start a custom order",
