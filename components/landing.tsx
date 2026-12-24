@@ -197,7 +197,8 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
 
       <footer className="footer wrap">
         <Link href={isFa ? "/" : "/en"} className="brand"><span className="brand-symbol">N<span>•</span></span><span className="brand-name">NEMATI<span>SPORT</span><small>APPAREL / PRINT</small></span></Link>
-        <p>{t.footer} · © 2026 Nematisport</p>\n        <Link href={isFa ? "/portfolio" : "/en/portfolio"}>{isFa ? "نمونه‌کارها" : "Portfolio"}</Link>
+        <p>{t.footer} · © 2026 Nematisport</p>
+        <Link href={isFa ? "/portfolio" : "/en/portfolio"}>{isFa ? "نمونه‌کارها" : "Portfolio"}</Link>
         <a href="tel:02634090698">{isFa ? "تماس: 02634090698" : "Call: +98 26 3409 0698"}</a>
       </footer>
     </main>
