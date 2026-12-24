@@ -11,6 +11,7 @@ export default function ImmersiveMotion() {
       revealTargets.forEach((element) => element.classList.add("is-visible"));
       return;
     }
+    root.classList.add("motion-ready");
 
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
@@ -39,6 +40,7 @@ export default function ImmersiveMotion() {
       window.removeEventListener("scroll", updateProgress);
       window.removeEventListener("resize", updateProgress);
       root.style.removeProperty("--scroll-progress");
+      root.classList.remove("motion-ready");
     };
   }, []);
   return <div className="scroll-progress" aria-hidden="true" />;
