@@ -61,7 +61,11 @@ const labels = {
     error: "پاسخ دریافت نشد. اتصال، سهمیه Gemini و پیکربندی کلید را بررسی کنید.",
     setup: "برای فعال‌سازی، GEMINI_API_KEY باید در متغیرهای محیطی محرمانه Vercel ثبت شود.",
     unavailable: "قابلیت تشخیص گفتار به مرورگر یا زبان دستگاه وابسته است.",
-    new: "گفت‌وگوی جدید",\n    connected: "اتصال آماده",\n    notConnected: "کلید Gemini تنظیم نشده",\n    quota: "سهمیه Gemini تمام شده یا محدودیت نرخ اعمال شده است.",\n    throttled: "تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید.",
+    new: "گفت‌وگوی جدید",
+    connected: "اتصال آماده",
+    notConnected: "کلید Gemini تنظیم نشده",
+    quota: "سهمیه Gemini تمام شده یا محدودیت نرخ اعمال شده است.",
+    throttled: "تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید.",
     exportChat: "دریافت کل گفت‌وگو",
     starters: ["برای یک سفارش عمده لباس رزمی، اطلاعات لازم برای پیش‌فاکتور را استخراج کن.", "برای یک محصول ورزشی، محتوای کامل صفحه محصول بنویس.", "برای سفارش چاپ DTF، چک‌لیست فنی و کنترل کیفیت بساز."],
   },
@@ -91,7 +95,11 @@ const labels = {
     error: "No response. Check connectivity, Gemini quota and API key configuration.",
     setup: "Set GEMINI_API_KEY as a server-only Vercel environment variable to activate the Studio.",
     unavailable: "Speech recognition depends on browser and device language support.",
-    new: "New conversation",\n    connected: "Provider configured",\n    notConnected: "Gemini key not configured",\n    quota: "Gemini quota exhausted or rate limited.",\n    throttled: "Too many requests. Try again shortly.",
+    new: "New conversation",
+    connected: "Provider configured",
+    notConnected: "Gemini key not configured",
+    quota: "Gemini quota exhausted or rate limited.",
+    throttled: "Too many requests. Try again shortly.",
     exportChat: "Export conversation",
     starters: ["Prepare an information checklist for a wholesale combatwear quotation.", "Write a complete product page for a sportswear item.", "Create a technical and quality checklist for a DTF print order."],
   },
@@ -108,9 +116,23 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
   const [error, setError] = useState("");
-  const [model, setModel] = useState("");\n  const [providerReady, setProviderReady] = useState<boolean | null>(null);
+  const [model, setModel] = useState("");
+  const [providerReady, setProviderReady] = useState<boolean | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
-  const latestAnswer = useMemo(() => [...messages].reverse().find((item) => item.role === "model")?.text ?? "", [messages]);\n\n  useEffect(() => {\n    let active = true;\n    fetch("/api/studio/chat", { cache: "no-store" })\n      .then((response) => response.ok ? response.json() : Promise.reject(new Error("status_unavailable")))\n      .then((status: { configured?: boolean; model?: string }) => {\n        if (!active) return;\n        setProviderReady(Boolean(status.configured));\n        if (status.model) setModel(status.model);\n      })\n      .catch(() => { if (active) setProviderReady(false); });\n    return () => { active = false; };\n  }, []);
+  const latestAnswer = useMemo(() => [...messages].reverse().find((item) => item.role === "model")?.text ?? "", [messages]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/studio/chat", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("status_unavailable")))
+      .then((status: { configured?: boolean; model?: string }) => {
+        if (!active) return;
+        setProviderReady(Boolean(status.configured));
+        if (status.model) setModel(status.model);
+      })
+      .catch(() => { if (active) setProviderReady(false); });
+    return () => { active = false; };
+  }, []);
 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
