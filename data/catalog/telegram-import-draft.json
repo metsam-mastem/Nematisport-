@@ -1,0 +1,276 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": {
+    "channel": "https://t.me/nemati_sport",
+    "title": "Nematisport",
+    "extractedAt": "2026-12-24",
+    "latestObservedPostDate": "2026-08-15",
+    "notes": "Public channel content; product data is draft-only. Prices and stock require seller reconfirmation before activation."
+  },
+  "importStatus": "draft_requires_commercial_review",
+  "currencyStatus": "unconfirmed",
+  "products": [
+    {
+      "code": "35",
+      "nameFa": "شورت کیک‌بوکس حرفه‌ای",
+      "brand": "Blegend",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "publishedPrice": {
+        "S_M_L_XL": 325000,
+        "XL2": 335000
+      },
+      "stockStatus": "out_of_stock",
+      "leadTimeNote": "تولید در ۱۰ روز کاری در صورت سفارش تیراژ",
+      "sourcePost": "https://t.me/nemati_sport/131",
+      "sourceDate": "2025-07-10"
+    },
+    {
+      "code": "35-tank",
+      "nameFa": "رکابی ورزشی",
+      "brand": "Blegend",
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "publishedPrice": {
+        "wholesale": 125000
+      },
+      "stockStatus": "out_of_stock",
+      "leadTimeNote": "تولید در ۱۰ روز کاری در صورت سفارش تیراژ",
+      "sourcePost": "https://t.me/nemati_sport/132",
+      "sourceDate": "2025-07-10",
+      "features": [
+        "چاپ دو رو",
+        "پارچه سوپرفلامنت"
+      ]
+    },
+    {
+      "code": "36",
+      "nameFa": "شورت کیک‌بوکس حرفه‌ای ۱۹ تکه",
+      "brand": "Twins",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "publishedPrice": {
+        "S_M_L_XL": 1300000,
+        "XL2_3XL": 1330000
+      },
+      "stockStatus": "unknown",
+      "sourcePost": "https://t.me/nemati_sport/136",
+      "sourceDate": "2025-07-10"
+    },
+    {
+      "code": "38",
+      "nameFa": "شورت کیک‌بوکس حرفه‌ای",
+      "brand": "Venum",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "publishedPrice": {
+        "S_M_L_XL": 480000,
+        "XL2": 495000
+      },
+      "stockStatus": "out_of_stock",
+      "sourcePost": "https://t.me/nemati_sport/149",
+      "sourceDate": "2025-07-10"
+    },
+    {
+      "code": "37",
+      "nameFa": "شورت کیک‌بوکس حرفه‌ای",
+      "brand": "Fairtex",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "publishedPrice": {
+        "S_M_L_XL": 820000,
+        "XL2": 850000
+      },
+      "stockStatus": "unknown",
+      "features": [
+        "الگوی حرفه‌ای",
+        "گلدوزی متراکم",
+        "پارچه ساتن آمریکایی",
+        "دوخت ایران"
+      ],
+      "sourcePost": "https://t.me/nemati_sport/155",
+      "sourceDate": "2025-12-21"
+    },
+    {
+      "code": "39",
+      "nameFa": "شورت کیک‌بوکس حرفه‌ای",
+      "brand": "Twins",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "publishedPrice": {
+        "S_M_L_XL": 790000,
+        "XL2_3XL": 820000
+      },
+      "stockStatus": "unknown",
+      "features": [
+        "الگوی حرفه‌ای",
+        "گلدوزی متراکم",
+        "پارچه ساتن آمریکایی",
+        "دوخت ایران"
+      ],
+      "sourcePost": "https://t.me/nemati_sport/168",
+      "sourceDate": "2025-12-21"
+    },
+    {
+      "code": "40",
+      "nameFa": "شورت کیک‌بوکس حرفه‌ای",
+      "brand": "VEUNM",
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "publishedPrice": {
+        "M_L_XL": 810000,
+        "XL2": 825000
+      },
+      "stockStatus": "unknown",
+      "features": [
+        "الگوی حرفه‌ای",
+        "گلدوزی متراکم",
+        "پارچه ساتن آمریکایی",
+        "دوخت ایران"
+      ],
+      "sourcePost": "https://t.me/nemati_sport/172",
+      "sourceDate": "2026-08-15"
+    },
+    {
+      "code": "41",
+      "nameFa": "شورت کیک‌بوکس حرفه‌ای",
+      "brand": "Fairtex",
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "publishedPrice": {
+        "M_L_XL": 810000,
+        "XL2": 825000
+      },
+      "stockStatus": "unknown",
+      "features": [
+        "الگوی حرفه‌ای",
+        "گلدوزی متراکم",
+        "پارچه ساتن آمریکایی",
+        "دوخت ایران"
+      ],
+      "sourcePost": "https://t.me/nemati_sport/179",
+      "sourceDate": "2025-12-21"
+    },
+    {
+      "code": "42",
+      "nameFa": "شورت کیک‌بوکس حرفه‌ای",
+      "brand": "Fairtex",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "publishedPrice": {
+        "S_M_L_XL": 810000,
+        "XL2": 825000
+      },
+      "stockStatus": "unknown",
+      "features": [
+        "الگوی حرفه‌ای",
+        "گلدوزی متراکم",
+        "پارچه ساتن آمریکایی",
+        "دوخت ایران"
+      ],
+      "sourcePost": "https://t.me/nemati_sport/180",
+      "sourceDate": "2025-12-21"
+    },
+    {
+      "code": "43",
+      "nameFa": "ست تی‌شرت و شورت کیک‌بوکس حرفه‌ای",
+      "brand": "VEUNM",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "publishedPrice": {
+        "S_M_L_XL": 1650000,
+        "XL2": 1680000
+      },
+      "stockStatus": "unknown",
+      "features": [
+        "الگوی حرفه‌ای",
+        "گلدوزی متراکم",
+        "پارچه ساتن آمریکایی",
+        "دوخت ایران"
+      ],
+      "sourcePost": "https://t.me/nemati_sport/181",
+      "sourceDate": "2025-12-21"
+    },
+    {
+      "code": "44",
+      "nameFa": "شورت کیک‌بوکس حرفه‌ای",
+      "brand": "Fairtex",
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "publishedPrice": {
+        "M_L_XL": 810000,
+        "XL2": 825000
+      },
+      "stockStatus": "unknown",
+      "features": [
+        "الگوی حرفه‌ای",
+        "گلدوزی متراکم",
+        "پارچه ساتن آمریکایی",
+        "دوخت ایران"
+      ],
+      "sourcePost": "https://t.me/nemati_sport/186",
+      "sourceDate": "2025-12-21"
+    }
+  ],
+  "activationRules": [
+    "تأیید قیمت جاری و واحد پول",
+    "تأیید موجودی هر سایز",
+    "تأیید صحت نام برند/مدل و حقوق استفاده از علائم تجاری",
+    "دریافت تصویر اصلی هر محصول و نگهداری شناسه پست مبدأ",
+    "ساخت SKU مستقل برای هر سایز/رنگ",
+    "فعال‌سازی محصول فقط پس از تکمیل همه موارد"
+  ]
+}
