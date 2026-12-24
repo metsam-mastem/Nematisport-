@@ -10,3 +10,5 @@
 .studio-starters button:hover{border-color:#91a744;transform:translateY(-1px)}
 .studio-chat-tools button:hover,.studio-output-actions button:hover{border-color:#91a744;color:#252a23}
 @media(max-width:560px){.studio-chat-tools{gap:5px}.studio-chat-tools button{font-size:9px;padding:7px 8px}.studio-starters button{font-size:10px}}
+
+.studio-live-dot-off{background:#c66b4b;box-shadow:0 0 0 3px #c66b4b20}
