@@ -2,12 +2,15 @@
 
 ## Target architecture
 - Next.js 15 / React 19 / TypeScript
-- Node.js 22 on Android Termux (ARM64)
+- Node.js 22 inside Debian proot on Android Termux (ARM64)
 - SQLite using Node.js built-in `node:sqlite`
-- llama.cpp local inference at 127.0.0.1:8081
+- llama.cpp native Termux inference at 127.0.0.1:8081
 - Qwen3 0.6B Q4_K_M GGUF, approximately 484 MB
 - Installable PWA for Android
 - Private Termux storage outside the Git working tree
+
+## Runtime compatibility
+Android uses Bionic libc. Next.js native SWC packages target glibc Linux, so the application runtime is provisioned inside Debian proot. llama.cpp is compiled natively in Termux. The proot app process reaches the native inference server through the shared loopback network.
 
 ## Removed runtime dependencies
 Supabase persistence and Vercel-specific metadata are removed from the application runtime. Inquiry submission, catalogue reads, checkout and rate limiting use SQLite. Gemini/Firebase AI Studio inference is replaced by the local llama.cpp adapter.
@@ -21,7 +24,7 @@ The Telegram catalogue draft is not auto-imported: historical prices and invento
 The Studio calls the OpenAI-compatible `/v1/chat/completions` endpoint on llama.cpp. The default endpoint is `http://127.0.0.1:8081/v1`. Non-loopback model endpoints are rejected. Inference works without internet after initial model/runtime setup.
 
 ## PWA
-The PWA manifest and service worker provide an installable app shell and static-asset caching. Next.js and llama.cpp must remain running in Termux. This is not a self-contained native APK.
+The PWA manifest and service worker provide an installable app shell and static-asset caching. Next.js and llama.cpp must remain running in Termux/proot. This is not a self-contained native APK.
 
 ## Payments
 External payment initiation and callbacks return a controlled 503 in local-only mode. A payment gateway cannot call a loopback address. Re-enable payment only after a public HTTPS callback endpoint, durable storage and sandbox verification are designed and tested.
