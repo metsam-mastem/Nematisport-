@@ -13,7 +13,7 @@ type Locale = "fa" | "en";
 const copy = {
   fa: {
     eyebrow: "تولید پوشاک • چاپ تخصصی • سفارش سازمانی",
-    nav: ["پوشاک ورزشی", "فروشگاه", "استودیو هوشمند", "خدمات چاپ", "تولید سفارشی", "درباره مجموعه"],
+    nav: ["پوشاک ورزشی", "مجموعه‌ها", "استودیو هوشمند", "خدمات چاپ", "تولید سفارشی", "نمونه‌کارها", "درباره مجموعه"],
     wholesale: "همکاری عمده",
     heroTag: "از ایده تا محصول نهایی",
     heroTitle: "لباس تیم شما،\nبا امضای شما.",
@@ -48,7 +48,7 @@ const copy = {
   },
   en: {
     eyebrow: "APPAREL • SPECIALTY PRINT • CUSTOM PRODUCTION",
-    nav: ["Sportswear", "Store", "AI Studio", "Print services", "Custom production", "About"],
+    nav: ["Sportswear", "Collections", "AI Studio", "Print services", "Custom production", "Portfolio", "About"],
     wholesale: "Wholesale",
     heroTag: "From concept to finished product",
     heroTitle: "Your teamwear.\nYour signature.",
@@ -84,10 +84,10 @@ const copy = {
 } as const;
 
 const productVisuals = [
-  { code: "01 / COMBAT", className: "visual-combat", mark: "FIGHT", labelFa: "پوشاک رزمی", labelEn: "Combat apparel" },
-  { code: "02 / TEAM", className: "visual-team", mark: "TEAM", labelFa: "لباس تیمی", labelEn: "Teamwear" },
-  { code: "03 / TRAIN", className: "visual-train", mark: "MOVE", labelFa: "فیتنس و تمرین", labelEn: "Fitness & training" },
-  { code: "04 / CUSTOM", className: "visual-custom", mark: "MAKE", labelFa: "پوشاک سفارشی", labelEn: "Custom apparel" },
+  { slug: "combat", code: "01 / COMBAT", className: "visual-combat", mark: "FIGHT", labelFa: "پوشاک رزمی", labelEn: "Combat apparel" },
+  { slug: "teamwear", code: "02 / TEAM", className: "visual-team", mark: "TEAM", labelFa: "لباس تیمی", labelEn: "Teamwear" },
+  { slug: "training", code: "03 / TRAIN", className: "visual-train", mark: "MOVE", labelFa: "فیتنس و تمرین", labelEn: "Fitness & training" },
+  { slug: "custom", code: "04 / CUSTOM", className: "visual-custom", mark: "MAKE", labelFa: "پوشاک سفارشی", labelEn: "Custom apparel" },
 ];
 
 export default function Landing({ locale = "fa" }: { locale?: Locale }) {
@@ -105,7 +105,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
           <span className="brand-name">NEMATI<span>SPORT</span><small>APPAREL / PRINT</small></span>
         </Link>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {t.nav.map((item, i) => <Link key={item} href={["#apparel", isFa ? "/store" : "/en/store", isFa ? "/studio" : "/en/studio", "#printing", "#custom", "#about"][i]} onClick={() => setMenuOpen(false)}>{item}</Link>)}
+          {t.nav.map((item, i) => <Link key={item} href={["#apparel", isFa ? "/collections" : "/en/collections", isFa ? "/studio" : "/en/studio", "#printing", "#custom", isFa ? "/portfolio" : "/en/portfolio", "#about"][i]} onClick={() => setMenuOpen(false)}>{item}</Link>)}
         </nav>
         <div className="header-actions">
           <Link className="language" href={isFa ? "/en" : "/"}>{isFa ? "EN" : "FA"} <span>↗</span></Link>
@@ -197,7 +197,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
 
       <footer className="footer wrap">
         <Link href={isFa ? "/" : "/en"} className="brand"><span className="brand-symbol">N<span>•</span></span><span className="brand-name">NEMATI<span>SPORT</span><small>APPAREL / PRINT</small></span></Link>
-        <p>{t.footer} · © 2026 Nematisport</p>
+        <p>{t.footer} · © 2026 Nematisport</p>\n        <Link href={isFa ? "/portfolio" : "/en/portfolio"}>{isFa ? "نمونه‌کارها" : "Portfolio"}</Link>
         <a href="tel:02634090698">{isFa ? "تماس: 02634090698" : "Call: +98 26 3409 0698"}</a>
       </footer>
     </main>
