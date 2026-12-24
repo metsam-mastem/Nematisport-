@@ -168,3 +168,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .product-detail-copy .button{margin:0 8px 8px 0;min-height:46px}
 @media(max-width:900px){.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-products{grid-template-columns:repeat(2,minmax(0,1fr))}.product-detail-layout{grid-template-columns:1fr}.product-detail-copy{position:static}}
 @media(max-width:560px){.catalog-wrap{width:calc(100% - 32px)}.catalog-page h1{font-size:42px}.catalog-lead{font-size:12px}.collection-grid{grid-template-columns:1fr 1fr;gap:9px}.collection-card{min-height:315px;padding:15px}.collection-mark{font-size:55px;margin:26px 0 14px}.collection-card h2{font-size:17px}.collection-card p{font-size:11px}.collection-count{font-size:10px}.catalog-products{grid-template-columns:1fr 1fr;gap:9px}.catalog-product-copy{padding:12px}.catalog-product-copy h2{font-size:14px}.catalog-product-copy p{font-size:11px}.product-detail-gallery{gap:7px}.product-detail-copy .button{width:100%;margin-inline:0}}
+
+/* Persian display typography and balanced hero image visibility */
+.site-fa h1,.site-fa h2,.site-fa h3,.studio-fa h1,.studio-fa h2,.studio-fa h3,.catalog-page[dir="rtl"] h1,.catalog-page[dir="rtl"] h2,.catalog-page[dir="rtl"] h3{font-family:"Estedad Variable","Vazirmatn Variable",sans-serif}
+.site-fa,.studio-fa,.catalog-page[dir="rtl"]{font-family:"Vazirmatn Variable",sans-serif}
+.site-en,.studio-en,.catalog-page[dir="ltr"]{font-family:"Roboto",sans-serif}
+.art-slab{opacity:.2;mix-blend-mode:screen}
