@@ -103,11 +103,15 @@ export async function POST(request: Request) {
     }
 
     const result = await response.json();
-    const text = result?.candidates?.[0]?.content?.parts
-      ?.filter((part: { text?: string }) => typeof part.text === "string")
-      .map((part: { text: string }) => part.text)
-      .join("\n")
-      .trim();
+    const interactionText = Array.isArray(result?.steps)
+      ? result.steps
+          .filter((step: { type?: string }) => step.type === "model_output")
+          .flatMap((step: { content?: Array<{ type?: string; text?: string }> }) => step.content ?? [])
+          .filter((part: { type?: string; text?: string }) => part.type === "text" && typeof part.text === "string")
+          .map((part: { text: string }) => part.text)
+          .join("\n")
+      : "";
+    const text = (typeof result?.output_text === "string" ? result.output_text : interactionText).trim();
 
     if (!text) return NextResponse.json({ error: "empty_model_response" }, { status: 502 });
     return NextResponse.json({ text, model, role: normalized.value.role, format: normalized.value.format });
