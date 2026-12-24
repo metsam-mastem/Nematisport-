@@ -70,14 +70,14 @@ jobs:
               { path: 'sbom.cdx.json', mediaType: 'application/vnd.cyclonedx+json', purpose: 'CycloneDX software bill of materials' }
             ],
             deployment: {
-              productionHost: 'Vercel',
-              alternateHost: 'Railway',
-              railwayDeployment: 'NOT RUN',
-              productionAlias: 'nematisport-platform.vercel.app'
+              profile: 'local-first',
+              pwaInstallable: true,
+              externalHosting: 'NOT USED',
+              nativeAndroidApk: 'NOT BUILT'
             },
             limitations: [
-              'This workflow packages source and evidence; it does not assert that external credentials or payment onboarding are configured.',
-              'Railway deployment requires the Railway GitHub App to be authorized for this repository.'
+              'This workflow packages source and evidence; it does not produce a standalone native Android APK.',
+              'The PWA requires the local Termux/Proot application server to remain running.'
             ]
           };
           fs.writeFileSync('release-artifacts/delivery-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
