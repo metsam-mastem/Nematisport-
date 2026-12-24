@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { buildStudioPrompt, extractStudioOutput, normalizeStudioRequest } from "@/lib/studio-context.mjs";
 import { verifyStudioAccessCode } from "@/lib/studio-access.mjs";
+import { executeStudioTool } from "@/lib/studio-tools.mjs";
+import mediaCatalog from "@/data/catalog/telegram-media-manifest.json";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -10,6 +12,41 @@ const requestWindows = new Map<string, { count: number; resetAt: number }>();
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 12;
 const MAX_BODY_BYTES = 20_000;
+const MAX_AGENT_TOOL_ROUNDS = 3;
+const MAX_AGENT_TOOL_CALLS = 4;
+const STUDIO_AGENT_TOOLS = [
+  {
+    type: "function",
+    name: "lookup_catalog_item",
+    description: "Look up a published Nematisport catalogue item by its exact product code. Returns source-backed name, brand, sizes and historical stock note; never a current price.",
+    parameters: { type: "object", properties: { code: { type: "string", description: "Exact catalogue product code, for example 35 or 44." } }, required: ["code"] },
+  },
+  {
+    type: "function",
+    name: "list_service_catalog",
+    description: "Retrieve Nematisport's published print and service categories plus in-house/outsourced verification constraints.",
+    parameters: { type: "object", properties: {} },
+  },
+  {
+    type: "function",
+    name: "get_order_workflow",
+    description: "Retrieve the recommended order workflow, approval gates and operational constraints.",
+    parameters: { type: "object", properties: {} },
+  },
+];
+
+function parseToolArguments(value: unknown): Record<string, unknown> {
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
 
 function rateLimitKey(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
@@ -85,38 +122,78 @@ export async function POST(request: Request) {
   const endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
 
   try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        model,
-        store: false,
-        system_instruction: "You are Nematisport Studio. Follow the supplied business context, role, output format, and factual constraints. Respond in the language of the user's request.",
-        input: prompt,
-        generation_config: {
-          temperature: 0.65,
-          max_output_tokens: 4096,
-        },
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(25_000),
-    });
+    let conversationInput: unknown = prompt;
+    let result: any = null;
+    let totalToolCalls = 0;
+    const signal = AbortSignal.timeout(25_000);
 
-    if (!response.ok) {
-      const status = response.status;
-      if (status === 429) return NextResponse.json({ error: "gemini_quota_exceeded" }, { status: 429 });
-      if (status === 401 || status === 403) return NextResponse.json({ error: "gemini_authentication_failed" }, { status: 502 });
-      return NextResponse.json({ error: "gemini_upstream_error" }, { status: 502 });
+    for (let round = 0; round <= MAX_AGENT_TOOL_ROUNDS; round += 1) {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify({
+          model,
+          store: false,
+          system_instruction: "You are Nematisport Studio. Follow the supplied business context, role, output format, and factual constraints. Use the supplied read-only business functions when needed. Never attempt or claim external writes. Respond in the language of the user's request.",
+          input: conversationInput,
+          tools: STUDIO_AGENT_TOOLS,
+          generation_config: {
+            temperature: 0.65,
+            max_output_tokens: 4096,
+          },
+        }),
+        cache: "no-store",
+        signal,
+      });
+
+      if (!response.ok) {
+        const status = response.status;
+        if (status === 429) return NextResponse.json({ error: "gemini_quota_exceeded" }, { status: 429 });
+        if (status === 401 || status === 403) return NextResponse.json({ error: "gemini_authentication_failed" }, { status: 502 });
+        return NextResponse.json({ error: "gemini_upstream_error" }, { status: 502 });
+      }
+
+      result = await response.json();
+      const steps = Array.isArray(result?.steps) ? result.steps : [];
+      const functionCalls = steps.filter((step: { type?: string }) => step.type === "function_call");
+
+      if (functionCalls.length === 0) break;
+      if (round === MAX_AGENT_TOOL_ROUNDS || totalToolCalls + functionCalls.length > MAX_AGENT_TOOL_CALLS) {
+        return NextResponse.json({ error: "agent_tool_limit_reached" }, { status: 502 });
+      }
+
+      // Preserve every model step, including encrypted thought signatures, in stateless Interactions history.
+      const history = Array.isArray(conversationInput)
+        ? [...conversationInput, ...steps]
+        : [{ type: "user_input", content: prompt }, ...steps];
+
+      const functionResults = functionCalls.map((call: { id?: string; name?: string; arguments?: unknown }) => {
+        const toolName = typeof call.name === "string" ? call.name : "";
+        const toolResult = executeStudioTool(toolName, parseToolArguments(call.arguments), mediaCatalog.items);
+        return {
+          type: "function_result",
+          name: toolName,
+          call_id: call.id ?? "",
+          result: [{ type: "text", text: JSON.stringify(toolResult) }],
+        };
+      });
+
+      totalToolCalls += functionCalls.length;
+      conversationInput = [...history, ...functionResults];
     }
 
-    const result = await response.json();
     const text = extractStudioOutput(result);
-
     if (!text) return NextResponse.json({ error: "empty_model_response" }, { status: 502 });
-    return NextResponse.json({ text, model, role: normalized.value.role, format: normalized.value.format });
+    return NextResponse.json({
+      text,
+      model,
+      role: normalized.value.role,
+      format: normalized.value.format,
+      toolsUsed: totalToolCalls,
+    });
   } catch {
     return NextResponse.json({ error: "gemini_unavailable" }, { status: 502 });
   }
