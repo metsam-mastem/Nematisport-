@@ -24,7 +24,7 @@ The Telegram catalogue draft is not auto-imported: historical prices and invento
 The Studio calls the OpenAI-compatible `/v1/chat/completions` endpoint on llama.cpp. The default endpoint is `http://127.0.0.1:8081/v1`. Non-loopback model endpoints are rejected. Inference works without internet after initial model/runtime setup.
 
 ## PWA
-The PWA manifest and service worker provide an installable app shell and static-asset caching. Next.js and llama.cpp must remain running in Termux/proot. This is not a self-contained native APK.
+The PWA manifest and service worker provide an installable app shell and static-asset caching. Run `bash scripts/termux/build-local-app.sh` to execute tests, build the ARM64 standalone Next.js runtime and package it as `~/.local/share/nematisport/artifacts/nematisport-local-runtime-arm64.tar.gz`. Next.js and llama.cpp must remain running in Termux/proot. This is not a self-contained native APK.
 
 ## Payments
 External payment initiation and callbacks return a controlled 503 in local-only mode. A payment gateway cannot call a loopback address. Re-enable payment only after a public HTTPS callback endpoint, durable storage and sandbox verification are designed and tested.
