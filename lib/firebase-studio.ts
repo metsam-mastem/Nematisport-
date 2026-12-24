@@ -32,6 +32,9 @@ export function getFirebaseStudioAuth() {
   if (!config.configured) throw new Error("firebase_studio_not_configured");
   const app = getApps().length ? getApp() : initializeApp(config.firebaseConfig);
   if (!appCheckReady) {
+    if (process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG === "true") {
+      (window as Window & { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+    }
     initializeAppCheck(app, {
       provider: new ReCaptchaEnterpriseProvider(config.recaptchaSiteKey),
       isTokenAutoRefreshEnabled: true,
@@ -98,11 +101,11 @@ export async function generateFirebaseStudioResponse(input: {
     generationConfig: { temperature: 0.65, maxOutputTokens: 4096 },
   });
   const chat = model.startChat();
-  let result = await chat.sendMessage(input.message);
+  let result = await chat.sendMessage("Produce the requested output using the supplied business context and current request.");
   for (let round = 0; round < 3; round += 1) {
     const calls = result.response.functionCalls() ?? [];
     if (!calls.length) break;
-    if (toolsUsed + calls.length > 4) throw new Error("studio_tool_limit_reached");
+    if (round === 2 || toolsUsed + calls.length > 4) throw new Error("studio_tool_limit_reached");
     const responses = calls.map((call) => {
       const args = call.args && typeof call.args === "object" ? call.args : {};
       const response = executeStudioTool(call.name, args, mediaCatalog.items);
