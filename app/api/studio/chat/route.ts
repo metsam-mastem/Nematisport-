@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { buildStudioPrompt, extractStudioOutput, normalizeStudioRequest } from "@/lib/studio-context.mjs";
 import { verifyStudioAccessCode } from "@/lib/studio-access.mjs";
 import { executeStudioTool } from "@/lib/studio-tools.mjs";
+import { createStudioFunctionResult, createStudioUserInput } from "@/lib/studio-interactions.mjs";
 import mediaCatalog from "@/data/catalog/telegram-media-manifest.json";
 
 export const runtime = "nodejs";
@@ -168,7 +169,7 @@ export async function POST(request: Request) {
       // Preserve every model step, including encrypted thought signatures, in stateless Interactions history.
       const history = Array.isArray(conversationInput)
         ? [...conversationInput, ...steps]
-        : [{ type: "user_input", content: prompt }, ...steps];
+        : [createStudioUserInput(prompt), ...steps];
 
       if (functionCalls.some((call: { id?: string }) => typeof call.id !== "string" || !call.id)) {
         return NextResponse.json({ error: "invalid_agent_tool_call" }, { status: 502 });
@@ -177,12 +178,11 @@ export async function POST(request: Request) {
       const functionResults = functionCalls.map((call: { id?: string; name?: string; arguments?: unknown }) => {
         const toolName = typeof call.name === "string" ? call.name : "";
         const toolResult = executeStudioTool(toolName, parseToolArguments(call.arguments), mediaCatalog.items);
-        return {
-          type: "function_result",
+        return createStudioFunctionResult({
+          callId: call.id ?? "",
           name: toolName,
-          call_id: call.id ?? "",
-          result: [{ type: "text", text: JSON.stringify(toolResult) }],
-        };
+          result: toolResult,
+        });
       });
 
       totalToolCalls += functionCalls.length;
