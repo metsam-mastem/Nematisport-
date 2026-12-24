@@ -11,20 +11,20 @@ Clone the repository into `~/projects/Nematisport-`, then run:
 ```bash
 cd ~/projects/Nematisport-
 bash scripts/termux/install-local-ai.sh
-npm install
+bash scripts/termux/install-local-app-runtime.sh
 ```
-The installer builds llama.cpp for the device and downloads Qwen3 0.6B Q4_K_M (approximately 484 MB). The model is stored outside Git at `~/.local/share/nematisport/models/`.
+The AI installer builds llama.cpp natively in Termux and downloads Qwen3 0.6B Q4_K_M (approximately 484 MB). The app runtime installer provisions Debian proot and Node.js 22. The Debian proot is used because Next.js native SWC binaries target glibc Linux, not Android's Bionic libc.
 
 ## Start
 Use two Termux sessions.
 
-Session 1:
+Session 1 — native Termux inference:
 ```bash
 cd ~/projects/Nematisport-
 npm run local:ai:start
 ```
 
-Session 2:
+Session 2 — Next.js inside Debian proot:
 ```bash
 cd ~/projects/Nematisport-
 npm run local:start
