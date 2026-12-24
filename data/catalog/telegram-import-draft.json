@@ -4,7 +4,7 @@
     "channel": "https://t.me/nemati_sport",
     "title": "Nematisport",
     "extractedAt": "2026-12-24",
-    "latestObservedPostDate": "2026-08-15",
+    "latestObservedPostDate": "2026-10-03",
     "notes": "Public channel content; product data is draft-only. Prices and stock require seller reconfirmation before activation."
   },
   "importStatus": "draft_requires_commercial_review",
@@ -89,7 +89,7 @@
       },
       "stockStatus": "out_of_stock",
       "sourcePost": "https://t.me/nemati_sport/149",
-      "sourceDate": "2025-07-10"
+      "sourceDate": "2025-09-29"
     },
     {
       "code": "37",
@@ -140,7 +140,7 @@
         "دوخت ایران"
       ],
       "sourcePost": "https://t.me/nemati_sport/168",
-      "sourceDate": "2025-12-21"
+      "sourceDate": "2025-12-24"
     },
     {
       "code": "40",
@@ -188,7 +188,7 @@
         "دوخت ایران"
       ],
       "sourcePost": "https://t.me/nemati_sport/179",
-      "sourceDate": "2025-12-21"
+      "sourceDate": "2026-08-16"
     },
     {
       "code": "42",
@@ -213,7 +213,7 @@
         "دوخت ایران"
       ],
       "sourcePost": "https://t.me/nemati_sport/180",
-      "sourceDate": "2025-12-21"
+      "sourceDate": "2026-08-16"
     },
     {
       "code": "43",
@@ -238,7 +238,7 @@
         "دوخت ایران"
       ],
       "sourcePost": "https://t.me/nemati_sport/181",
-      "sourceDate": "2025-12-21"
+      "sourceDate": "2026-08-16"
     },
     {
       "code": "44",
@@ -262,7 +262,7 @@
         "دوخت ایران"
       ],
       "sourcePost": "https://t.me/nemati_sport/186",
-      "sourceDate": "2025-12-21"
+      "sourceDate": "2026-10-03"
     }
   ],
   "activationRules": [
