@@ -102,7 +102,7 @@ jobs:
       - name: Upload delivery artifact bundle
         uses: actions/upload-artifact@v4
         with:
-          name: nematisport-local-arm64-${{ github.ref_name }}
+          name: nematisport-local-arm64-${{ github.run_number }}
           path: release-artifacts/
           if-no-files-found: error
           retention-days: 90
