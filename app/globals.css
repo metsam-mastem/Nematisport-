@@ -174,3 +174,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .site-fa,.studio-fa,.catalog-page[dir="rtl"]{font-family:"Vazirmatn Variable",sans-serif}
 .site-en,.studio-en,.catalog-page[dir="ltr"]{font-family:"Roboto",sans-serif}
 .art-slab{opacity:.2;mix-blend-mode:screen}
+
+/* Progressive enhancement: content remains visible without JavaScript */
+[data-reveal]{opacity:1;transform:none;transition:none}
+html.motion-ready [data-reveal]{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.75,.25,1)}
+html.motion-ready [data-reveal].is-visible{opacity:1;transform:translateY(0)}
+@media(max-width:680px){html.motion-ready [data-reveal]{transform:translateY(18px);transition-duration:.55s}}
+@media(prefers-reduced-motion:reduce){[data-reveal],html.motion-ready [data-reveal]{opacity:1;transform:none;transition:none}}
