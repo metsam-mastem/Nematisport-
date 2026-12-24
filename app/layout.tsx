@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/vazirmatn";
+import "@fontsource-variable/estedad";
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "./globals.css";
