@@ -28,7 +28,7 @@ export default function ImmersiveMotion() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const max = document.documentElement.scrollHeight - window.innerHeight;
-        root.style.setProperty("--scroll-progress", max > 0 ? String(window.scrollY / max) : "0");
+        root.style.setProperty("--scroll-progress", max > 0 ? `${(window.scrollY / max) * 100}%` : "0%");
       });
     };
     updateProgress();
