@@ -24,10 +24,11 @@ See [Local-first Android Runtime](docs/LOCAL-FIRST-ANDROID.md) and [Termux scrip
 ```bash
 bash scripts/termux/install-local-ai.sh
 bash scripts/termux/install-local-app-runtime.sh
+bash scripts/termux/build-local-app.sh
 # Session 1:
 bash scripts/termux/start-local-ai.sh
 # Session 2:
-bash scripts/termux/start-local-app.sh
+bash scripts/termux/start-local-production.sh
 ```
 
 Open `http://127.0.0.1:3000` on the device and install Nematisport from the browser's Install app menu.
