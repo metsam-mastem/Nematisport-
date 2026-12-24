@@ -124,8 +124,10 @@ export default function WebGLFabricScene() {
     };
     canvas.addEventListener("webglcontextlost", onLost);
     const onRestore = () => {
-      canvas.dataset.fallback = "false";
-      start = performance.now();
+      // A restored context invalidates the old program and buffers; keep the CSS fallback until remount.
+      canvas.dataset.fallback = "true";
+      active = false;
+      cancelAnimationFrame(frame);
     };
     canvas.addEventListener("webglcontextrestored", onRestore);
     const resizeObserver = new ResizeObserver(resize);
