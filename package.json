@@ -8,10 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test lib/*.test.mjs",
-    "local:ai:install": "bash scripts/termux/install-local-ai.sh",
-    "local:ai:start": "bash scripts/termux/start-local-ai.sh",
-    "local:start": "bash scripts/termux/start-local-app.sh"
+    "test": "node --test lib/*.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.2.6",
@@ -30,5 +27,7 @@
     "eslint-config-next": "^15.5.7",
     "typescript": "^5.8.3"
   },
-  "overrides": { "postcss": "8.5.35" }
+  "overrides": {
+    "postcss": "8.5.35"
+  }
 }
