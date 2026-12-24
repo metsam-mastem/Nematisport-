@@ -10,7 +10,7 @@ export default function StudioShell({locale="fa",children,rail,railTabs=[],inspe
  const active=railTabs.find(tab=>tab.id===activeTab);
  return <div className="studio-shell" data-inspector={inspector?"true":"false"} data-theme="studio" dir={isFa?"rtl":"ltr"} lang={isFa?"fa-IR":"en"}>
   <div className="studio-mobile-bar">
-   <button type="button" className="ns-btn ns-btn-ghost ns-btn-sm" onClick={()=>setMobileRailOpen(v=>!v)} aria-label={mobileRailOpen?t.close:t.open}><Menu size={18}/></button>
+   <button type="button" className="ns-btn ns-btn-ghost ns-btn-sm" onClick={()=>setMobileRailOpen(v=>!v)} aria-label={mobileRailOpen?t.close:t.open}>{mobileRailOpen?<X size={18}/>:<Menu size={18}/> }</button>
    <div className="studio-mobile-title">{title?<strong>{title}</strong>:null}{subtitle?<span>{subtitle}</span>:null}</div>
   </div>
   <aside className={`studio-rail ${mobileRailOpen?"studio-rail-open":""}`} aria-label={t.assets}>
