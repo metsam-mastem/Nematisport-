@@ -19,7 +19,9 @@
 - [x] English landing route
 - [x] Apparel and printing presentation
 - [x] Custom-order process presentation
-- [ ] Database-backed catalogue and product details
+- [x] Source-backed product detail routes and bilingual catalogue cards
+- [x] Collection index and collection detail routes
+- [ ] Database-backed catalogue administration and verified product data
 
 ### M2 — Commerce
 - [ ] Cart and checkout
@@ -45,7 +47,8 @@
 ### M5 — Verification and release
 - [ ] Unit and integration tests
 - [ ] Playwright critical-path tests
-- [ ] Accessibility and responsive checks
+- [x] Responsive Persian/English route layouts and reduced-motion fallbacks
+- [x] WebGL2 progressive enhancement with static fallback\n- [ ] Accessibility and responsive checks
 - [ ] Security and RLS review
 - [ ] Backup and restore validation
 - [ ] Preview deployment acceptance
@@ -58,3 +61,15 @@
 - Payment state is verified server-side.
 - Financial and order changes are auditable.
 - No secrets are committed to Git.
+
+## Immersive storefront extension (2026-12-24)
+- [x] Persian performance palette: Persian turquoise, lapis, saffron, pomegranate and warm neutral surfaces.
+- [x] Roboto (English), Vazirmatn (Persian body), Estedad (Persian display headings), all self-hosted.
+- [x] Native-scroll kinetic section reveals and scroll progress indicator.
+- [x] Lightweight WebGL2 procedural textile visual with low-power and reduced-motion fallback.
+- [x] Source-backed product detail routes for codes 35–44.
+- [x] Collection index/detail routes and bilingual portfolio empty-state routes.
+- [ ] Verified portfolio assets and publication permissions.
+- [ ] Actual 3D garment mesh and interactive garment customization.
+- [ ] Cart, checkout UI, admin catalog and inventory controls.
+- [ ] Live Gemini API credentials and voice conversation.

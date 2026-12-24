@@ -4,13 +4,16 @@ import Link from "next/link";
 import { ArrowDownLeft, ArrowLeft, ArrowUpLeft, Check, ChevronLeft, Menu, Package, Printer, Shirt, Sparkles, Truck, X } from "lucide-react";
 import { useState } from "react";
 import OrderInquiryForm from "@/components/order-inquiry-form";
+import ImmersiveMotion from "@/components/immersive-motion";
+import WebGLFabricScene from "@/components/webgl-fabric-scene";
+import mediaCatalog from "@/data/catalog/telegram-media-manifest.json";
 
 type Locale = "fa" | "en";
 
 const copy = {
   fa: {
     eyebrow: "تولید پوشاک • چاپ تخصصی • سفارش سازمانی",
-    nav: ["پوشاک ورزشی", "فروشگاه", "استودیو هوشمند", "خدمات چاپ", "تولید سفارشی", "درباره مجموعه"],
+    nav: ["پوشاک ورزشی", "مجموعه‌ها", "استودیو هوشمند", "خدمات چاپ", "تولید سفارشی", "نمونه‌کارها", "درباره مجموعه"],
     wholesale: "همکاری عمده",
     heroTag: "از ایده تا محصول نهایی",
     heroTitle: "لباس تیم شما،\nبا امضای شما.",
@@ -45,7 +48,7 @@ const copy = {
   },
   en: {
     eyebrow: "APPAREL • SPECIALTY PRINT • CUSTOM PRODUCTION",
-    nav: ["Sportswear", "Store", "AI Studio", "Print services", "Custom production", "About"],
+    nav: ["Sportswear", "Collections", "AI Studio", "Print services", "Custom production", "Portfolio", "About"],
     wholesale: "Wholesale",
     heroTag: "From concept to finished product",
     heroTitle: "Your teamwear.\nYour signature.",
@@ -81,10 +84,10 @@ const copy = {
 } as const;
 
 const productVisuals = [
-  { code: "01 / COMBAT", className: "visual-combat", mark: "FIGHT", labelFa: "پوشاک رزمی", labelEn: "Combat apparel" },
-  { code: "02 / TEAM", className: "visual-team", mark: "TEAM", labelFa: "لباس تیمی", labelEn: "Teamwear" },
-  { code: "03 / TRAIN", className: "visual-train", mark: "MOVE", labelFa: "فیتنس و تمرین", labelEn: "Fitness & training" },
-  { code: "04 / CUSTOM", className: "visual-custom", mark: "MAKE", labelFa: "پوشاک سفارشی", labelEn: "Custom apparel" },
+  { slug: "combat", code: "01 / COMBAT", className: "visual-combat", mark: "FIGHT", labelFa: "پوشاک رزمی", labelEn: "Combat apparel" },
+  { slug: "teamwear", code: "02 / TEAM", className: "visual-team", mark: "TEAM", labelFa: "لباس تیمی", labelEn: "Teamwear" },
+  { slug: "training", code: "03 / TRAIN", className: "visual-train", mark: "MOVE", labelFa: "فیتنس و تمرین", labelEn: "Fitness & training" },
+  { slug: "custom", code: "04 / CUSTOM", className: "visual-custom", mark: "MAKE", labelFa: "پوشاک سفارشی", labelEn: "Custom apparel" },
 ];
 
 export default function Landing({ locale = "fa" }: { locale?: Locale }) {
@@ -94,6 +97,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
 
   return (
     <main className={isFa ? "site site-fa" : "site site-en"} dir={isFa ? "rtl" : "ltr"} lang={isFa ? "fa-IR" : "en"}>
+      <ImmersiveMotion />
       <div className="topline"><span>{t.eyebrow}</span><span className="topline-right">{t.location} <span className="status-dot" /> ONLINE INQUIRIES</span></div>
       <header className="header wrap">
         <Link href={isFa ? "/" : "/en"} className="brand" aria-label="Nematisport home">
@@ -101,7 +105,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
           <span className="brand-name">NEMATI<span>SPORT</span><small>APPAREL / PRINT</small></span>
         </Link>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {t.nav.map((item, i) => <Link key={item} href={["#apparel", isFa ? "/store" : "/en/store", isFa ? "/studio" : "/en/studio", "#printing", "#custom", "#about"][i]} onClick={() => setMenuOpen(false)}>{item}</Link>)}
+          {t.nav.map((item, i) => <Link key={item} href={["#apparel", isFa ? "/collections" : "/en/collections", isFa ? "/studio" : "/en/studio", "#printing", "#custom", isFa ? "/portfolio" : "/en/portfolio", "#about"][i]} onClick={() => setMenuOpen(false)}>{item}</Link>)}
         </nav>
         <div className="header-actions">
           <Link className="language" href={isFa ? "/en" : "/"}>{isFa ? "EN" : "FA"} <span>↗</span></Link>
@@ -110,7 +114,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
         </div>
       </header>
 
-      <section className="hero wrap">
+      <section className="hero wrap" data-reveal>
         <div className="hero-copy">
           <div className="eyebrow"><span className="eyebrow-line" />{t.heroTag}</div>
           <h1>{t.heroTitle.split("\n").map((line, i) => <span key={line}>{line}{i === 0 && <br />}</span>)}</h1>
@@ -121,22 +125,25 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
           </div>
           <div className="hero-meta"><span><i /> {isFa ? "پاسخ‌گویی به سفارش‌های سازمانی" : "B2B & custom enquiries"}</span><span>{isFa ? "ایران / سفارش آنلاین" : "Iran / Online orders"}</span></div>
         </div>
-        <div className="hero-art" aria-label="Abstract sportswear campaign artwork">
+        <div className="hero-art" aria-label="Nematisport sportswear and print visual presentation">
+          <WebGLFabricScene />
+          <div className="hero-image-stack" aria-hidden="true">{mediaCatalog.items.slice(0, 3).map((item, index) => <div className={`hero-image hero-image-${index + 1}`} key={item.code} style={{ backgroundImage: `url("${item.images[0]}")` }} />)}</div>
           <div className="art-grid" />
           <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
           <div className="art-number">N°01</div>
           <div className="art-slab slab-back" /><div className="art-slab slab-front"><span>NS</span></div>
           <div className="art-stamp">DESIGNED<br />TO MOVE</div>
-          <div className="art-caption"><span>PERFORMANCE / 01</span><span>2026 — NEMATISPORT</span></div>
+          <div className="art-caption"><span>PERFORMANCE / 01</span><span>APPAREL × PRINT / NEMATISPORT</span></div>
+          <div className="hero-art-label"><span>01—03</span><strong>BUILT TO PERFORM</strong></div>
         </div>
       </section>
 
-      <section className="stats wrap">
+      <section className="stats wrap" data-reveal>
         {t.stats.map(([value, label]) => <div className="stat" key={label}><strong>{value}</strong><span>{label}</span></div>)}
         <div className="stats-aside">{isFa ? "کیفیت ساخت، دقت چاپ، تعهد در تحویل." : "Built with precision. Printed with intent."}</div>
       </section>
 
-      <section className="capabilities section-pad" id="about">
+      <section className="capabilities section-pad" id="about" data-reveal>
         <div className="wrap">
           <div className="section-head"><div><div className="eyebrow"><span className="eyebrow-line" />{t.sectionLabel}</div><h2>{t.sectionTitle}</h2></div><p>{t.sectionText}</p></div>
           <div className="capability-grid">
@@ -156,19 +163,19 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
         </div>
       </section>
 
-      <section className="products section-pad" id="products">
+      <section className="products section-pad" id="products" data-reveal>
         <div className="wrap">
           <div className="section-head"><div><div className="eyebrow"><span className="eyebrow-line" />{t.productsLabel}</div><h2>{t.productsTitle}</h2></div><p>{t.productsText}</p></div>
           <div className="product-grid">
             {productVisuals.map((product, i) => <article className="product-card" key={product.code}>
-              <div className={`product-visual ${product.className}`}><span className="product-code">{product.code}</span><strong>{product.mark}</strong><span className="product-orbit" /><span className="product-number">0{i + 1}</span></div>
-              <div className="product-info"><h3>{isFa ? product.labelFa : product.labelEn}</h3><span>{isFa ? "سفارش تکی و عمده" : "Retail & wholesale"}</span><a href="#custom" aria-label={isFa ? "سفارش محصول" : "Order product"}><ArrowUpLeft size={17} /></a></div>
+              <Link href={`${isFa ? "/collections" : "/en/collections"}/${product.slug}`} className={`product-visual ${product.className}`} aria-label={isFa ? `مشاهده مجموعه ${product.labelFa}` : `Explore ${product.labelEn}`}><span className="product-code">{product.code}</span><strong>{product.mark}</strong><span className="product-orbit" /><span className="product-number">0{i + 1}</span></Link>
+              <div className="product-info"><h3>{isFa ? product.labelFa : product.labelEn}</h3><span>{isFa ? "کاتالوگ و استعلام" : "Catalogue & enquiry"}</span><Link href={`${isFa ? "/collections" : "/en/collections"}/${product.slug}`} aria-label={isFa ? "مشاهده مجموعه" : "Explore collection"}><ArrowUpLeft size={17} /></Link></div>
             </article>)}
           </div>
         </div>
       </section>
 
-      <section className="custom section-pad" id="custom">
+      <section className="custom section-pad" id="custom" data-reveal>
         <div className="wrap custom-layout">
           <div className="custom-copy"><div className="eyebrow"><span className="eyebrow-line" />{t.customLabel}</div><h2>{t.customTitle}</h2><p>{t.customText}</p><a className="button button-lime" href="https://t.me/nemati_sport" target="_blank" rel="noreferrer">{t.ctaSecondary}<ArrowLeft size={17} /></a></div>
           <div className="process-list">{t.steps.map((step, i) => <div className="process-step" key={step}><span>0{i + 1}</span><strong>{step}</strong><Check size={17} /></div>)}</div>
@@ -176,7 +183,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
         </div>
       </section>
 
-      <section className="print-services section-pad" id="print-services">
+      <section className="print-services section-pad" id="print-services" data-reveal>
         <div className="wrap">
           <div className="section-head"><div><div className="eyebrow"><span className="eyebrow-line" />{t.printLabel}</div><h2>{t.printTitle}</h2></div><Printer className="section-icon" size={35} /></div>
           <div className="service-grid">{t.printServices.map((service, i) => <div className="service-item" key={service}><span>0{i + 1}</span><strong>{service}</strong><ArrowUpLeft size={16} /></div>)}</div>
@@ -184,13 +191,14 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
         </div>
       </section>
 
-      <section className="contact-band">
+      <section className="contact-band" data-reveal>
         <div className="wrap contact-inner"><div><span className="eyebrow">{t.contact}</span><h2>{isFa ? "برای شروع، درباره سفارش‌تان صحبت کنیم." : "Let's discuss what you need."}</h2></div><a className="button button-lime" href="https://t.me/nemati_sport" target="_blank" rel="noreferrer">{t.telegram}<ArrowUpLeft size={17} /></a></div>
       </section>
 
       <footer className="footer wrap">
         <Link href={isFa ? "/" : "/en"} className="brand"><span className="brand-symbol">N<span>•</span></span><span className="brand-name">NEMATI<span>SPORT</span><small>APPAREL / PRINT</small></span></Link>
         <p>{t.footer} · © 2026 Nematisport</p>
+        <Link href={isFa ? "/portfolio" : "/en/portfolio"}>{isFa ? "نمونه‌کارها" : "Portfolio"}</Link>
         <a href="tel:02634090698">{isFa ? "تماس: 02634090698" : "Call: +98 26 3409 0698"}</a>
       </footer>
     </main>
