@@ -7,7 +7,21 @@ import { createStudioFunctionResult, createStudioUserInput } from "@/lib/studio-
 import mediaCatalog from "@/data/catalog/telegram-media-manifest.json";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;\n\n/** Public, non-secret readiness signal for the Studio operator interface. */\nexport async function GET() {\n  const accessConfigured = Boolean(process.env.STUDIO_ACCESS_CODE);\n  const apiKeyConfigured = Boolean(process.env.GEMINI_API_KEY);\n  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";\n  return NextResponse.json({\n    provider: "Gemini Interactions API",\n    configured: accessConfigured && apiKeyConfigured,\n    accessConfigured,\n    apiKeyConfigured,\n    model,\n  }, { headers: { "Cache-Control": "no-store" } });\n}
+export const maxDuration = 30;
+
+/** Public, non-secret readiness signal for the Studio operator interface. */
+export async function GET() {
+  const accessConfigured = Boolean(process.env.STUDIO_ACCESS_CODE);
+  const apiKeyConfigured = Boolean(process.env.GEMINI_API_KEY);
+  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  return NextResponse.json({
+    provider: "Gemini Interactions API",
+    configured: accessConfigured && apiKeyConfigured,
+    accessConfigured,
+    apiKeyConfigured,
+    model,
+  }, { headers: { "Cache-Control": "no-store" } });
+}
 
 const requestWindows = new Map<string, { count: number; resetAt: number }>();
 const WINDOW_MS = 60_000;
