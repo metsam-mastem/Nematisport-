@@ -6,7 +6,7 @@
 - At least 3 GB free storage for build tools, model and app data
 - Internet for first installation only
 
-## Install
+## Install runtimes
 Clone the repository into `~/projects/Nematisport-`, then run:
 ```bash
 cd ~/projects/Nematisport-
@@ -15,13 +15,19 @@ bash scripts/termux/install-local-app-runtime.sh
 ```
 The AI installer builds llama.cpp natively in Termux and downloads Qwen3 0.6B Q4_K_M (approximately 484 MB). The app runtime installer provisions Debian proot and Node.js 22. Debian proot is used because Next.js native SWC binaries target glibc Linux, not Android's Bionic libc.
 
-## Build the app
+## Install the CI-built application
+Download the `nematisport-local-runtime-linux-arm64.tar.gz` file from the GitHub Actions artifact bundle, extract the outer artifact ZIP, then run:
+```bash
+bash scripts/termux/install-runtime-artifact.sh ~/storage/downloads/nematisport-local-runtime-linux-arm64.tar.gz
+```
+The installer extracts the standalone Next.js runtime to `~/.local/share/nematisport/runtime`.
+
+## Build locally instead
+If the CI artifact is unavailable:
 ```bash
 bash scripts/termux/build-local-app.sh
 ```
-The script runs tests, TypeScript validation and a production build inside ARM64 Debian proot. It packages the standalone Next.js server, static assets and PWA resources into:
-`~/.local/share/nematisport/artifacts/nematisport-local-runtime-arm64.tar.gz`
-A SHA-256 file is created beside it. This is a Node.js runtime bundle, not an APK.
+This runs tests, TypeScript validation and a production build inside ARM64 Debian proot. It stores the runtime under `~/.local/share/nematisport/runtime` and creates a tarball plus SHA-256 file under `~/.local/share/nematisport/artifacts/`.
 
 ## Start
 Use two Termux sessions.
