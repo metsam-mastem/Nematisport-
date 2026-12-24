@@ -48,7 +48,8 @@
 - [ ] Unit and integration tests
 - [ ] Playwright critical-path tests
 - [x] Responsive Persian/English route layouts and reduced-motion fallbacks
-- [x] WebGL2 progressive enhancement with static fallback\n- [ ] Accessibility and responsive checks
+- [x] WebGL2 progressive enhancement with static fallback
+- [ ] Accessibility and responsive checks
 - [ ] Security and RLS review
 - [ ] Backup and restore validation
 - [ ] Preview deployment acceptance
