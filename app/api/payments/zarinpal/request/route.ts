@@ -38,6 +38,14 @@ export async function POST(request: Request) {
 
   try {
     const c = config();
+    const clientIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+    if (!clientIp) return NextResponse.json({ error: "client_ip_unavailable" }, { status: 503 });
+    const rateResponse = await db("rpc/consume_commerce_rate_limit", {
+      method: "POST",
+      body: JSON.stringify({ p_scope: "payment_request", p_ip: clientIp, p_limit: 10, p_window_seconds: 900 }),
+    });
+    if (!rateResponse.ok) return NextResponse.json({ error: "rate_limit_unavailable" }, { status: 503 });
+    if (!(await rateResponse.json())) return NextResponse.json({ error: "rate_limit_exceeded" }, { status: 429 });
     const orderResponse = await db(`commerce_orders?id=eq.${input.orderId}&select=id,order_number,total_toman,status,customer_name,phone,email`);
     if (!orderResponse.ok) return NextResponse.json({ error: "order_lookup_failed" }, { status: 502 });
     const order = (await orderResponse.json())[0];
