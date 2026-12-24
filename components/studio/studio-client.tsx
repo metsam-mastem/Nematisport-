@@ -1,6 +1,8 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import type { User } from "firebase/auth";
+import { generateFirebaseStudioResponse, isFirebaseStudioConfigured, observeFirebaseStudioAuth, signInFirebaseStudio, signOutFirebaseStudio } from "@/lib/firebase-studio";
 
 type Role = "general" | "sales" | "product" | "production" | "marketing" | "operations";
 type Format = "conversation" | "product_copy" | "quotation_draft" | "technical_brief" | "social_post" | "production_checklist";
@@ -68,6 +70,14 @@ const labels = {
     throttled: "تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید.",
     exportChat: "دریافت کل گفت‌وگو",
     printChat: "چاپ / ذخیره PDF",
+    email: "ایمیل اپراتور",
+    password: "گذرواژه",
+    signIn: "ورود امن",
+    signOut: "خروج",
+    authRequired: "برای استفاده از استودیو، ابتدا وارد حساب اپراتور شوید.",
+    authLoading: "در حال بررسی نشست...",
+    firebaseSetup: "پیکربندی Firebase کامل نیست. متغیرهای عمومی Firebase و کلید سایت reCAPTCHA Enterprise را تنظیم کنید.",
+    authError: "ورود ناموفق بود. اطلاعات حساب و فعال‌بودن Email/Password را بررسی کنید.",
     starters: ["برای یک سفارش عمده لباس رزمی، اطلاعات لازم برای پیش‌فاکتور را استخراج کن.", "برای یک محصول ورزشی، محتوای کامل صفحه محصول بنویس.", "برای سفارش چاپ DTF، چک‌لیست فنی و کنترل کیفیت بساز."],
   },
   en: {
@@ -103,6 +113,14 @@ const labels = {
     throttled: "Too many requests. Try again shortly.",
     exportChat: "Export conversation",
     printChat: "Print / Save PDF",
+    email: "Operator email",
+    password: "Password",
+    signIn: "Secure sign in",
+    signOut: "Sign out",
+    authRequired: "Sign in with an operator account to use the Studio.",
+    authLoading: "Checking session...",
+    firebaseSetup: "Firebase configuration is incomplete. Set the public Firebase configuration and reCAPTCHA Enterprise site key.",
+    authError: "Sign-in failed. Check the operator account and Email/Password provider configuration.",
     starters: ["Prepare an information checklist for a wholesale combatwear quotation.", "Write a complete product page for a sportswear item.", "Create a technical and quality checklist for a DTF print order."],
   },
 };
@@ -119,7 +137,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
   const [listening, setListening] = useState(false);
   const [error, setError] = useState("");
   const [model, setModel] = useState("");
-  const [providerReady, setProviderReady] = useState<boolean | null>(null);
+  const [providerReady, setProviderReady] = useState<boolean | null>(null);\n  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);\n  const [firebaseAuthLoading, setFirebaseAuthLoading] = useState(true);\n  const [operatorEmail, setOperatorEmail] = useState("");\n  const [operatorPassword, setOperatorPassword] = useState("");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const latestAnswer = useMemo(() => [...messages].reverse().find((item) => item.role === "model")?.text ?? "", [messages]);
 
@@ -140,7 +158,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
     event?.preventDefault();
     const message = input.trim();
     if (!message || busy) return;
-    if (!accessCode.trim()) { setError(t.accessRequired); return; }
+    if (firebaseMode && !firebaseUser) { setError(t.authRequired); return; }\n    if (!firebaseMode && !accessCode.trim()) { setError(t.accessRequired); return; }
     const history = messages.slice(-8).map((item) => ({ role: item.role, text: item.text }));
     setMessages((current) => [...current, { role: "user", text: message }]);
     setInput("");
@@ -251,7 +269,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
     <main className={isFa ? "studio-shell studio-fa" : "studio-shell studio-en"} dir={isFa ? "rtl" : "ltr"} lang={isFa ? "fa-IR" : "en"}>
       <header className="studio-header">
         <a className="studio-brand" href={isFa ? "/" : "/en"}><span className="studio-mark">N<span>•</span></span><span>NEMATI<span>SPORT</span><small>APPAREL / PRINT</small></span></a>
-        <div className="studio-header-actions"><a href={isFa ? "/en/studio" : "/studio"}>{isFa ? "EN" : "FA"} ↗</a><a href={isFa ? "/" : "/en"}>{isFa ? "وب‌سایت" : "Website"} ↗</a></div>
+        <div className="studio-header-actions">{firebaseMode && firebaseUser && <><span className="studio-user-email">{firebaseUser.email}</span><button type="button" onClick={signOutOperator}>{t.signOut}</button></>}<a href={isFa ? "/en/studio" : "/studio"}>{isFa ? "EN" : "FA"} ↗</a><a href={isFa ? "/" : "/en"}>{isFa ? "وب‌سایت" : "Website"} ↗</a></div>
       </header>
 
       <section className="studio-intro">
@@ -260,7 +278,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
         <p>{t.subtitle}</p>
       </section>
 
-      <div className="studio-workspace">
+      {firebaseMode && !firebaseUser ? (\n        <section className="studio-auth-card">\n          <div className="studio-eyebrow">FIREBASE AUTH / OPERATOR SESSION</div>\n          <h2>{isFa ? "ورود اپراتور" : "Operator sign in"}</h2>\n          {!firebaseConfig.configured ? <p>{t.firebaseSetup}</p> : firebaseAuthLoading ? <p>{t.authLoading}</p> : <form onSubmit={signInOperator}>\n            <label htmlFor="studio-operator-email">{t.email}</label>\n            <input id="studio-operator-email" type="email" autoComplete="username" value={operatorEmail} onChange={(event) => setOperatorEmail(event.target.value)} required />\n            <label htmlFor="studio-operator-password">{t.password}</label>\n            <input id="studio-operator-password" type="password" autoComplete="current-password" value={operatorPassword} onChange={(event) => setOperatorPassword(event.target.value)} required />\n            <button type="submit" disabled={busy || !operatorEmail.trim() || !operatorPassword}>{busy ? "…" : t.signIn}</button>\n          </form>}\n          {error && <div className="studio-error" role="alert">{error}</div>}\n        </section>\n      ) : <div className="studio-workspace">
         <aside className="studio-sidebar">
           <div className="studio-field-label">{t.role}</div>
           <label className="studio-field-label" htmlFor="studio-access-code">{t.accessCode}</label>
