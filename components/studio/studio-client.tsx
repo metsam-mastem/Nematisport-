@@ -403,7 +403,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
           {latestAnswer && <div className="studio-output-actions"><button type="button" onClick={copyAnswer}>{t.copy}</button><button type="button" onClick={downloadAnswer}>{t.download}</button><button type="button" onClick={speakAnswer}>{t.speak}</button><button type="button" onClick={() => window.speechSynthesis?.cancel()}>{t.stop}</button></div>}
           <p className="studio-footnote">{t.disclaimer}</p>
         </section>
-      </div>
+      </div>}
     </main>
   );
 }
