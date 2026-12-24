@@ -7,7 +7,7 @@
 - Atomic order-creation RPC: locks variants, validates available stock, reserves inventory and writes immutable item snapshots.
 - Checkout order API: validates same-origin requests and delegates price/stock calculation to the database.
 - Zarinpal request and callback routes; amount is read from the server-side order record, never trusted from the browser.
-- Zarinpal adapter uses IRT (Toman), separate sandbox/production endpoints, HTTPS callbacks, authority validation and server-side verification.
+- Zarinpal adapter stores canonical amounts in Toman and converts to Rial (×10) for both request and verification, separate sandbox/production endpoints, HTTPS callbacks, authority validation and server-side verification.
 
 ## Required Vercel Preview environment variables
 - `SUPABASE_SERVICE_ROLE_KEY`: server-only Supabase service key. Never expose it to browser code.
@@ -32,7 +32,7 @@ Example request:
 }
 ```
 
-The server derives product names, SKU and prices from the database. Client-supplied prices are not accepted. The database locks variants and reserves stock within the order-creation transaction.
+The server derives product names, SKU and prices from the database. Client-supplied prices are not accepted. The database locks variants and reserves stock within the order-creation transaction. Application amounts are stored in Toman; Zarinpal receives Rial (`amount_toman * 10`) on both request and verify calls.
 
 ## Zarinpal API
 - `POST /api/payments/zarinpal/request` with `orderId` and a UUID `idempotencyKey`.
@@ -56,4 +56,4 @@ Provider adapters should implement the same contract: create request, parse call
 - Production credentials and production target remain disabled until merchant acceptance and end-to-end verification.
 
 ## Currency
-All catalogue and order amounts are integer Toman values. The Zarinpal adapter explicitly sends `currency: IRT`. Never mix Rial and Toman implicitly.
+All catalogue and order amounts are integer Toman values. Zarinpal v4 request/verify amounts are sent as Rial (`Toman × 10`); the adapter does not send a `currency` field. Never mix Rial and Toman implicitly.
