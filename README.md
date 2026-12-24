@@ -24,7 +24,8 @@ See [Local-first Android Runtime](docs/LOCAL-FIRST-ANDROID.md) and [Termux scrip
 ```bash
 bash scripts/termux/install-local-ai.sh
 bash scripts/termux/install-local-app-runtime.sh
-bash scripts/termux/build-local-app.sh
+bash scripts/termux/install-runtime-artifact.sh ~/storage/downloads/nematisport-local-runtime-linux-arm64.tar.gz
+# Or build locally: bash scripts/termux/build-local-app.sh
 # Session 1:
 bash scripts/termux/start-local-ai.sh
 # Session 2:
