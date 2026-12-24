@@ -23,8 +23,9 @@ export default function StoreCatalog({ items, locale = "fa" }: { items: CatalogI
   const brands = useMemo(() => Array.from(new Set(items.map((item) => item.brand))).sort(), [items]);
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
+    const productName = (item: CatalogItem) => item.code === "43" ? "Professional kickboxing set" : item.code === "36" ? "19-piece professional kickboxing shorts" : "Professional kickboxing shorts";
     return items.filter((item) => {
-      const matchesQuery = !normalized || [item.code, item.brand, item.nameFa].some((value) => value.toLocaleLowerCase().includes(normalized));
+      const matchesQuery = !normalized || [item.code, item.brand, item.nameFa, productName(item)].some((value) => value.toLocaleLowerCase().includes(normalized));
       const matchesBrand = brand === "all" || item.brand === brand;
       const matchesStock = stock === "all" || item.stockStatus === stock;
       return matchesQuery && matchesBrand && matchesStock;
