@@ -12,7 +12,7 @@ export default function EnglishStorePage() {
             <div role="img" aria-label={`Product code ${item.code}, ${item.brand}`} style={{ width: "100%", aspectRatio: "4 / 5", backgroundImage: `url("${item.images[0]}")`, backgroundSize: "cover", backgroundPosition: "center", backgroundColor: "#202020" }} />
             <div style={{ padding: 18 }}>
               <p className="eyebrow">CODE {item.code} · {item.brand}</p>
-              <h2 style={{ margin: "8px 0" }}>{item.nameFa}</h2>
+              <h2 style={{ margin: "8px 0" }}>{item.code === "43" ? "Kickboxing T-shirt and shorts set" : item.code === "36" ? "19-piece professional kickboxing shorts" : "Professional kickboxing shorts"}</h2>
               <p style={{ opacity: 0.75 }}>Sizes: {item.sizes.join(", ")}</p>
               <p style={{ marginTop: 10, fontSize: 13 }}>{item.stockStatus === "out_of_stock" ? "Listed as out of stock in the source post" : "Current price and stock require confirmation"}</p>
               <a href={item.post} target="_blank" rel="noreferrer" style={{ display: "inline-flex", marginTop: 12, textDecoration: "underline" }}>Open source post</a>
@@ -23,7 +23,7 @@ export default function EnglishStorePage() {
       <section style={{ marginTop: 48, padding: 24, border: "1px solid var(--border, #333)", borderRadius: 16 }}>
         <h2>Request a quote</h2>
         <p style={{ lineHeight: 2 }}>Retail checkout will be enabled after current prices, size-level inventory and merchant payment credentials are verified. Wholesale and custom orders can be submitted now.</p>
-        <a className="button button-lime" href="/en#custom-order" style={{ display: "inline-flex", marginTop: 12 }}>Submit a wholesale or custom request</a>
+        <a className="button button-lime" href="/en#custom" style={{ display: "inline-flex", marginTop: 12 }}>Submit a wholesale or custom request</a>
       </section>
     </main>
   );
