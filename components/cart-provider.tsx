@@ -67,7 +67,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, hydrated]);
 
   const addItem = useCallback((incoming: Omit<CartItem, "quantity"> & { quantity?: number }) => {
-    const qty = Math.max(1, Math.min(1000, Math.floor(incoming.quantity ?? 1)));
+    const requested = incoming.quantity ?? 1;
+    const qty = Number.isFinite(requested) ? Math.max(1, Math.min(1000, Math.floor(requested))) : 1;
     setItems((previous) => {
       const existing = previous.find((item) => item.variantId === incoming.variantId);
       if (existing) return previous.map((item) => item.variantId === incoming.variantId
@@ -78,11 +79,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updateQuantity = useCallback((variantId: string, quantity: number) => {
-    const next = Math.floor(quantity);
-    setItems((previous) => next < 1
-      ? previous.filter((item) => item.variantId !== variantId)
-      : previous.map((item) => item.variantId === variantId
-        ? { ...item, quantity: Math.min(1000, next) } : item));
+    if (!Number.isFinite(quantity) || !Number.isInteger(quantity) || quantity < 1 || quantity > 1000) return;
+    setItems((previous) => previous.map((item) => item.variantId === variantId
+      ? { ...item, quantity } : item));
   }, []);
   const removeItem = useCallback((variantId: string) => setItems((previous) => previous.filter((item) => item.variantId !== variantId)), []);
   const clear = useCallback(() => setItems([]), []);
