@@ -1,55 +1,39 @@
 # Nematisport Platform
 
-Persian-first bilingual commerce platform for sports/combat apparel manufacturing and commercial printing.
+Persian-first bilingual commerce and operations platform for sports/combat apparel manufacturing and commercial printing.
 
-## Locked configuration
-- Brand: Nematisport
-- Primary market: Iran
-- Languages: Persian (default, RTL) and English (LTR)
-- Commerce: retail, wholesale and custom orders
-- Business units: Apparel Manufacturing and Printing Services
-- Payment: domestic and international adapters, subject to merchant eligibility
-- Hosting target: Vercel
-- Stack: Next.js, TypeScript, PostgreSQL/Supabase
+## Runtime architecture
+- Next.js 15, React 19 and TypeScript
+- Node.js 22 on Android Termux (ARM64)
+- SQLite through Node.js built-in `node:sqlite`
+- llama.cpp local inference with Qwen3 0.6B Q4_K_M
+- Installable Android PWA
+- Persian RTL and English LTR
 
-## Implemented
-- Responsive Persian-first landing page at `/`
-- English landing route at `/en`
-- Locally bundled Vazirmatn and Roboto font packages
-- Apparel and printing business-unit presentation
-- Product family catalogue presentation
-- Custom-order workflow presentation
-- Telegram contact integration
-- Custom apparel / printing / wholesale enquiry form
-- Server-side request validation and Supabase REST persistence adapter
-- RLS-restricted SQL migration for public enquiry submission
-- Native Node.js validation tests
+## Local-first features
+- Local enquiry persistence
+- Local product and variant catalogue
+- Transactional order creation and stock reservation
+- Persistent rate-limit counters and audit events
+- Local AI Studio without Gemini/Firebase inference
+- No required Vercel or Supabase runtime
 
-## MVP modules
-1. Product catalogue, variants and pricing
-2. Retail cart and checkout
-3. Wholesale enquiries and tier pricing
-4. Custom apparel and print job requests
-5. Admin authentication and role-based access
-6. Inventory and order management
-7. Payment adapter contract and provider verification
-8. Shipping, invoices and notifications
-9. Audit log and operational reporting
+## Android / Termux
+See [Local-first Android Runtime](docs/LOCAL-FIRST-ANDROID.md) and [Termux scripts](scripts/termux/README.md).
 
-## Development
 ```bash
+bash scripts/termux/install-local-ai.sh
 npm install
-npm run dev
-npm run typecheck
-npm run build
+npm run local:ai:start
+# In another Termux session:
+npm run local:start
 ```
 
-## Operational constraints
-- Do not advertise equipment or in-house services until capacity is verified.
-- Do not activate payment providers before merchant eligibility, legal details and credentials are confirmed.
-- Never commit secrets.
-- Preserve order-time price snapshots and financial audit history.
-- Require tests and evidence for production changes.
+Open `http://127.0.0.1:3000` on the device and install Nematisport from the browser's Install app menu.
 
-## Current status
-Storefront source is committed. Database, authentication, checkout, admin workflows, provider integrations and production verification remain pending.
+## Operational limits
+- Historical Telegram prices and stock are unverified and are not imported as live catalogue data.
+- Checkout requires reviewed active product variants in SQLite.
+- External payment callbacks are disabled in local-only mode.
+- PWA is installable but is not a self-contained native APK; Termux provides its runtime.
+- Back up `~/.local/share/nematisport/nematisport.sqlite` separately.
