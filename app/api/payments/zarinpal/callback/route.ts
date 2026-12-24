@@ -54,8 +54,13 @@ export async function GET(request: NextRequest) {
       body: JSON.stringify(buildZarinpalVerify({ merchantId: c.merchantId, amountToman: Number(payment.amount_toman), authority: parsed.authority })),
       cache: "no-store",
     });
-    const result = await response.json();
-    if (!response.ok || ![100, 101].includes(result?.data?.code) || !result?.data?.ref_id) {
+    const result = await response.json().catch(() => null);
+
+    // Transport or malformed responses are transient: keep the order and stock reservation pending.
+    if (!response.ok || !result?.data || typeof result.data.code !== "number") {
+      return NextResponse.redirect(`${c.baseUrl}/payment/result?status=error`);
+    }
+    if (![100, 101].includes(result.data.code) || !result.data.ref_id) {
       await cancelOrder(c, payment.order_id, payment.id);
       return NextResponse.redirect(`${c.baseUrl}/payment/result?status=failed`);
     }
