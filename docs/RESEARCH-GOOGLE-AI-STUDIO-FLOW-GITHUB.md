@@ -125,7 +125,7 @@ They describe garment production flows such as purchase order, fabric store, cut
 | Catalogue data not reconciled | Product/variant master and reviewed import queue | Import staging → evidence review → approved SKU/variant → publish |
 | Stock/order lifecycle incomplete | Craftplan batch lifecycle; Terras stock ledger/reservations | Explicit enquiry → quote → accepted order → reservation → expiry/release/cancel transitions |
 | Manufacturing and print operations not modeled | BOM snapshots, work orders, routes, print templates | Separate apparel work order and print job, with shared customer/order identity |
-| No robust document-template editor | Terrass print-template contract | Versioned templates for quote, invoice, job card, QC, packing slip and labels |
+| No robust document-template editor | Terras print-template contract | Versioned templates for quote, invoice, job card, QC, packing slip and labels |
 | Dependency installation not reproducible | Deterministic lockfile and CI | Commit package lockfile and use `npm ci` in CI/release |
 | Backup/restore not demonstrated | Tested recovery process | Automated backup + integrity verification + restore drill and evidence |
 | Creative assets lack governed provenance | Flow asset stacks/history and collections | Campaign asset manifest, approval state, source/prompt/model/rights fields |
