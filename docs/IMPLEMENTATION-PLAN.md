@@ -20,7 +20,8 @@
 - [x] Apparel and printing presentation
 - [x] Custom-order process presentation
 - [x] Source-backed product detail routes and bilingual catalogue cards
-- [x] Collection index and collection detail routes\n- [ ] Database-backed catalogue administration and verified product data
+- [x] Collection index and collection detail routes
+- [ ] Database-backed catalogue administration and verified product data
 
 ### M2 — Commerce
 - [ ] Cart and checkout
