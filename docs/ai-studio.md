@@ -29,7 +29,7 @@ Never put a Gemini API key, Firebase Admin private key, or App Check debug token
 1. Create or select a Firebase project. Register a Web App and copy its public configuration.
 2. Open AI Services → AI Logic and complete the guided setup using **Gemini Developer API**. Keep the Firebase project on **Spark** to retain the Gemini Developer API free tier. Do not link a Cloud Billing account unless separately approved.
 3. Enable Authentication → Email/Password.
-4. In Authentication Settings, disable end-user account creation and deletion. Create operator accounts manually in the Firebase Console. The Studio intentionally exposes sign-in only; it has no sign-up route.
+4. In Authentication Settings, disable end-user account creation and deletion. Create operator accounts manually in the Firebase Console. The Studio intentionally exposes sign-in only; it has no sign-up route. Add the production hostname and the stable Vercel Preview hostname to Firebase Authentication's authorized domains.
 5. In AI Logic → Settings, enforce **Authenticated-users mode**. This makes Firebase Authentication credentials mandatory for all Firebase AI Logic inference requests in this project.
 6. Register the Web App in App Check with a reCAPTCHA Enterprise score-based Web key. The key must include the Production and Preview hostnames that will actually be used. App Check is automatically enforced for Firebase AI Logic as of November 2, 2026.
 7. Do not enable Replay Protection until the SDK is configured for limited-use App Check tokens and the full request path is verified.
