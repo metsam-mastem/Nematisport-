@@ -31,9 +31,15 @@ function isRateLimited(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > MAX_BODY_BYTES) {
-    return NextResponse.json({ error: "request_too_large" }, { status: 413 });
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try {
+      if (new URL(origin).host !== new URL(request.url).host) {
+        return NextResponse.json({ error: "origin_not_allowed" }, { status: 403 });
+      }
+    } catch {
+      return NextResponse.json({ error: "origin_not_allowed" }, { status: 403 });
+    }
   }
   if (isRateLimited(request)) {
     return NextResponse.json({ error: "rate_limit_exceeded" }, { status: 429 });
@@ -41,7 +47,11 @@ export async function POST(request: Request) {
 
   let payload: unknown;
   try {
-    payload = await request.json();
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: "request_too_large" }, { status: 413 });
+    }
+    payload = JSON.parse(rawBody);
   } catch {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
