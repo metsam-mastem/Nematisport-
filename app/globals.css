@@ -189,7 +189,7 @@ html.motion-ready [data-reveal].is-visible{opacity:1;transform:translateY(0)}
 .catalog-controls input,.catalog-controls select{width:100%;height:44px;min-width:0;background:#fffdf8;border:1px solid #c9c4b8;padding:0 11px;color:#101c29;font:12px "Roboto","Vazirmatn Variable",sans-serif;border-radius:0}
 .catalog-page[dir="rtl"] .catalog-controls input,.catalog-page[dir="rtl"] .catalog-controls select{font-family:"Vazirmatn Variable",sans-serif}
 .catalog-controls input:focus,.catalog-controls select:focus{outline:2px solid var(--persian-turquoise);outline-offset:1px}
-.catalog-reset{height:44px;padding:0 14px;background:#102438;color:#fff;border:0;font:11px inherit;cursor:pointer;white-space:nowrap}
+.catalog-reset{height:44px;padding:0 14px;background:#102438;color:#fff;border:0;font-family:inherit;font-size:11px;cursor:pointer;white-space:nowrap}
 .catalog-reset:hover{background:var(--persian-turquoise)}
 .catalog-result-count{font:10px "Roboto",sans-serif;color:var(--muted);margin:0 0 16px}
 .catalog-empty-compact{min-height:180px;margin:0 0 24px}
