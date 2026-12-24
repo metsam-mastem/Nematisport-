@@ -20,6 +20,13 @@ async function db(c: ReturnType<typeof config>, path: string, init: RequestInit 
   });
 }
 
+async function cancelOrder(c: ReturnType<typeof config>, orderId: string, paymentId: string) {
+  return db(c, "rpc/cancel_commerce_order", {
+    method: "POST",
+    body: JSON.stringify({ p_order_id: orderId, p_payment_id: paymentId }),
+  });
+}
+
 export async function GET(request: NextRequest) {
   let c: ReturnType<typeof config>;
   try { c = config(); } catch {
@@ -36,7 +43,10 @@ export async function GET(request: NextRequest) {
     if (!payment) return NextResponse.redirect(`${c.baseUrl}/payment/result?status=not_found`);
     if (payment.status === "paid") return NextResponse.redirect(`${c.baseUrl}/payment/result?status=success`);
     if (payment.status !== "pending") return NextResponse.redirect(`${c.baseUrl}/payment/result?status=not_payable`);
-    if (!parsed.paidCandidate) return NextResponse.redirect(`${c.baseUrl}/payment/result?status=cancelled`);
+    if (!parsed.paidCandidate) {
+      await cancelOrder(c, payment.order_id, payment.id);
+      return NextResponse.redirect(`${c.baseUrl}/payment/result?status=cancelled`);
+    }
 
     const response = await fetch(zarinpalEndpoints(process.env.ZARINPAL_SANDBOX === "true").verify, {
       method: "POST",
@@ -46,10 +56,7 @@ export async function GET(request: NextRequest) {
     });
     const result = await response.json();
     if (!response.ok || ![100, 101].includes(result?.data?.code) || !result?.data?.ref_id) {
-      await db(c, `payment_transactions?id=eq.${payment.id}&status=eq.pending`, {
-        method: "PATCH",
-        body: JSON.stringify({ status: "failed", gateway_response: { verify_code: result?.data?.code ?? null } }),
-      });
+      await cancelOrder(c, payment.order_id, payment.id);
       return NextResponse.redirect(`${c.baseUrl}/payment/result?status=failed`);
     }
 
