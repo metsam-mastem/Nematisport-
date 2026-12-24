@@ -12,3 +12,15 @@
 @media(max-width:560px){.studio-chat-tools{gap:5px}.studio-chat-tools button{font-size:9px;padding:7px 8px}.studio-starters button{font-size:10px}}
 
 .studio-live-dot-off{background:#c66b4b;box-shadow:0 0 0 3px #c66b4b20}
+
+@media print{
+  @page{size:auto;margin:16mm}
+  body,.studio-shell{background:#fff!important;color:#111!important;padding:0!important}
+  .studio-header,.studio-intro,.studio-sidebar,.studio-chat-top,.studio-composer,.studio-output-actions,.studio-footnote,.studio-error{display:none!important}
+  .studio-workspace{display:block!important;max-width:none!important;margin:0!important}
+  .studio-chat{border:0!important;min-height:0!important;display:block!important}
+  .studio-messages{display:block!important;max-height:none!important;min-height:0!important;overflow:visible!important;padding:0!important}
+  .studio-message{max-width:100%!important;break-inside:avoid;border:1px solid #ddd!important;margin:0 0 12px!important;background:#fff!important;color:#111!important}
+  .studio-message>div{font-size:11pt!important;line-height:1.7!important;white-space:pre-wrap!important}
+  .studio-thinking{display:none!important}
+}
