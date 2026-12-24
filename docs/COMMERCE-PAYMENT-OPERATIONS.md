@@ -5,6 +5,7 @@
 - Public read-only catalogue access for active products and active variants.
 - Server-only order, order-item and payment ledger tables.
 - Atomic order-creation RPC: locks variants, validates available stock, reserves inventory and writes immutable item snapshots.
+- Hashed-IP database rate limits: 5 order-creation attempts and 10 payment-initiation attempts per 15 minutes; raw IP addresses are not persisted.
 - Checkout order API: validates same-origin requests and delegates price/stock calculation to the database.
 - Zarinpal request and callback routes; amount is read from the server-side order record, never trusted from the browser.
 - Zarinpal adapter stores canonical amounts in Toman and converts to Rial (×10) for both request and verification, separate sandbox/production endpoints, HTTPS callbacks, authority validation and server-side verification.
