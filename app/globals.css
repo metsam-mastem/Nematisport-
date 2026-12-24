@@ -181,3 +181,19 @@ html.motion-ready [data-reveal]{opacity:0;transform:translateY(34px);transition:
 html.motion-ready [data-reveal].is-visible{opacity:1;transform:translateY(0)}
 @media(max-width:680px){html.motion-ready [data-reveal]{transform:translateY(18px);transition-duration:.55s}}
 @media(prefers-reduced-motion:reduce){[data-reveal],html.motion-ready [data-reveal]{opacity:1;transform:none;transition:none}}
+
+/* Catalogue controls: responsive search, source-status filters and sorting */
+.catalog-controls{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(140px,1fr)) auto;gap:10px;align-items:end;padding:18px;background:#e8e4da;border:1px solid #d8d1c5;margin:0 0 16px}
+.catalog-controls label{display:flex;flex-direction:column;gap:7px;min-width:0}
+.catalog-controls label>span{font-size:10px;color:#68747c}
+.catalog-controls input,.catalog-controls select{width:100%;height:44px;min-width:0;background:#fffdf8;border:1px solid #c9c4b8;padding:0 11px;color:#101c29;font:12px "Roboto","Vazirmatn Variable",sans-serif;border-radius:0}
+.catalog-page[dir="rtl"] .catalog-controls input,.catalog-page[dir="rtl"] .catalog-controls select{font-family:"Vazirmatn Variable",sans-serif}
+.catalog-controls input:focus,.catalog-controls select:focus{outline:2px solid var(--persian-turquoise);outline-offset:1px}
+.catalog-reset{height:44px;padding:0 14px;background:#102438;color:#fff;border:0;font:11px inherit;cursor:pointer;white-space:nowrap}
+.catalog-reset:hover{background:var(--persian-turquoise)}
+.catalog-result-count{font:10px "Roboto",sans-serif;color:var(--muted);margin:0 0 16px}
+.catalog-empty-compact{min-height:180px;margin:0 0 24px}
+.verified-products{margin:30px 0 42px}
+.verified-products>h2{font-size:20px;margin-bottom:16px}
+@media(max-width:900px){.catalog-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-search{grid-column:span 2}.catalog-reset{width:100%}}
+@media(max-width:560px){.catalog-controls{padding:12px;gap:9px}.catalog-controls label>span{font-size:9px}.catalog-controls input,.catalog-controls select{font-size:11px;padding-inline:8px}.catalog-reset{font-size:10px}}
