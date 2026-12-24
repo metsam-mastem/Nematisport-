@@ -5,7 +5,7 @@
     "extractionMethod": "public Telegram embed HTML",
     "extractedAt": "2026-12-24",
     "mediaHost": "cdn4.telesco.pe",
-    "note": "Original post images are referenced by their public Telegram CDN URLs; no binary mirror has been created. Rehosting can be added to Supabase Storage after storage bucket setup."
+    "note": "Original post images are referenced by their public Telegram CDN URLs; no binary mirror has been created. Rehosting can be added to the local public/media directory after asset review."
   },
   "items": [
     {
