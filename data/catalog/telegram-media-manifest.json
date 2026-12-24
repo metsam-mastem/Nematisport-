@@ -5,7 +5,7 @@
     "extractionMethod": "public Telegram embed HTML",
     "extractedAt": "2026-12-24",
     "mediaHost": "cdn4.telesco.pe",
-    "note": "Original Telegram CDN URLs are retained as provenance; verified local copies are stored under public/media/products/telegram and referenced through localAssets.",
+    "note": "Original Telegram CDN URLs are retained for provenance; verified binary copies are stored under public/media/products/telegram and referenced by localAssets.",
     "binaryMirrorUpdatedAt": "2026-12-24T20:57:48.040Z",
     "binaryMirrorStatus": "verified",
     "binaryMirrorCount": 11
