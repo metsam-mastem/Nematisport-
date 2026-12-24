@@ -21,7 +21,7 @@ export default async function CollectionDetailPage({ params }: { params: Promise
     <Link href="/collections" className="catalog-back">← همه مجموعه‌ها</Link>
     <p className="catalog-eyebrow">NEMATISPORT / COLLECTION / {slug.toUpperCase()}</p><h1>{collection.title}</h1><p className="catalog-lead">{collection.description}</p>
     {items.length ? <div className="catalog-products">{items.map((item) => <article className="catalog-product" key={item.code}>
-      <Link href={`/products/${item.code}`} className="catalog-product-image" style={{ backgroundImage: `url("${item.images[0]}")` }} aria-label={`مشاهده محصول ${item.code}`} />
+      <Link href={`/products/${item.code}`} className="catalog-product-image" aria-label={`مشاهده محصول ${item.code}`}><img src={item.images[0]} alt={`تصویر محصول ${item.code}`} loading="lazy" decoding="async" /></Link>
       <div className="catalog-product-copy"><span>CODE {item.code} · {item.brand}</span><h2>{item.nameFa}</h2><p>سایزها: {item.sizes.join("، ")}</p><Link href={`/products/${item.code}`}>مشخصات و استعلام ↗</Link></div>
     </article>)}</div> : <section className="catalog-empty"><span>COLLECTION / 0</span><h2>محتوای تأییدشده‌ای ثبت نشده است.</h2><p>برای جلوگیری از نمایش اطلاعات ساختگی، این مجموعه تا زمان ورود محصولات واقعی خالی نگه داشته شده است.</p><Link href="/#custom">ثبت درخواست تولید سفارشی ↗</Link></section>}
   </div></main>;
