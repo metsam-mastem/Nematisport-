@@ -10,7 +10,7 @@ type Locale = "fa" | "en";
 const copy = {
   fa: {
     eyebrow: "تولید پوشاک • چاپ تخصصی • سفارش سازمانی",
-    nav: ["پوشاک ورزشی", "فروشگاه", "خدمات چاپ", "تولید سفارشی", "درباره مجموعه"],
+    nav: ["پوشاک ورزشی", "فروشگاه", "استودیو هوشمند", "خدمات چاپ", "تولید سفارشی", "درباره مجموعه"],
     wholesale: "همکاری عمده",
     heroTag: "از ایده تا محصول نهایی",
     heroTitle: "لباس تیم شما،\nبا امضای شما.",
@@ -45,7 +45,7 @@ const copy = {
   },
   en: {
     eyebrow: "APPAREL • SPECIALTY PRINT • CUSTOM PRODUCTION",
-    nav: ["Sportswear", "Store", "Print services", "Custom production", "About"],
+    nav: ["Sportswear", "Store", "AI Studio", "Print services", "Custom production", "About"],
     wholesale: "Wholesale",
     heroTag: "From concept to finished product",
     heroTitle: "Your teamwear.\nYour signature.",
@@ -101,7 +101,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
           <span className="brand-name">NEMATI<span>SPORT</span><small>APPAREL / PRINT</small></span>
         </Link>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {t.nav.map((item, i) => <Link key={item} href={["#apparel", isFa ? "/store" : "/en/store", "#printing", "#custom", "#about"][i]} onClick={() => setMenuOpen(false)}>{item}</Link>)}
+          {t.nav.map((item, i) => <Link key={item} href={["#apparel", isFa ? "/store" : "/en/store", isFa ? "/studio" : "/en/studio", "#printing", "#custom", "#about"][i]} onClick={() => setMenuOpen(false)}>{item}</Link>)}
         </nav>
         <div className="header-actions">
           <Link className="language" href={isFa ? "/en" : "/"}>{isFa ? "EN" : "FA"} <span>↗</span></Link>
