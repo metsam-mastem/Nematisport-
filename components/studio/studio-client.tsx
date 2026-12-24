@@ -221,6 +221,18 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
     if (latestAnswer) void navigator.clipboard?.writeText(latestAnswer);
   }
 
+  function downloadConversation() {
+    if (!messages.length) return;
+    const transcript = messages.map((item) => `${item.role === "user" ? (isFa ? "درخواست" : "User") : "Nematisport AI"}\n\n${item.text}`).join("\n\n---\n\n");
+    const content = `# Nematisport Studio\n\n${isFa ? "گفت‌وگوی کاری" : "Workspace conversation"}\n\n${transcript}\n`;
+    const url = URL.createObjectURL(new Blob([content], { type: "text/markdown;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `nematisport-studio-conversation-${new Date().toISOString().slice(0, 10)}.md`;
+    anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   function reset() {
     setMessages([]);
     setError("");
