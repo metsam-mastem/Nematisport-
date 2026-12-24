@@ -19,7 +19,8 @@
 - [x] English landing route
 - [x] Apparel and printing presentation
 - [x] Custom-order process presentation
-- [x] Source-backed product detail routes and bilingual catalogue cards\n- [x] Collection index and collection detail routes\n- [ ] Database-backed catalogue administration and verified product data
+- [x] Source-backed product detail routes and bilingual catalogue cards
+- [x] Collection index and collection detail routes\n- [ ] Database-backed catalogue administration and verified product data
 
 ### M2 — Commerce
 - [ ] Cart and checkout
@@ -45,7 +46,8 @@
 ### M5 — Verification and release
 - [ ] Unit and integration tests
 - [ ] Playwright critical-path tests
-- [x] Responsive Persian/English route layouts and reduced-motion fallbacks\n- [x] WebGL2 progressive enhancement with static fallback\n- [ ] Accessibility and responsive checks
+- [x] Responsive Persian/English route layouts and reduced-motion fallbacks
+- [x] WebGL2 progressive enhancement with static fallback\n- [ ] Accessibility and responsive checks
 - [ ] Security and RLS review
 - [ ] Backup and restore validation
 - [ ] Preview deployment acceptance
