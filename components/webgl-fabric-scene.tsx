@@ -55,7 +55,8 @@ export default function WebGLFabricScene() {
     if (!canvas) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const saveData = "connection" in navigator && Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
-    if (reduced || saveData) return;
+    if (reduced || saveData) { canvas.dataset.fallback = "true"; return; }
+    if (!("IntersectionObserver" in window) || !("ResizeObserver" in window)) { canvas.dataset.fallback = "true"; return; }
 
     const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" });
     if (!gl) {
