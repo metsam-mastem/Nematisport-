@@ -1,0 +1,21 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import mediaCatalog from "@/data/catalog/telegram-media-manifest.json";
+
+export function generateStaticParams() { return mediaCatalog.items.map((item) => ({ code: item.code })); }
+export async function generateMetadata({ params }: { params: Promise<{ code: string }> }) { const { code } = await params; const item = mediaCatalog.items.find((entry) => entry.code === code); return { title: item ? `${item.nameFa} · ${item.brand}` : "محصول" }; }
+
+export default async function ProductDetailPage({ params }: { params: Promise<{ code: string }> }) {
+  const { code } = await params; const item = mediaCatalog.items.find((entry) => entry.code === code); if (!item) notFound();
+  return <main className="catalog-page" dir="rtl"><div className="catalog-wrap">
+    <Link href="/collections/combat" className="catalog-back">← بازگشت به پوشاک رزمی</Link>
+    <div className="product-detail-layout"><div className="product-detail-gallery">{item.images.map((image, index) => <div key={image} className="product-detail-image" style={{ backgroundImage: `url("${image}")` }} aria-label={`تصویر ${index + 1} محصول ${code}`} />)}</div>
+      <div className="product-detail-copy"><p className="catalog-eyebrow">NEMATISPORT / PRODUCT / {item.code}</p><h1>{item.nameFa}</h1><p className="product-brand">{item.brand}</p><p className="catalog-lead">مرجع محصول برگرفته از پست منتشرشده در کانال رسمی. قیمت فعلی و موجودی سایزها باید پیش از ثبت سفارش تأیید شود.</p>
+        <h2>سایزبندی درج‌شده در منبع</h2><div className="size-list">{item.sizes.map((size) => <span key={size}>{size}</span>)}</div>
+        <div className={item.stockStatus === "out_of_stock" ? "stock-note stock-out" : "stock-note"}>{item.stockStatus === "out_of_stock" ? "در پست مبدأ با وضعیت اتمام موجودی ثبت شده؛ وضعیت روز باید بررسی شود." : "موجودی روز تأیید نشده است."}</div>
+        <a className="button button-lime" href={item.post} target="_blank" rel="noreferrer">مشاهده منبع محصول ↗</a>
+        <Link className="button button-dark" href="/#custom">استعلام قیمت و موجودی</Link>
+      </div>
+    </div>
+  </div></main>;
+}
