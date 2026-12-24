@@ -8,13 +8,12 @@ on:
     branches:
       - main
       - feat/local-first-sqlite-android
-    paths-ignore:
-      - 'public/media/products/telegram/**'
+    paths:
+      - '.github/workflows/telegram-media-sync.yml'
       - 'data/catalog/telegram-media-manifest.json'
       - 'scripts/sync-telegram-media.mjs'
       - 'lib/telegram-media-sync.mjs'
       - 'lib/telegram-media-sync.test.mjs'
-      - '.github/workflows/telegram-media-sync.yml'
 
 permissions:
   contents: write
@@ -25,6 +24,7 @@ concurrency:
 
 jobs:
   mirror:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, 'mirror verified Telegram product images')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
