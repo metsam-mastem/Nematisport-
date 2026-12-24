@@ -2,3 +2,11 @@
 .studio-fa h1,.studio-fa h2,.studio-fa h3{font-family:"Estedad Variable","Vazirmatn Variable",sans-serif}
 .studio-fa{font-family:"Vazirmatn Variable",sans-serif}
 .studio-en{font-family:"Roboto",sans-serif}
+
+.studio-chat-tools{display:flex;align-items:center;gap:8px}
+.studio-chat-tools button{border:1px solid #dfe0d7;background:transparent;padding:8px 11px;font-size:10px;cursor:pointer;color:#55594f}
+.studio-starters{display:grid;gap:8px;margin-top:20px;text-align:start}
+.studio-starters button{border:1px solid #dfe0d7;background:#f7f7f2;color:#55594f;padding:10px 12px;text-align:start;font:11px/1.8 inherit;cursor:pointer;transition:border-color .2s,transform .2s}
+.studio-starters button:hover{border-color:#91a744;transform:translateY(-1px)}
+.studio-chat-tools button:hover,.studio-output-actions button:hover{border-color:#91a744;color:#252a23}
+@media(max-width:560px){.studio-chat-tools{gap:5px}.studio-chat-tools button{font-size:9px;padding:7px 8px}.studio-starters button{font-size:10px}}
