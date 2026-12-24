@@ -45,8 +45,9 @@ Artifacts are uploaded to the GitHub Actions run for 90 days. A version tag (`v*
 | Area | State | Evidence / limitation |
 |---|---|---|
 | GitHub repository | PASS | Public repository; main branch writable |
-| Unit tests / TypeScript / build | PASS | CI run 51590193689 for Railway configuration commit; re-run after subsequent changes |
-| Vercel Production | PASS | Production deployment `dpl_BkiDqkL7r8po9igG3uAxhSwT5f9R`, alias `nematisport-platform.vercel.app` |
+| Unit tests / TypeScript / build | PASS | Main CI run 51597034738 (run #100) after Railway configuration merge; all verify steps succeeded |
+| Vercel Production | PASS | Production deployment `dpl_BkiDqkL7r8po9igG3uAxhSwT5f9R`, alias `nematisport-platform.vercel.app`; currently serves commit `b8a29a53` |
+| Vercel latest main | NOT RUN | No Production deployment of the latest main commit `9afc6878` was recorded in this audit |
 | Railway project | PASS | Project and production environment created |
 | Railway service deployment | BLOCKED | Railway GitHub App cannot read this repository yet |
 | Supabase-backed enquiry | NOT RUN | Do not create real customer records as a smoke test |
@@ -54,6 +55,7 @@ Artifacts are uploaded to the GitHub Actions run for 90 days. A version tag (`v*
 | Current stock/prices | NOT RUN | Must be verified from authoritative business records |
 | Admin/RBAC completion | NOT RUN | Do not treat shared operator code as durable role-based identity |
 | Full checkout UI | NOT RUN | Commerce APIs exist, but customer checkout flow is not complete |
+| Release artifact execution | NOT RUN | PR #19 adds the workflow; no successful package artifact has been generated yet |
 
 ## Operational requirements
 
@@ -67,7 +69,7 @@ Artifacts are uploaded to the GitHub Actions run for 90 days. A version tag (`v*
 
 ## Known delivery gaps
 
-- No package lockfile is currently present; CI and release packaging use `npm install`. Add and commit a lockfile before claiming deterministic dependency installation.
+- No package lockfile is currently committed; CI and release packaging use `npm install`. Add and commit a lockfile before claiming deterministic dependency installation.
 - No complete Playwright acceptance suite is present in the current implementation plan.
 - No verified backup/restore exercise is recorded.
 - No production checkout acceptance, payment reconciliation, shipping integration, or operational notification evidence is recorded.
