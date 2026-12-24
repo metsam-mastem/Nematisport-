@@ -137,7 +137,11 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
   const [listening, setListening] = useState(false);
   const [error, setError] = useState("");
   const [model, setModel] = useState("");
-  const [providerReady, setProviderReady] = useState<boolean | null>(null);\n  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);\n  const [firebaseAuthLoading, setFirebaseAuthLoading] = useState(true);\n  const [operatorEmail, setOperatorEmail] = useState("");\n  const [operatorPassword, setOperatorPassword] = useState("");
+  const [providerReady, setProviderReady] = useState<boolean | null>(null);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [firebaseAuthLoading, setFirebaseAuthLoading] = useState(true);
+  const [operatorEmail, setOperatorEmail] = useState("");
+  const [operatorPassword, setOperatorPassword] = useState("");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const latestAnswer = useMemo(() => [...messages].reverse().find((item) => item.role === "model")?.text ?? "", [messages]);
 
@@ -158,7 +162,8 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
     event?.preventDefault();
     const message = input.trim();
     if (!message || busy) return;
-    if (firebaseMode && !firebaseUser) { setError(t.authRequired); return; }\n    if (!firebaseMode && !accessCode.trim()) { setError(t.accessRequired); return; }
+    if (firebaseMode && !firebaseUser) { setError(t.authRequired); return; }
+    if (!firebaseMode && !accessCode.trim()) { setError(t.accessRequired); return; }
     const history = messages.slice(-8).map((item) => ({ role: item.role, text: item.text }));
     setMessages((current) => [...current, { role: "user", text: message }]);
     setInput("");
@@ -278,7 +283,20 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
         <p>{t.subtitle}</p>
       </section>
 
-      {firebaseMode && !firebaseUser ? (\n        <section className="studio-auth-card">\n          <div className="studio-eyebrow">FIREBASE AUTH / OPERATOR SESSION</div>\n          <h2>{isFa ? "ورود اپراتور" : "Operator sign in"}</h2>\n          {!firebaseConfig.configured ? <p>{t.firebaseSetup}</p> : firebaseAuthLoading ? <p>{t.authLoading}</p> : <form onSubmit={signInOperator}>\n            <label htmlFor="studio-operator-email">{t.email}</label>\n            <input id="studio-operator-email" type="email" autoComplete="username" value={operatorEmail} onChange={(event) => setOperatorEmail(event.target.value)} required />\n            <label htmlFor="studio-operator-password">{t.password}</label>\n            <input id="studio-operator-password" type="password" autoComplete="current-password" value={operatorPassword} onChange={(event) => setOperatorPassword(event.target.value)} required />\n            <button type="submit" disabled={busy || !operatorEmail.trim() || !operatorPassword}>{busy ? "…" : t.signIn}</button>\n          </form>}\n          {error && <div className="studio-error" role="alert">{error}</div>}\n        </section>\n      ) : <div className="studio-workspace">
+      {firebaseMode && !firebaseUser ? (
+        <section className="studio-auth-card">
+          <div className="studio-eyebrow">FIREBASE AUTH / OPERATOR SESSION</div>
+          <h2>{isFa ? "ورود اپراتور" : "Operator sign in"}</h2>
+          {!firebaseConfig.configured ? <p>{t.firebaseSetup}</p> : firebaseAuthLoading ? <p>{t.authLoading}</p> : <form onSubmit={signInOperator}>
+            <label htmlFor="studio-operator-email">{t.email}</label>
+            <input id="studio-operator-email" type="email" autoComplete="username" value={operatorEmail} onChange={(event) => setOperatorEmail(event.target.value)} required />
+            <label htmlFor="studio-operator-password">{t.password}</label>
+            <input id="studio-operator-password" type="password" autoComplete="current-password" value={operatorPassword} onChange={(event) => setOperatorPassword(event.target.value)} required />
+            <button type="submit" disabled={busy || !operatorEmail.trim() || !operatorPassword}>{busy ? "…" : t.signIn}</button>
+          </form>}
+          {error && <div className="studio-error" role="alert">{error}</div>}
+        </section>
+      ) : <div className="studio-workspace">
         <aside className="studio-sidebar">
           <div className="studio-field-label">{t.role}</div>
           <label className="studio-field-label" htmlFor="studio-access-code">{t.accessCode}</label>
