@@ -9,7 +9,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const { code } = await params; const item = mediaCatalog.items.find((entry) => entry.code === code); if (!item) notFound();
   return <main className="catalog-page" dir="rtl"><div className="catalog-wrap">
     <Link href="/collections/combat" className="catalog-back">← بازگشت به پوشاک رزمی</Link>
-    <div className="product-detail-layout"><div className="product-detail-gallery">{item.images.map((image, index) => <div key={image} className="product-detail-image" style={{ backgroundImage: `url("${image}")` }} aria-label={`تصویر ${index + 1} محصول ${code}`} />)}</div>
+    <div className="product-detail-layout"><div className="product-detail-gallery">{item.images.map((image, index) => <div key={image} className="product-detail-image"><img src={image} alt={`تصویر ${index + 1} محصول ${code}`} loading={index === 0 ? "eager" : "lazy"} decoding="async" /></div>)}</div>
       <div className="product-detail-copy"><p className="catalog-eyebrow">NEMATISPORT / PRODUCT / {item.code}</p><h1>{item.nameFa}</h1><p className="product-brand">{item.brand}</p><p className="catalog-lead">مرجع محصول برگرفته از پست منتشرشده در کانال رسمی. قیمت فعلی و موجودی سایزها باید پیش از ثبت سفارش تأیید شود.</p>
         <h2>سایزبندی درج‌شده در منبع</h2><div className="size-list">{item.sizes.map((size) => <span key={size}>{size}</span>)}</div>
         <div className={item.stockStatus === "out_of_stock" ? "stock-note stock-out" : "stock-note"}>{item.stockStatus === "out_of_stock" ? "در پست مبدأ با وضعیت اتمام موجودی ثبت شده؛ وضعیت روز باید بررسی شود." : "موجودی روز تأیید نشده است."}</div>
