@@ -35,7 +35,7 @@ export async function POST(request:Request){
  const code=process.env.STUDIO_ACCESS_CODE;
  if(code&&!verifyStudioAccessCode(code,request.headers.get("x-studio-access-code")||""))return NextResponse.json({error:"studio_access_denied"},{status:401});
  try{
-  const base=getBaseUrl(),prompt=buildStudioPrompt(normalized.value);
+  const base=getBaseUrl(),prompt=buildStudioPrompt({...normalized.value,message:"",history:[]});
   const history=normalized.value.history.map(item=>({role:item.role==="user"?"user":"assistant",content:item.text.slice(0,2000)}));
   const response=await fetch(`${base}/chat/completions`,{
    method:"POST",headers:{"Content-Type":"application/json"},
