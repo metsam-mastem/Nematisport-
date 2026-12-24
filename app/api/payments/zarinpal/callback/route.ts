@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
   }
 
   const parsed = parseZarinpalCallback(request.url);
-  if (!parsed.valid) return NextResponse.redirect(`${c.baseUrl}/payment/result?status=invalid`);
+  if (!parsed.valid || !parsed.authority) return NextResponse.redirect(`${c.baseUrl}/payment/result?status=invalid`);
 
   try {
     const lookup = await db(c, `payment_transactions?authority=eq.${encodeURIComponent(parsed.authority)}&provider=eq.zarinpal&select=id,order_id,amount_toman,status`);
