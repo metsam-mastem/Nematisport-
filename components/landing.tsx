@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowDownLeft, ArrowLeft, ArrowUpLeft, Check, ChevronLeft, Menu, Package, Printer, Shirt, Sparkles, Truck, X } from "lucide-react";
 import { useState } from "react";
+import OrderInquiryForm from "@/components/order-inquiry-form";
 
 type Locale = "fa" | "en";
 
@@ -173,6 +174,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
         <div className="wrap custom-layout">
           <div className="custom-copy"><div className="eyebrow"><span className="eyebrow-line" />{t.customLabel}</div><h2>{t.customTitle}</h2><p>{t.customText}</p><a className="button button-lime" href="https://t.me/nemati_sport" target="_blank" rel="noreferrer">{t.ctaSecondary}<ArrowLeft size={17} /></a></div>
           <div className="process-list">{t.steps.map((step, i) => <div className="process-step" key={step}><span>0{i + 1}</span><strong>{step}</strong><Check size={17} /></div>)}</div>
+          <OrderInquiryForm locale={locale} initialType="apparel_custom" />
         </div>
       </section>
 
