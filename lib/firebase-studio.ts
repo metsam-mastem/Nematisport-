@@ -29,7 +29,7 @@ export function isFirebaseStudioConfigured() {
 export function getFirebaseStudioAuth() {
   if (typeof window === "undefined") throw new Error("firebase_studio_browser_only");
   const config = getFirebaseStudioConfig(publicEnv);
-  if (!config.configured) throw new Error("firebase_studio_not_configured");
+  if (!config.configured || !config.firebaseConfig) throw new Error("firebase_studio_not_configured");
   const app = getApps().length ? getApp() : initializeApp(config.firebaseConfig);
   if (!appCheckReady) {
     if (process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG === "true") {
@@ -108,7 +108,7 @@ export async function generateFirebaseStudioResponse(input: {
     if (round === 2 || toolsUsed + calls.length > 4) throw new Error("studio_tool_limit_reached");
     const responses = calls.map((call) => {
       const args = call.args && typeof call.args === "object" ? call.args : {};
-      const response = executeStudioTool(call.name, args, mediaCatalog.items);
+      const response = executeStudioTool(call.name, args as Record<string, unknown>, mediaCatalog.items);
       toolsUsed += 1;
       return {
         type: "functionResponse" as const,
