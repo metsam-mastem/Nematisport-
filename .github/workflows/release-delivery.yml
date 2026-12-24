@@ -1,0 +1,114 @@
+name: Release delivery
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-delivery-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: TypeScript validation
+        run: npm run typecheck
+
+      - name: Production build
+        run: npm run build
+
+      - name: Generate release evidence and SBOM
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-artifacts
+          npm sbom --sbom-format cyclonedx --output release-artifacts/sbom.cdx.json
+          git archive --format=tar.gz --output release-artifacts/source.tar.gz HEAD
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+          const ref = process.env.GITHUB_REF || '';
+          const tag = ref.startsWith('refs/tags/') ? ref.slice('refs/tags/'.length) : null;
+          const manifest = {
+            schemaVersion: '1.0.0',
+            product: 'Nematisport Platform',
+            release: { tag, commit: sha, branch: process.env.GITHUB_REF_NAME || null },
+            runtime: { node: process.version, npm: execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim() },
+            application: { name: pkg.name, version: pkg.version, framework: 'Next.js', packageLockPresent: fs.existsSync('package-lock.json') },
+            verification: {
+              unitTests: 'PASS',
+              typecheck: 'PASS',
+              productionBuild: 'PASS',
+              sbom: 'GENERATED'
+            },
+            artifacts: [
+              { path: 'source.tar.gz', mediaType: 'application/gzip', purpose: 'Reproducible source snapshot' },
+              { path: 'sbom.cdx.json', mediaType: 'application/vnd.cyclonedx+json', purpose: 'CycloneDX software bill of materials' }
+            ],
+            deployment: {
+              productionHost: 'Vercel',
+              alternateHost: 'Railway',
+              railwayDeployment: 'NOT RUN',
+              productionAlias: 'nematisport-platform.vercel.app'
+            },
+            limitations: [
+              'This workflow packages source and evidence; it does not assert that external credentials or payment onboarding are configured.',
+              'Railway deployment requires the Railway GitHub App to be authorized for this repository.'
+            ]
+          };
+          fs.writeFileSync('release-artifacts/delivery-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+          NODE
+          (cd release-artifacts && sha256sum source.tar.gz sbom.cdx.json delivery-manifest.json > SHA256SUMS)
+          {
+            echo "## Release delivery evidence"
+            echo "- Commit: $(git rev-parse HEAD)"
+            echo "- Node: $(node --version)"
+            echo "- Unit tests: PASS"
+            echo "- TypeScript: PASS"
+            echo "- Production build: PASS"
+            echo "- SBOM: generated"
+            echo "- Source archive: generated"
+            echo "- Delivery manifest and SHA-256 checksums: generated"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload delivery artifact bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: nematisport-delivery-${{ github.ref_name }}
+          path: release-artifacts/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish GitHub Release for version tags
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" release-artifacts/* \
+            --title "Nematisport ${GITHUB_REF_NAME}" \
+            --generate-notes
