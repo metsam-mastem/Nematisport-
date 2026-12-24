@@ -12,8 +12,7 @@ function config() {
   return { url: url.replace(/\/$/, ""), key, merchantId, baseUrl: baseUrl.replace(/\/$/, "") };
 }
 
-async function db(path: string, init: RequestInit = {}) {
-  const c = config();
+async function db(c: ReturnType<typeof config>, path: string, init: RequestInit = {}) {
   return fetch(`${c.url}/rest/v1/${path}`, {
     ...init,
     headers: { apikey: c.key, Authorization: `Bearer ${c.key}`, "Content-Type": "application/json", ...(init.headers || {}) },
@@ -22,44 +21,46 @@ async function db(path: string, init: RequestInit = {}) {
 }
 
 export async function GET(request: NextRequest) {
-  const parsed = parseZarinpalCallback(request.url);
-  const c = config();
-  if (!parsed.valid) return NextResponse.redirect(`${c.baseUrl}/payment/result?status=invalid`);
-  const lookup = await db(`payment_transactions?authority=eq.${encodeURIComponent(parsed.authority)}&provider=eq.zarinpal&select=id,order_id,amount_toman,status`);
-  if (!lookup.ok) return NextResponse.redirect(`${c.baseUrl}/payment/result?status=error`);
-  const payment = (await lookup.json())[0];
-  if (!payment) return NextResponse.redirect(`${c.baseUrl}/payment/result?status=not_found`);
-  if (payment.status === "paid") return NextResponse.redirect(`${c.baseUrl}/payment/result?status=success`);
-  if (!parsed.paidCandidate) {
-    await db(`payment_transactions?id=eq.${payment.id}`, { method: "PATCH", body: JSON.stringify({ status: "cancelled" }) });
-    return NextResponse.redirect(`${c.baseUrl}/payment/result?status=cancelled`);
+  let c: ReturnType<typeof config>;
+  try { c = config(); } catch {
+    return NextResponse.json({ error: "payment_configuration_incomplete" }, { status: 503 });
   }
 
+  const parsed = parseZarinpalCallback(request.url);
+  if (!parsed.valid) return NextResponse.redirect(`${c.baseUrl}/payment/result?status=invalid`);
+
   try {
-    const endpoints = zarinpalEndpoints(process.env.ZARINPAL_SANDBOX === "true");
-    const verifyPayload = buildZarinpalVerify({ merchantId: c.merchantId, amountToman: payment.amount_toman, authority: parsed.authority });
-    const response = await fetch(endpoints.verify, {
+    const lookup = await db(c, `payment_transactions?authority=eq.${encodeURIComponent(parsed.authority)}&provider=eq.zarinpal&select=id,order_id,amount_toman,status`);
+    if (!lookup.ok) return NextResponse.redirect(`${c.baseUrl}/payment/result?status=error`);
+    const payment = (await lookup.json())[0];
+    if (!payment) return NextResponse.redirect(`${c.baseUrl}/payment/result?status=not_found`);
+    if (payment.status === "paid") return NextResponse.redirect(`${c.baseUrl}/payment/result?status=success`);
+    if (payment.status !== "pending") return NextResponse.redirect(`${c.baseUrl}/payment/result?status=not_payable`);
+    if (!parsed.paidCandidate) return NextResponse.redirect(`${c.baseUrl}/payment/result?status=cancelled`);
+
+    const response = await fetch(zarinpalEndpoints(process.env.ZARINPAL_SANDBOX === "true").verify, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(verifyPayload),
+      body: JSON.stringify(buildZarinpalVerify({ merchantId: c.merchantId, amountToman: Number(payment.amount_toman), authority: parsed.authority })),
       cache: "no-store",
     });
     const result = await response.json();
-    if (!response.ok || result?.data?.code !== 100) {
-      await db(`payment_transactions?id=eq.${payment.id}`, { method: "PATCH", body: JSON.stringify({ status: "failed", gateway_response: { verify_code: result?.data?.code ?? null } }) });
+    if (!response.ok || ![100, 101].includes(result?.data?.code) || !result?.data?.ref_id) {
+      await db(c, `payment_transactions?id=eq.${payment.id}&status=eq.pending`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "failed", gateway_response: { verify_code: result?.data?.code ?? null } }),
+      });
       return NextResponse.redirect(`${c.baseUrl}/payment/result?status=failed`);
     }
-    const paymentUpdate = await db(`payment_transactions?id=eq.${payment.id}&status=eq.pending`, {
-      method: "PATCH",
-      headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({ status: "paid", provider_reference: String(result.data.ref_id), verified_at: new Date().toISOString(), gateway_response: { verify_code: 100 } }),
+
+    const settled = await db(c, "rpc/settle_zarinpal_payment", {
+      method: "POST",
+      body: JSON.stringify({ p_payment_id: payment.id, p_provider_reference: String(result.data.ref_id), p_verified_at: new Date().toISOString() }),
     });
-    if (!paymentUpdate.ok) return NextResponse.redirect(`${c.baseUrl}/payment/result?status=error`);
-    await db(`commerce_orders?id=eq.${payment.order_id}&status=eq.pending_payment`, {
-      method: "PATCH",
-      body: JSON.stringify({ status: "paid", updated_at: new Date().toISOString() }),
-    });
-    return NextResponse.redirect(`${c.baseUrl}/payment/result?status=success`);
+    if (!settled.ok) return NextResponse.redirect(`${c.baseUrl}/payment/result?status=error`);
+    const state = await settled.json();
+    if (state === "paid" || state === "already_paid") return NextResponse.redirect(`${c.baseUrl}/payment/result?status=success`);
+    return NextResponse.redirect(`${c.baseUrl}/payment/result?status=not_payable`);
   } catch {
     return NextResponse.redirect(`${c.baseUrl}/payment/result?status=error`);
   }
