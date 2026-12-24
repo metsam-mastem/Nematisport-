@@ -79,7 +79,7 @@ export default async function StorePage() {
       <section style={{ marginTop: 48, padding: 24, border: "1px solid var(--border, #333)", borderRadius: 16 }}>
         <h2>ثبت سفارش و استعلام قیمت</h2>
         <p style={{ lineHeight: 2 }}>تا زمان تأیید موجودی و قیمت هر سایز، سفارش از طریق استعلام مستقیم ثبت می‌شود. خرید آنلاین پس از تکمیل پیکربندی امن پرداخت فعال خواهد شد.</p>
-        <a className="button button-lime" href="/#custom-order" style={{ display: "inline-flex", marginTop: 12 }}>ثبت درخواست خرید عمده یا سفارشی</a>
+        <a className="button button-lime" href="/#custom" style={{ display: "inline-flex", marginTop: 12 }}>ثبت درخواست خرید عمده یا سفارشی</a>
       </section>
     </main>
   );
