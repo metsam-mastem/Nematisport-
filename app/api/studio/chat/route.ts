@@ -58,7 +58,7 @@ export async function POST(request: Request) {
 
   const normalized = normalizeStudioRequest(payload);
   if (!normalized.ok || !normalized.value) {
-    return NextResponse.json({ error: normalized.error ?? "invalid_request" }, { status: 422 });
+    return NextResponse.json({ error: "error" in normalized ? normalized.error : "invalid_request" }, { status: 422 });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "gemini_model_configuration_invalid" }, { status: 500 });
   }
 
-  const prompt = buildStudioPrompt(normalized.value as { message: string; role: string; format: string; history: Array<{ role: string; text: string }> });
+  const prompt = buildStudioPrompt(normalized.value);
   const endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
 
   try {
