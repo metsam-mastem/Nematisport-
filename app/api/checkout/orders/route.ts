@@ -29,6 +29,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_origin" }, { status: 403 });
   }
 
+  const clientIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (!clientIp) return NextResponse.json({ error: "client_ip_unavailable" }, { status: 503 });
+  try {
+    const rateResponse = await fetch(`${supabaseUrl.replace(/\\/$/, "")}/rest/v1/rpc/consume_commerce_rate_limit`, {
+      method: "POST",
+      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_scope: "order_create", p_ip: clientIp, p_limit: 5, p_window_seconds: 900 }),
+      cache: "no-store",
+    });
+    if (!rateResponse.ok) return NextResponse.json({ error: "rate_limit_unavailable" }, { status: 503 });
+    if (!(await rateResponse.json())) return NextResponse.json({ error: "rate_limit_exceeded" }, { status: 429 });
+  } catch {
+    return NextResponse.json({ error: "rate_limit_unavailable" }, { status: 503 });
+  }
+
   let input: CheckoutInput;
   try { input = await request.json(); } catch { return NextResponse.json({ error: "invalid_json" }, { status: 400 }); }
 
