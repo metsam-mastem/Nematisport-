@@ -144,10 +144,6 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
   const [firebaseAuthLoading, setFirebaseAuthLoading] = useState(true);
   const [operatorEmail, setOperatorEmail] = useState("");
   const [operatorPassword, setOperatorPassword] = useState("");
-  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
-  const [firebaseAuthLoading, setFirebaseAuthLoading] = useState(true);
-  const [operatorEmail, setOperatorEmail] = useState("");
-  const [operatorPassword, setOperatorPassword] = useState("");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const latestAnswer = useMemo(() => [...messages].reverse().find((item) => item.role === "model")?.text ?? "", [messages]);
 
@@ -342,7 +338,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
     <main className={isFa ? "studio-shell studio-fa" : "studio-shell studio-en"} dir={isFa ? "rtl" : "ltr"} lang={isFa ? "fa-IR" : "en"}>
       <header className="studio-header">
         <a className="studio-brand" href={isFa ? "/" : "/en"}><span className="studio-mark">N<span>•</span></span><span>NEMATI<span>SPORT</span><small>APPAREL / PRINT</small></span></a>
-        <div className="studio-header-actions">{firebaseMode && firebaseUser && <><span className="studio-user-email">{firebaseUser.email}</span><button type="button" onClick={signOutOperator}>{t.signOut}</button></>}{firebaseMode && firebaseUser && <><span className="studio-user-email">{firebaseUser.email}</span><button type="button" onClick={signOutOperator}>{t.signOut}</button></>}<a href={isFa ? "/en/studio" : "/studio"}>{isFa ? "EN" : "FA"} ↗</a><a href={isFa ? "/" : "/en"}>{isFa ? "وب‌سایت" : "Website"} ↗</a></div>
+        <div className="studio-header-actions">{firebaseMode && firebaseUser && <><span className="studio-user-email">{firebaseUser.email}</span><button type="button" onClick={signOutOperator}>{t.signOut}</button></>}<a href={isFa ? "/en/studio" : "/studio"}>{isFa ? "EN" : "FA"} ↗</a><a href={isFa ? "/" : "/en"}>{isFa ? "وب‌سایت" : "Website"} ↗</a></div>
       </header>
 
       <section className="studio-intro">
