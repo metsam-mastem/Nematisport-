@@ -51,6 +51,11 @@ const labels = {
     copy: "کپی خروجی",
     emptyTitle: "شروع یک گردش کار",
     emptyText: "عامل تخصصی و قالب خروجی را انتخاب کنید. اطلاعات کسب‌وکار در هر درخواست به مدل ارائه می‌شود.",
+    accessCode: "کد دسترسی استودیو",
+    accessPlaceholder: "کد دسترسی را وارد کنید",
+    accessRequired: "برای ارسال درخواست، کد دسترسی را وارد کنید.",
+    accessDenied: "کد دسترسی معتبر نیست.",
+    accessSetup: "برای فعال‌سازی، STUDIO_ACCESS_CODE و GEMINI_API_KEY را در Vercel تنظیم کنید.",
     model: "مدل",
     disclaimer: "اطلاعات زمینه‌ای در هر درخواست به مدل تزریق می‌شود؛ این فرایند آموزش مجدد یا حافظه دائمی مدل نیست. قیمت، موجودی، ظرفیت و زمان تحویل بدون داده تأییدشده اعلام نمی‌شود.",
     error: "پاسخ دریافت نشد. اتصال، سهمیه Gemini و پیکربندی کلید را بررسی کنید.",
@@ -74,6 +79,11 @@ const labels = {
     copy: "Copy output",
     emptyTitle: "Start a workflow",
     emptyText: "Choose a specialist agent and output format. Business context is supplied with every request.",
+    accessCode: "Studio access code",
+    accessPlaceholder: "Enter the operator access code",
+    accessRequired: "Enter the access code before submitting.",
+    accessDenied: "The access code is not valid.",
+    accessSetup: "Set STUDIO_ACCESS_CODE and GEMINI_API_KEY in Vercel to activate the Studio.",
     model: "Model",
     disclaimer: "Business context is injected per request; this is not model fine-tuning or persistent model memory. Prices, stock, capacity and lead times are never invented.",
     error: "No response. Check connectivity, Gemini quota and API key configuration.",
@@ -87,6 +97,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
   const isFa = locale === "fa";
   const t = labels[locale];
   const [role, setRole] = useState<Role>("general");
+  const [accessCode, setAccessCode] = useState("");
   const [format, setFormat] = useState<Format>("conversation");
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -101,6 +112,7 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
     event?.preventDefault();
     const message = input.trim();
     if (!message || busy) return;
+    if (!accessCode.trim()) { setError(t.accessRequired); return; }
     const history = messages.slice(-8).map((item) => ({ role: item.role, text: item.text }));
     setMessages((current) => [...current, { role: "user", text: message }]);
     setInput("");
@@ -109,12 +121,12 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
     try {
       const response = await fetch("/api/studio/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-studio-access-code": accessCode },
         body: JSON.stringify({ message, role, format, history }),
       });
       const result = await response.json();
       if (!response.ok) {
-        setError(result.setup ? t.setup : result.error === "gemini_not_configured" ? t.setup : t.error);
+        setError(result.error === "studio_access_not_configured" ? t.accessSetup : result.error === "studio_access_denied" ? t.accessDenied : result.setup ? t.setup : result.error === "gemini_not_configured" ? t.setup : t.error);
         return;
       }
       setMessages((current) => [...current, { role: "model", text: result.text }]);
@@ -206,6 +218,8 @@ export default function StudioClient({ locale = "fa" }: { locale?: "fa" | "en" }
       <div className="studio-workspace">
         <aside className="studio-sidebar">
           <div className="studio-field-label">{t.role}</div>
+          <label className="studio-field-label" htmlFor="studio-access-code">{t.accessCode}</label>
+          <input id="studio-access-code" className="studio-access-input" type="password" autoComplete="off" value={accessCode} onChange={(event) => setAccessCode(event.target.value)} placeholder={t.accessPlaceholder} />
           <div className="studio-role-list">
             {roles.map((item) => (
               <button key={item.id} className={role === item.id ? "studio-role active" : "studio-role"} onClick={() => setRole(item.id)} type="button">
