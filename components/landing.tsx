@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowDownLeft, ArrowLeft, ArrowUpLeft, Check, ChevronLeft, Menu, Package, Printer, Shirt, Sparkles, Truck, X } from "lucide-react";
 import { useState } from "react";
+import OrderInquiryForm from "@/components/order-inquiry-form";
 
 type Locale = "fa" | "en";
 
@@ -12,8 +13,7 @@ const copy = {
     nav: ["پوشاک ورزشی", "خدمات چاپ", "تولید سفارشی", "درباره مجموعه"],
     wholesale: "همکاری عمده",
     heroTag: "از ایده تا محصول نهایی",
-    heroTitle: "لباس تیم شما،
-با امضای شما.",
+    heroTitle: "لباس تیم شما،\nبا امضای شما.",
     heroText: "تولید پوشاک ورزشی و رزمی، چاپ تخصصی روی لباس و خدمات چاپ تجاری؛ با امکان سفارش تکی، عمده و اختصاصی.",
     ctaPrimary: "مشاهده محصولات",
     ctaSecondary: "ثبت سفارش اختصاصی",
@@ -23,7 +23,7 @@ const copy = {
     sectionText: "برای خرید محصول آماده یا ساخت سفارش اختصاصی، مسیر متناسب با نیازتان را انتخاب کنید.",
     apparelTitle: "تولید پوشاک ورزشی",
     apparelText: "از شورت رزمی و لباس تمرین تا ست تیمی و پوشاک باشگاهی؛ با امکان انتخاب رنگ، سایز، طرح و چاپ اختصاصی.",
-    printTitle: "چاپخانه و چاپ تجاری",
+    printCardTitle: "چاپخانه و چاپ تجاری",
     printText: "چاپ DTF، سابلیمیشن، سیلک، افست و دیجیتال، بسته‌بندی، پارچه و اقلام تبلیغاتی.",
     explore: "بررسی خدمات",
     productsLabel: "دسته‌بندی محصولات",
@@ -48,8 +48,7 @@ const copy = {
     nav: ["Sportswear", "Print services", "Custom production", "About"],
     wholesale: "Wholesale",
     heroTag: "From concept to finished product",
-    heroTitle: "Your teamwear.
-Your signature.",
+    heroTitle: "Your teamwear.\nYour signature.",
     heroText: "Sports and combat apparel manufacturing, garment decoration and commercial printing — with retail, wholesale and custom order paths.",
     ctaPrimary: "Explore products",
     ctaSecondary: "Start a custom order",
@@ -59,7 +58,7 @@ Your signature.",
     sectionText: "Choose the right path, whether you need ready-made products or a made-to-spec production run.",
     apparelTitle: "Sportswear manufacturing",
     apparelText: "From combat shorts and training apparel to team kits and clubwear, with custom colors, sizing, artwork and decoration.",
-    printTitle: "Printing & commercial services",
+    printCardTitle: "Printing & commercial services",
     printText: "DTF, sublimation, screen, offset and digital printing, packaging, textile printing and promotional graphics.",
     explore: "Explore services",
     productsLabel: "Product families",
@@ -149,7 +148,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
             </article>
             <article className="capability-card capability-print" id="printing">
               <div className="card-index">02 / PRINT</div><div className="capability-icon"><Printer size={25} /></div>
-              <h3>{t.printTitle}</h3><p>{t.printText}</p>
+              <h3>{t.printCardTitle}</h3><p>{t.printText}</p>
               <a href="#print-services" className="text-link">{t.explore}<ChevronLeft size={16} /></a>
               <div className="print-bars"><i /><i /><i /><i /><i /></div>
             </article>
@@ -173,6 +172,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
         <div className="wrap custom-layout">
           <div className="custom-copy"><div className="eyebrow"><span className="eyebrow-line" />{t.customLabel}</div><h2>{t.customTitle}</h2><p>{t.customText}</p><a className="button button-lime" href="https://t.me/nemati_sport" target="_blank" rel="noreferrer">{t.ctaSecondary}<ArrowLeft size={17} /></a></div>
           <div className="process-list">{t.steps.map((step, i) => <div className="process-step" key={step}><span>0{i + 1}</span><strong>{step}</strong><Check size={17} /></div>)}</div>
+          <OrderInquiryForm locale={locale} initialType="apparel_custom" />
         </div>
       </section>
 
