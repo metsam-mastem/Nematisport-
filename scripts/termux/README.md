@@ -21,13 +21,13 @@ Use two Termux sessions.
 Session 1 — native Termux inference:
 ```bash
 cd ~/projects/Nematisport-
-npm run local:ai:start
+bash scripts/termux/start-local-ai.sh
 ```
 
 Session 2 — Next.js inside Debian proot:
 ```bash
 cd ~/projects/Nematisport-
-npm run local:start
+bash scripts/termux/start-local-app.sh
 ```
 
 Open `http://127.0.0.1:3000` on the same device. The AI API binds to 127.0.0.1:8081; do not expose it publicly.
