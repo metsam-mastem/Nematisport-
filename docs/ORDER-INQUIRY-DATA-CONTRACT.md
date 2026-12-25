@@ -1,12 +1,14 @@
 # Order Inquiry Data Contract
 
+**Status:** Existing endpoint contract; persistence implementation is legacy and must migrate before online multi-user production.
+
 ## Endpoint
 - Method: POST
 - Path: /api/inquiries
 - Content type: application/json
 - Success: 201 Created
 - Validation failure: 422
-- Local storage unavailable: 503
+- Persistence unavailable: 503
 
 ## Inquiry types
 - apparel_custom: custom sports/combat apparel manufacturing
@@ -21,7 +23,15 @@
 - details: 10–5000 characters
 - email: optional, valid email address
 
-## Persistence
-Validated inquiries are written to the local SQLite `order_inquiries` table. With the Termux launcher, the database resides at `~/.local/share/nematisport/nematisport.sqlite`.
+## Current implementation
+The current route persists validated inquiries through `lib/local-db.mjs` into SQLite. This is a legacy single-instance implementation detail, not the approved target online data architecture.
 
-The API exposes no public read, update or delete operation. A honeypot field and persistent hashed-key rate limit provide basic abuse controls. This MVP targets a single-device workflow; remote multi-user access requires authentication and a separate threat review.
+## Target online behavior
+- Persist inquiries in the hosted relational database through a server-side repository.
+- Apply server-side validation, abuse controls and idempotency where retry semantics require it.
+- Associate authenticated submissions with the customer identity; support guest enquiries only under an explicit privacy and abuse policy.
+- Expose read/update operations only to authorized staff and the owning customer where applicable.
+- Record status changes and staff actions in an audit trail.
+- Return controlled 503 responses when the authoritative persistence service is unavailable.
+
+Do not claim multi-user online readiness until the database migration, authorization, customer isolation and E2E tests are complete.
