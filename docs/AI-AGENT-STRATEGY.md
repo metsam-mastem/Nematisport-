@@ -2,67 +2,68 @@
 
 **Status:** Architecture decision; optional capability, not a production dependency.
 
-## 1. What exists today
+## 1. What the code actually contains
 
-- The repository contains a Studio interface and a server route wired to a loopback llama.cpp endpoint and Qwen3 0.6B.
-- The route returns `toolsUsed: 0`; it does not expose a tool registry or execute business actions.
-- The feature is a constrained text assistant for drafting and summarization, not an autonomous agent.
-- The current implementation depends on local runtime configuration and local persistence assumptions. It is not suitable as-is for an online multi-user deployment.
-- Research about Google AI Studio Build Mode describes a development/prototyping tool that can generate code and experiment with model/function-calling patterns. It is not itself Nematisport's production agent runtime.
-- Google Flow is a creative media generation/editing product. It can support campaign asset production, but it is not a commerce, inventory or production system.
+The repository has three distinct layers of AI-related work:
 
-## 2. Definitions
+1. **User-facing Studio prototype:** a page and API route currently call a loopback llama.cpp endpoint with a small Qwen model. The route builds a prompt and sends a normal chat-completions request. It does not invoke tools.
+2. **Tool prototypes:** `lib/studio-tools.mjs` contains three deterministic, read-only helper functions: catalogue lookup, service catalogue listing and order-workflow retrieval. Tests verify the allowlist and factual warnings.
+3. **Agent protocol scaffolding:** `lib/studio-interactions.mjs` constructs Gemini Interactions API user-input and function-result step objects. Tests verify their shape and call-ID correlation.
 
-| Capability | Meaning | Nematisport position |
+These parts are not wired into one active agent loop. The live route does not dispatch `executeStudioTool`, does not consume model function-call requests, and returns `toolsUsed: 0`. The UI's "specialist agent" label is a role/persona label, not evidence of an autonomous agent.
+
+**Finding:** There are useful isolated tool and protocol experiments, but no functioning production agent or agentic workflow.
+
+## 2. External AI products researched
+
+| Product/tool | Actual role | Nematisport decision |
 |---|---|---|
-| Generative AI | Produces text, images or other content | Optional |
-| Assistant | Responds to a user with bounded context | Candidate feature |
-| Tool calling | Model requests an explicitly registered function | Not currently implemented in the Studio route |
-| Agent | Selects and invokes permitted tools toward a task | Not currently implemented |
-| Agentic workflow | Multi-step orchestration with state, permissions and oversight | Future research only |
+| Google AI Studio Build Mode | Prototype/generate web and Android code; experiment with model calls and function calling | Development workbench only; GitHub remains canonical |
+| Google Flow | Generate/edit campaign video and creative media | Optional creative-production tool, outside commerce runtime |
+| Gemini / hosted model API | Potential hosted model provider | Not selected; requires separate privacy, cost, retention and security review |
+| Current llama.cpp + Qwen local setup | Local inference prototype | Remove from product runtime; not an online production dependency |
 
-## 3. Recommended product uses
+## 3. Product value candidates
 
 - Draft product descriptions from approved product attributes.
 - Summarize customer enquiries and prepare response drafts.
 - Draft quotations, production briefs and print-job checklists from verified records.
-- Help staff search approved catalogue and operational knowledge.
-- Generate campaign concepts and creative briefs; generated media must carry provenance and approval status.
-- Translate and proofread Persian/English content while preserving product facts.
+- Search approved catalogue and operational knowledge within the user's authorization scope.
+- Generate campaign concepts and creative briefs; generated media requires provenance and human approval.
+- Proofread and translate Persian/English content without altering product facts.
 
-## 4. Explicitly prohibited autonomous actions
+## 4. Agent levels and status
 
-AI must not independently:
-- Publish or alter price, stock, product specifications or production capacity.
-- Accept/reject quotes or orders.
-- Reserve/release inventory or change payment state.
-- Issue refunds, change customer permissions or delete records.
-- Send external messages or publish marketing material without human approval.
-- Treat generated media or text as proof of product quality, certification or availability.
+| Level | Capability | Status |
+|---|---|---|
+| L0 | Prompt-based text generation | Prototype exists |
+| L1 | Deterministic read-only helper tools | Helper functions and unit tests exist |
+| L2 | Model chooses and invokes tools in a controlled loop | Not implemented in active route |
+| L3 | Multi-step agent with memory/state and policy checks | Not implemented |
+| L4 | Agent performs business writes or external actions | Explicitly out of scope for now |
 
-## 5. Target architecture for AI
+## 5. Target online AI architecture
 
-All model calls go through a server-side AI gateway:
-1. Authenticate the user and check role/tenant scope.
-2. Minimize and redact context; retrieve only records the user may access.
-3. Apply provider/model policy, token and cost limits.
-4. For tool use, enforce a server-owned allowlist and validate arguments.
-5. Use read-only tools by default.
+If a concrete use case is approved, all model calls pass through a server-side AI gateway:
+1. Authenticate user and enforce role, tenant and record-level access.
+2. Minimize/redact context and retrieve only authorized records.
+3. Apply provider/model allowlist, token/cost budgets and timeouts.
+4. Register tools on the server; default to read-only.
+5. Validate every tool argument and result against schemas.
 6. Require explicit human confirmation for any write action.
-7. Validate outputs and label generated content as draft.
-8. Record model/provider, version, prompt template version, tools requested/used, actor, approval and outcome.
-9. Provide timeout, fallback and disable switch; core business workflows remain available without AI.
+7. Label generated content as draft; human approval is required before publishing or sending.
+8. Audit actor, provider/model, prompt-template version, tool requests/results, approval and outcome.
+9. Provide disable switch and provider-failure behavior; core business operations must work without AI.
 
-## 6. Provider and tooling decisions
+## 6. Prohibited autonomous actions
 
-- No production AI provider is selected in this document.
-- Google AI Studio may be used for isolated prototyping and code generation; GitHub remains the canonical source and all generated code requires review and CI.
-- Google Flow may be used by creative staff for campaign assets; outputs require product-fidelity, rights and human review.
-- Do not introduce local model downloads, Termux, Gemini, Firebase or another vendor as a mandatory runtime dependency without a separate approved decision.
-- Do not build an agent framework until a concrete user journey, authorized tool set, risk model and measurable benefit are approved.
+AI must not independently publish or alter prices, stock, specifications, production capacity, quotes, orders, inventory reservations, payments, refunds, customer permissions or customer communications. It must not delete business records or treat generated media/text as proof of product quality, certification or availability.
 
-## 7. Verdict
+## 7. Decision
 
-**Current state: a local-model drafting assistant, not an agent.**  
-**Target state: optional hosted assistant behind a governed AI gateway.**  
-**Agentic automation: deferred.** Begin with read-only retrieval and drafting; only consider narrow, human-confirmed tools after authentication, RBAC, audit and E2E controls are production-ready.
+- Remove local inference and Termux-specific AI setup from the product.
+- Keep AI as an optional future server-side service, not a prerequisite.
+- Preserve the read-only tool concepts as design references only until integrated behind authentication/RBAC and covered by API/E2E tests.
+- Do not build an agent framework until a named workflow, allowed tools, human approval points, risk assessment and measurable benefit are approved.
+
+**Bottom line:** Nematisport currently has an AI chat prototype plus disconnected read-only tool/protocol scaffolding. It does not yet have a functioning agent.
