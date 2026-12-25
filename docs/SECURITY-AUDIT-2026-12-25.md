@@ -1,40 +1,35 @@
-# Security and Reliability Audit — 2026-12-25
+# Security and Reliability Audit — Legacy Implementation Snapshot
+
+**Audit date:** 2026-12-25  
+**Status:** Historical snapshot; not a security approval for the target online platform.
 
 ## Scope and evidence
 
-Reviewed the GitHub default branch main at commit 35fc43b05b2ed75372f142333819aff604fa6330, including checkout routes, SQLite data layer, local AI Studio route, CI and release workflows, package manifest, environment example, README and commerce operations docs. This is a static code/configuration review plus targeted regression tests added in this branch. It is not a penetration test, production deployment review or proof of zero defects.
+This audit reviewed the legacy repository implementation at the time, including checkout routes, SQLite data layer, local AI Studio route, CI and release workflows, package manifest, environment example and commerce operations docs. It was a static code/configuration review plus targeted regression tests. It was not a penetration test, production deployment review or proof of zero defects.
 
-## Findings
+## Findings and disposition
 
-| ID | Severity | Finding | Disposition |
+| ID | Severity | Legacy finding | Disposition / target requirement |
 |---|---|---|---|
-| SEC-01 | High | Legacy /api/checkout/orders decremented stock and created pending-payment orders, but the public lifecycle for payment, expiry, cancellation and stock release was not complete. | Disabled route with HTTP 410. |
-| SEC-02 | High | Checkout JSON bodies were parsed without an application-level size limit. | Added incremental 32 KiB stream reader and tests for oversized and malformed bodies. |
-| SEC-03 | High | Admin/order management is not safely available. The uploaded admin package used a client-visible shared code and an optional server-side check. | Admin UI/API intentionally not imported; authenticated RBAC remains a release blocker. |
-| SEC-04 | High | Rate limiting trusts forwarded client-IP headers. This is safe only when a trusted reverse proxy overwrites them. | Documented deployment requirement; direct public exposure is not approved. |
-| REL-01 | High | No tracked package-lock.json exists in the inspected tree; workflows use npm install. | Reproducible dependency installation remains open; generate and commit a reviewed lockfile before switching CI to npm ci. |
-| REL-02 | Medium | Release workflow also runs on feat/local-first-sqlite-android, and that branch had a release job in progress at audit time. | Review branch intent and remove feature-branch release triggers after outstanding work is reconciled. |
-| DATA-01 | High | Telegram source data is not equivalent to verified product, price or inventory data. | Keep unverified entries non-purchasable; reconcile Issue #22 before catalogue activation. |
-| OPS-01 | High | Backup/restore, integrity checks and recovery drills are not yet demonstrated. | Required before production sign-off. |
-| PAY-01 | High | Payment adapters/callbacks are disabled in local-only mode. | Correctly fail closed; gateway activation requires public HTTPS callback, signature verification, idempotent reconciliation and sandbox evidence. |
+| SEC-01 | High | Legacy stock-reserving checkout existed without a complete payment/expiry/cancellation/release lifecycle. | Route disabled with HTTP 410; implement and test the complete online order state machine before activation. |
+| SEC-02 | High | Checkout JSON bodies lacked an application-level size limit. | Bounded streaming reader and regression tests added. Retain equivalent limits in hosted APIs. |
+| SEC-03 | High | Admin/order management lacked safe authenticated RBAC. | Admin remains a release blocker; implement server-enforced identity, role and resource-level checks. |
+| SEC-04 | High | Forwarded client-IP headers require a trusted proxy boundary. | Configure trusted proxy behavior and edge/API rate limits; do not trust arbitrary client headers. |
+| REL-01 | High | No tracked package-lock.json was present in the inspected tree. | Commit a reviewed lockfile and use deterministic CI installation. |
+| DATA-01 | High | Historical Telegram source data is not verified current product, price or inventory data. | Keep unverified records unpublished until reviewed and approved. |
+| PAY-01 | High | Payment callbacks were disabled in the legacy local runtime. | Implement public HTTPS callback verification, replay protection, idempotency and reconciliation before payment activation. |
+| CLOUD-01 | Critical | Legacy SQLite/local-model architecture is not a suitable authoritative multi-user online platform. | Migrate persistence to hosted relational storage and remove local-model runtime from product deployment. |
+| AND-01 | High | Existing PWA was mistaken for a native Android deliverable. | Build a native Android client and verify it against the shared API. |
 
-## Positive controls observed
+## Positive controls observed in the legacy snapshot
 
-- Checkout totals and item snapshots are derived from SQLite, not browser-supplied prices.
-- SQLite transactions use BEGIN IMMEDIATE for order/request mutations.
-- Idempotency keys are unique in the database.
-- Cart purchase requests do not reserve or decrement stock.
-- External payment routes fail closed in local-only mode.
-- Studio model URL is restricted to loopback hosts.
-- Studio request text has a size bound and access-code comparison uses timing-safe equality when configured.
+- Checkout totals and item snapshots were derived server-side, not trusted from browser totals.
+- SQLite transactions and unique idempotency keys protected selected legacy mutations.
+- Public cart requests did not reserve or decrement stock.
+- The legacy Studio route restricted its model URL to loopback and bounded request size.
 
-## Remaining risk
+These controls do not establish production readiness for the target online architecture.
 
-The Studio route now fails closed in production when STUDIO_ACCESS_CODE is missing, validates a supplied code with timing-safe comparison, applies a 32 KiB streaming request-body limit, checks supplied Origin headers, and uses a persistent SQLite per-instance rate limit that does not trust forwarded IP headers. Development remains open when no code is configured. Production deployments must set a long random STUDIO_ACCESS_CODE. The SQLite database is a single-host persistence model; multi-instance cloud deployment would need a different concurrency and storage design.
+## Target online release gates
 
-## Release gate
-
-Do not declare production-ready until authenticated administration, verified catalogue import, reservation lifecycle, backup/restore drills, deployment-boundary security, payment decision and real-device RTL/LTR acceptance are evidenced.
-
-
-Origin headers are checked when present; their absence is accepted for non-browser clients and must not be treated as authentication. Production access is enforced by STUDIO_ACCESS_CODE.
+Do not declare production-ready until hosted persistence, authenticated administration, customer isolation, verified catalogue ingestion, order/inventory/payment state machines, trusted proxy/rate-limit configuration, backup/restore drills, monitoring and web + Android E2E acceptance are evidenced.
