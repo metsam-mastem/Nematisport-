@@ -30,7 +30,6 @@ with tempfile.TemporaryDirectory(prefix="nematisport-ops-") as directory:
     connection.execute("CREATE TABLE probe (value TEXT NOT NULL)")
     connection.execute("INSERT INTO probe VALUES ('before-backup')")
     connection.commit()
-    connection.close()
 
     env = os.environ.copy()
     env.update({
@@ -43,7 +42,6 @@ with tempfile.TemporaryDirectory(prefix="nematisport-ops-") as directory:
     backup_file = backup_files[0]
     assert Path(str(backup_file) + ".sha256").is_file()
 
-    connection = sqlite3.connect(database)
     connection.execute("INSERT INTO probe VALUES ('after-backup')")
     connection.commit()
     connection.close()
