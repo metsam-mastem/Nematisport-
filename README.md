@@ -1,44 +1,71 @@
-# Nematisport Platform
+# Nematisport
 
-Persian-first bilingual commerce and operations platform for sports/combat apparel manufacturing and commercial printing.
+**Nematisport is an online commerce and business-operations platform for sportswear, combat-sports apparel, custom garment production, and commercial printing.**
 
-## Runtime architecture
-- Next.js 15, React 19 and TypeScript
-- Node.js 22 inside Debian proot on Android Termux (ARM64)
-- SQLite through Node.js built-in `node:sqlite`
-- llama.cpp native Termux inference with Qwen3 0.6B Q4_K_M
-- Installable Android PWA
-- Persian RTL and English LTR
+The product has two first-class client applications backed by one online platform:
 
-## Local-first features
-- Local enquiry and purchase-request persistence
-- Local product and variant catalogue
-- Transactional purchase-request records; public checkout does not reserve or decrement stock
-- Persistent rate-limit counters and audit events
-- Local AI Studio without Gemini/Firebase inference
-- No required Vercel or Supabase runtime
+1. **Website and Web App** — responsive, Persian-first (RTL) and English (LTR), for public discovery, catalogue, enquiries, customer accounts and approved commerce workflows.
+2. **Android App** — a native Android application for customers and authorized staff, using the same authenticated backend APIs and business rules as the web app.
 
-## Android / Termux
-See [Local-first Android Runtime](docs/LOCAL-FIRST-ANDROID.md) and [Termux scripts](scripts/termux/README.md).
+## Product boundaries
+
+- One canonical online backend, one authoritative database, and shared identity, authorization, catalogue, order and audit contracts.
+- Web and Android are clients; neither owns business rules or authoritative business data.
+- Apparel manufacturing, garment decoration and commercial printing are the business domains.
+- Public prices, availability, production capabilities, certifications and lead times require approved source records.
+- Payment, stock reservation, order acceptance and production transitions must be server-authorized and auditable.
+
+## Target architecture
+
+- Web: Next.js, React and TypeScript.
+- Android: native Kotlin + Jetpack Compose application.
+- Backend: versioned HTTPS API and server-side business services.
+- Data: managed, production-grade relational database; PostgreSQL is the target reference.
+- Media/documents: managed object storage with access controls and provenance.
+- Delivery: hosted web deployment and Android release distribution.
+- AI: optional, server-mediated assistance; never a dependency for core commerce or operations.
+
+The repository currently contains a Next.js web application and an installable PWA shell. **A PWA is not the native Android application.** Native Android client and online backend/database migration are explicit delivery work, not completed capabilities.
+
+## Business domains
+
+- Storefront, product catalogue and customer experience.
+- Customer enquiries, CRM and quotations.
+- Orders, payments, fulfilment and returns.
+- Inventory and material traceability.
+- Apparel BOMs, work orders, production routing and quality control.
+- Print jobs, prepress, press, finishing and quality control.
+- Shared administration, permissions, documents, reporting and audit.
+
+## Development
+
+Use Node.js 22 and the repository CI workflow:
 
 ```bash
-bash scripts/termux/install-local-ai.sh
-bash scripts/termux/install-local-app-runtime.sh
-bash scripts/termux/install-runtime-artifact.sh ~/storage/downloads/nematisport-local-runtime-linux-arm64.tar.gz
-# Or build locally: bash scripts/termux/build-local-app.sh
-# Session 1:
-bash scripts/termux/start-local-ai.sh
-# Session 2:
-bash scripts/termux/start-local-production.sh
+npm install
+npm run test
+npm run typecheck
+npm run lint
+npm run build
 ```
 
-Open `http://127.0.0.1:3000` on the device and install Nematisport from the browser's Install app menu.
+CI is the verification gate. Use feature branches and reviewed pull requests; `main` is the canonical source of truth.
 
-## Operational limits
-- Historical Telegram prices and stock are unverified and are not imported as live catalogue data.
-- Checkout requires reviewed active product variants in SQLite and creates a purchase request only.
-- The legacy stock-reserving `/api/checkout/orders` route is disabled (HTTP 410) until reservation, expiry, cancellation and stock-release transitions are implemented and tested.
-- External payment callbacks are disabled in local-only mode.
-- PWA is installable but is not a self-contained native APK; Termux and Debian proot provide its runtime.
-- Back up `~/.local/share/nematisport/nematisport.sqlite` separately.
-- See [Project Roadmap](docs/PROJECT-ROADMAP.md), [Security Audit](docs/SECURITY-AUDIT-2026-12-25.md), and [Google AI Studio / Flow / GitHub Research](docs/RESEARCH-GOOGLE-AI-STUDIO-FLOW-GITHUB.md).
+## Current migration boundary
+
+Some legacy application code still uses SQLite and a local-model Studio adapter. These are **legacy implementation details**, not the target production architecture. They must be replaced or removed through tested migrations before public multi-user production. Do not deploy the current local persistence/model configuration as the online production architecture.
+
+## Project documents
+
+- [Product charter](docs/PRODUCT-CHARTER.md)
+- [Target architecture](docs/TARGET-ARCHITECTURE.md)
+- [Project context and engineering contract](docs/PROJECT-CONTEXT.md)
+- [End-to-end test strategy](docs/E2E-TEST-STRATEGY.md)
+- [AI and agent strategy](docs/AI-AGENT-STRATEGY.md)
+- [Project roadmap](docs/PROJECT-ROADMAP.md)
+- [Security audit](docs/SECURITY-AUDIT-2026-12-25.md)
+- [Historical AI Studio / Flow / GitHub research](docs/RESEARCH-GOOGLE-AI-STUDIO-FLOW-GITHUB.md)
+
+## Release principle
+
+A successful build or an installable PWA is not proof of a production-ready online platform. Release requires working end-to-end business flows, authorization, data integrity, recovery, observability, and verified web and Android acceptance.
