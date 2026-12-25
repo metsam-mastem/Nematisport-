@@ -62,6 +62,7 @@ Some legacy application code still uses SQLite and a local-model Studio adapter.
 - [Project context and engineering contract](docs/PROJECT-CONTEXT.md)
 - [End-to-end test strategy](docs/E2E-TEST-STRATEGY.md)
 - [AI and agent strategy](docs/AI-AGENT-STRATEGY.md)
+- [Legacy runtime migration register](docs/LEGACY-MIGRATION-REGISTER.md)
 - [Project roadmap](docs/PROJECT-ROADMAP.md)
 - [Security audit](docs/SECURITY-AUDIT-2026-12-25.md)
 - [Historical AI Studio / Flow / GitHub research](docs/RESEARCH-GOOGLE-AI-STUDIO-FLOW-GITHUB.md)
