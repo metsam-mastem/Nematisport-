@@ -30,8 +30,11 @@ Reviewed the GitHub default branch main at commit 35fc43b05b2ed75372f142333819af
 
 ## Remaining risk
 
-The local Studio access gate is optional: if the service is exposed beyond a trusted local device without STUDIO_ACCESS_CODE, the Studio endpoint is not authenticated. The SQLite database is a single-host persistence model; multi-instance cloud deployment would need a different concurrency and storage design. Rate limiting is only trustworthy when the deployment proxy normalizes forwarding headers.
+The Studio route now fails closed in production when STUDIO_ACCESS_CODE is missing, validates a supplied code with timing-safe comparison, applies a 32 KiB streaming request-body limit, checks supplied Origin headers, and uses a persistent SQLite per-instance rate limit that does not trust forwarded IP headers. Development remains open when no code is configured. Production deployments must set a long random STUDIO_ACCESS_CODE. The SQLite database is a single-host persistence model; multi-instance cloud deployment would need a different concurrency and storage design.
 
 ## Release gate
 
 Do not declare production-ready until authenticated administration, verified catalogue import, reservation lifecycle, backup/restore drills, deployment-boundary security, payment decision and real-device RTL/LTR acceptance are evidenced.
+
+
+Origin headers are checked when present; their absence is accepted for non-browser clients and must not be treated as authentication. Production access is enforced by STUDIO_ACCESS_CODE.
