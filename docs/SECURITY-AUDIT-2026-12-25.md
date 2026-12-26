@@ -10,7 +10,7 @@ Reviewed repository `metsam-mastem/Nematisport-`, default branch `main`, baselin
 | SEC-02 | High | Public inquiry and checkout rate limits derive identity from forwarded headers. | Trust only headers overwritten by a controlled reverse proxy; block direct-origin bypass and test spoofing. |
 | SEC-03 | High | Authenticated admin/RBAC is absent. | Implement server-side identity, sessions, role matrix and audit trail before admin functions. |
 | REL-01 | High | No tracked package-lock.json; install workflows use npm install. | Generate and review lockfile; switch CI/release to npm ci. |
-| REL-02 | Medium | Release workflow includes a feature-branch trigger. | Restrict release workflow to approved default branch, tags or manual dispatch with release approval. |
+| REL-02 | Medium | Release workflow previously included a feature-branch trigger. | Feature-branch trigger removed on cleanup branch; final CI validation remains pending. |
 | DATA-01 | High | Telegram source data does not prove current product identity, price, stock or media rights. | Human review and explicit commercial approval before publication. |
 | OPS-01 | High | Backup/restore scripts exist, but a real target-device restore drill is not evidenced. | Execute and record restore drill, integrity checks and recovery objectives. |
 | PAY-01 | High | Payment callbacks and full order lifecycle are not production-ready. | Keep payment disabled until public callback, signature verification, replay protection and reconciliation pass. |
