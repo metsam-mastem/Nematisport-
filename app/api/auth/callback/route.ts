@@ -4,7 +4,7 @@ import {cookies} from "next/headers";
 import {NextResponse} from "next/server";
 import {SESSION_COOKIE} from "@/lib/identity-access.mjs";
 import {consumeLoginTransaction,createIdentitySession,findOrCreateExternalIdentity} from "@/lib/identity-store.mjs";
-import {getOidcConfiguration,getOidcRedirectUri} from "@/lib/oidc-client";
+import {getOidcConfiguration,getOidcRedirectUri,safeReturnPath} from "@/lib/oidc-client";
 
 export const runtime="nodejs";
 const STATE_COOKIE="nemati_oidc_state";
@@ -17,6 +17,8 @@ function clearStateCookie(response:NextResponse) {
 }
 function loginFailure(request:Request,reason="authentication_failed") {
   const response=NextResponse.redirect(new URL("/login?error="+reason,request.url));
+  response.headers.set("Cache-Control","no-store");
+  response.headers.set("Referrer-Policy","no-referrer");
   clearStateCookie(response);
   return response;
 }
@@ -45,7 +47,9 @@ export async function GET(request:Request) {
       displayName:typeof claims.name==="string"?claims.name:undefined,
     });
     const issued=createIdentitySession(identity.userId,{ttlSeconds:3600});
-    const response=NextResponse.redirect(new URL(transaction.redirectTo,url.origin));
+    const response=NextResponse.redirect(new URL(safeReturnPath(transaction.redirectTo),url.origin));
+    response.headers.set("Cache-Control","no-store");
+    response.headers.set("Referrer-Policy","no-referrer");
     response.cookies.set(SESSION_COOKIE,issued.token,{
       httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",
       path:"/",maxAge:3600,
