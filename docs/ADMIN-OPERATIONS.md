@@ -36,3 +36,24 @@ Manager scope IDs exactly match catalog product categories. Current inquiry mapp
 - Self-role changes and self-suspension are denied.
 - Role changes and suspension revoke active sessions.
 - Audit events record actor, target, role, scope and outcome without storing session tokens.
+
+
+## Manager workflow transitions
+
+### Checkout request line review
+- pending → accepted or rejected (terminal)
+- The parent request status is recomputed from all lines.
+- A manager sees only their own lines and a scope-local status/subtotal; the global request status is not returned by the manager read model.
+
+### Inquiry lifecycle
+- pending → in_review or rejected
+- in_review → quoted or rejected
+- quoted → accepted or rejected
+- accepted → completed
+- rejected and completed are terminal.
+
+### Production lifecycle
+- pending → queued → in_production → quality_check → ready → dispatched
+- Production transitions require the parent commerce order to have a verified paid status.
+- Managers cannot mark an order paid; payment state is controlled by the payment subsystem.
+- Every transition checks the line's immutable product-category scope and writes an audit event.
