@@ -5,7 +5,7 @@
 - Main commit at review: `cb686493b4848e6a84d41a405762bb12d2d311d7`.
 - Merged PRs observed: #35 (runtime/AI removal policy), #37 (RBAC foundation), #38 (hosted platform cleanup), #39 (persistent identities and revocable sessions).
 - Main CI run `51966753757` completed successfully on this commit.
-- Main security analysis and release-delivery runs were still running at the time of this review; their results must be checked before release qualification.
+- Main security analysis run `51966755398` completed successfully, and release-delivery run `51966753794` completed successfully on this commit. This validates the CI/security-analysis/package workflow runs, not a production deployment.
 - The Telegram media mirror workflow failed independently: run `51966753842`, job `160672174575`, because one manifest URL returned HTTP 404. Its 10 pipeline unit tests passed. This is a stale/missing upstream asset, not a failure of the main CI test suite.
 
 ## Identity implementation boundary
