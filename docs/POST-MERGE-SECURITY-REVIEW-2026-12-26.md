@@ -1,0 +1,52 @@
+# Post-merge security review — 2026-12-26
+
+## Reviewed baseline
+
+- Main commit at review: `cb686493b4848e6a84d41a405762bb12d2d311d7`.
+- Merged PRs observed: #35 (runtime/AI removal policy), #37 (RBAC foundation), #38 (hosted platform cleanup), #39 (persistent identities and revocable sessions).
+- Main CI run `51966753757` completed successfully on this commit.
+- Main security analysis and release-delivery runs were still running at the time of this review; their results must be checked before release qualification.
+- The Telegram media mirror workflow failed independently: run `51966753842`, job `160672174575`, because one manifest URL returned HTTP 404. Its 10 pipeline unit tests passed. This is a stale/missing upstream asset, not a failure of the main CI test suite.
+
+## Identity implementation boundary
+
+Implemented on main:
+- Persistent user, external identity, role binding and session tables.
+- External identity lookup keyed by exact issuer + provider subject; no email-based account linking.
+- New external identities receive customer-only access.
+- Opaque random bearer sessions; only SHA-256 token digests are stored.
+- Session expiry, revocation, suspension and role-change session invalidation.
+- Scoped manager role and global admin guardrails; normal role assignment refuses admin elevation.
+- Logout revokes the persisted session.
+
+Not implemented / not qualified:
+- No OIDC authorization/callback route exists yet. The login page explicitly says provider callback validation is pending.
+- No production login flow currently issues the opaque session token into an HttpOnly cookie.
+- No account recovery or MFA / step-up flow.
+- No operational admin API or UI for safe role provisioning.
+- Manager/admin pages are guarded portal shells, not complete data-management applications.
+- Business API routes still require per-route authorization and ownership/scope tests before exposing customer or operational data.
+
+Do not describe authentication as production-ready. OIDC issuer, audience, signature, nonce, state and PKCE validation must precede `findOrCreateExternalIdentity`.
+
+## Workflow findings
+
+- Main CI succeeded, but its workflow previously relied on mutable action tags and had no explicit top-level read-only permission boundary.
+- Release delivery previously granted `contents: write` to the entire workflow/job, although packaging is read-only and only tag publication needs write access.
+- The companion hardening change pins checkout/setup-node to reviewed full commit SHAs, declares read-only CI/package permissions, adds concurrency/timeout controls, and moves release publication into a separate tag-only job with `contents: write`.
+- Artifact upload remains on the upstream `actions/upload-artifact@v4` major tag and should be pinned to a reviewed full SHA in a follow-up once the selected release is verified.
+
+## Telegram media sync
+
+The current failure is a manifest provenance problem: one upstream Telegram CDN URL no longer resolves (HTTP 404). Do not silently skip missing assets or mark the mirror verified. The correct remediation is to identify the exact product manifest item, obtain a valid seller-approved source URL or remove the stale URL with provenance retained, then rerun the mirror. This workflow has write permission because it commits verified assets; restrict and review that automation separately.
+
+## Release blockers
+
+1. Complete OIDC login/callback and cookie issuance with protocol integration tests.
+2. Add server-side authorization to every protected business API, with customer ownership and manager scope enforcement.
+3. Establish recovery, MFA/step-up and audited admin bootstrap.
+4. Verify backup/restore on the actual persistent hosting volume.
+5. Establish trusted ingress and per-client/distributed rate limiting; do not trust caller-supplied forwarding headers.
+6. Verify payment callback signature, replay defense, idempotency and reconciliation before enabling payment.
+7. Resolve stale Telegram manifest media and review the write-capable sync workflow.
+8. Verify current security workflow and release artifact runs; Vercel preview is separately rate-limited and no production deployment is claimed.
