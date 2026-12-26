@@ -65,3 +65,13 @@ Android must use a separate public-client registration with Authorization Code +
 ## Operational boundary
 
 The current workstream adds account-owned order/request/inquiry reads and scope-filtered manager queues. Existing guest records are not automatically attached to users. Payment, fulfillment, inventory adjustment, manager mutation workflows, account recovery, MFA, Android login and additional business API guards remain separate implementation phases.
+
+
+## Manager operational mutations
+
+- Request review is line-level: pending → accepted/rejected. Parent status is recomputed.
+- Inquiry lifecycle: pending → in_review → quoted → accepted → completed, with rejection branches.
+- Production lifecycle: pending → queued → in_production → quality_check → ready → dispatched.
+- Production cannot start until the payment subsystem has marked the parent order paid.
+- Each mutation rechecks the exact line/inquiry scope, validates the allowed transition, records actor and time, and writes an audit event.
+- A manager never receives global request state for a mixed-scope cart; the manager read model returns scope-local state and subtotal.
