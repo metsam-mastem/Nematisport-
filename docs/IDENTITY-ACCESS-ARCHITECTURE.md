@@ -74,8 +74,8 @@ Android should use Authorization Code + PKCE through the system browser and an a
 - NEMATI_OIDC_REDIRECT_URI: absolute HTTPS callback URL ending in /api/auth/callback.
 - NEMATI_SESSION_SECRET: legacy signed-session key; not used by opaque database sessions.
 
-Do not deploy until the provider is configured, callback URI is registered, durable backups are enabled and provider-specific integration tests pass. Recovery, MFA, admin bootstrap, protected role-management API and business API guards remain pending.
+Do not deploy until the provider is configured, callback URI is registered, durable backups are enabled and provider-specific integration tests pass. Recovery and MFA remain pending. A one-time operator-only first-admin bootstrap, protected user/role/audit APIs and admin user/audit workspaces are now implemented. Business API resource guards and Android authentication remain pending.
 
 ## Operational boundary
 
-This implementation provides web OIDC login, validated external identity persistence, customer-only self-registration, opaque revocable sessions and logout. It does not claim to provide account recovery, MFA, an admin bootstrap path, full admin console operations, Android authentication or resource-level guards for every business API.
+This implementation provides web OIDC login, validated external identity persistence, customer-only self-registration, opaque revocable sessions and logout. It does not claim to provide account recovery, MFA, account recovery, MFA, Android authentication or resource-level guards for every business API.
