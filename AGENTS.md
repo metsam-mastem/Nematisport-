@@ -14,6 +14,7 @@ Nematisport is a Persian-first bilingual commerce and operations platform for sp
 - Inspect current file contents and all references before modifying a file.
 - Do not overwrite reviewed implementations with archive snapshots.
 - Every behavior change requires a failing regression test first, then minimal fix, then focused and full-suite verification.
+- Run `npm run check:ai-free` on every change set; the check scans active runtime paths and excludes historical audit records.
 - Never claim PASS without command output or equivalent inspectable evidence.
 - Use only statuses PASS, FAIL, NOT RUN, BLOCKED.
 - Record every material action: branch, base commit, paths, diff, tests, results and unresolved risks.
@@ -24,7 +25,7 @@ Nematisport is a Persian-first bilingual commerce and operations platform for sp
 2. Read requirements and acceptance criteria.
 3. Write tests before changing behavior (RED → GREEN → REFACTOR).
 4. Implement the smallest cohesive change.
-5. Run focused tests, then full suite, typecheck, lint, build and dependency/security checks.
+5. Run `npm run check:ai-free`, focused tests, then full suite, typecheck, lint, build and dependency/security checks.
 6. Inspect diff for unrelated changes, secrets, generated files, stale references and migration hazards.
 7. Update docs, remediation status and evidence.
 8. Open a PR; do not merge without approval.
