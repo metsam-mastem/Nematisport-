@@ -171,3 +171,29 @@ Do not exit the execution loop merely because code changes are committed. A lane
 - TDD evidence: CI run 227 produced the expected RED failure before implementation (`Missing expected exception` for changed-payload reuse).
 - Verification: CI run 235 (`51890034202`) passed on code commit `12a45b6e98225eecf371f42b37c8c7cdb1c7f011`, including all regression tests, typecheck, lint, npm audit and production build. The prior-schema migration test passed.
 - Remaining condition: run migration against a disposable copy of an actual pre-change database and record the result. Production migration remains blocked pending owner approval and deployment plan.
+
+
+## Parallel execution snapshot — 2026-12-26
+
+| Lane | Branch / PR | Latest evidence | State / residual dependency |
+|---|---|---|---|
+| Product runtime / AI-free | PR #35 | CI 243 in progress on docs-updated head; code baseline and COM-01 code commit passed CI 235 | Active; keep Draft until latest CI and release blockers are reconciled |
+| Commerce integrity | PR #35 | CI 235 PASS; COM-01 RED→GREEN; additive fingerprint migration and mismatch tests | PASS in CI; disposable pre-change DB migration drill still required |
+| Security baseline | PR #36 | CI 240 PASS; Security analysis 25 PASS (CodeQL + dependency audit) | Partial; shared global rate-limit availability risk, trusted proxy, direct-origin blocking, CSP and admin identity remain open |
+| Catalogue provenance | PR #28 | Prior CI 166 PASS; read-only audit proposal | Review/integration only; no automatic publication; owner must confirm price, stock and media rights |
+| Online/native product architecture | PR #34 | Prior CI 186 PASS | BLOCKED by conflict with AI-free/local-first product direction; do not merge as-is |
+| Dependency reproducibility | PR #35 / release workflow | CI uses npm install fallback; package-lock.json absent | NOT RUN; release packaging requires npm ci |
+| Browser/device QA | PR #35 | Preview GET smoke tests only; latest Vercel Preview blocked by build-rate limit | NOT RUN; Playwright and physical Android RTL/LTR tests remain |
+| Backup/restore operations | PR #35 | Disposable SQLite restore test passed in CI | NOT RUN for actual Termux/hosted target; physical drill required |
+| Payments | PR #35 | Payment routes remain disabled/fail-closed | BLOCKED pending signed callbacks, replay protection and reconciliation |
+
+### Integration order
+1. Keep PR #35 and PR #36 isolated while both are under review; compare shared paths before integration.
+2. Resolve product architecture: retain AI-free/local-first; reject incompatible PR #34 scope unless a new owner-approved ADR changes the target.
+3. Integrate the security changes selectively after confirming they do not reintroduce Studio runtime paths or weaken the release gate.
+4. Integrate the read-only catalogue audit from PR #28 only after validating path/hash/media handling and preserving manual approval.
+5. Generate a genuine lockfile in a controlled Node 22 environment, prove npm ci, then unblock release packaging.
+6. Run browser/device acceptance and the target-environment restore drill.
+7. Keep payment disabled until provider callback and reconciliation evidence is complete.
+
+No merge, production deployment, release, or destructive branch cleanup is part of this snapshot.
