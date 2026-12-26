@@ -1,7 +1,7 @@
 # API Security Inventory — 2026-12-26
 
 **Repository:** `metsam-mastem/Nematisport-`  
-**Inspected baseline:** `main` at `49962fb8874acc8f787aed7c877a297c15727793`  
+**Inspected baseline:** `main` at `7a054e50bb6cdbdcb47edf8df4f6d2b22822711e`  
 **Inventory:** 21 route handlers under `app/api/**/route.ts`  
 **Assessment type:** Static source and test-tree inspection; not a penetration test or production topology verification.
 
@@ -68,7 +68,7 @@ The repository has 21 API route handlers across seven domains. Identity and acce
 
 | Area | Current evidence | Remaining gap |
 |---|---|---|
-| Shared manager mutation boundary | PRs #79 and #82: `lib/manager-api.test.mjs` covers hostile and missing Origin rejection before identity lookup, anonymous 401, missing scope 403, ID/status validation, malformed JSON, overlong notes, server-derived actor/scope and scoped database rejection for three mutation configurations | These are shared-handler tests, not full Next.js route-adapter tests |
+| Shared manager mutation boundary | PRs #79 and #82 (both merged): `lib/manager-api.test.mjs` covers hostile and missing Origin rejection before identity lookup, anonymous 401, missing scope 403, ID/status validation, malformed JSON, overlong notes, server-derived actor/scope and scoped database rejection for three mutation configurations | These are shared-handler tests, not full Next.js route-adapter tests |
 | Identity store and access rules | Unit tests exist for identity access/store and role/session behavior | Full protected-route integration coverage and live OIDC staging |
 | Customer ownership | Database query functions constrain account records by user ID; identity/access unit tests exist | Route-level cross-customer negative tests for each customer API |
 | Public rate limiter | Unit tests cover scope isolation and expiry | Concurrency, multi-process/multi-instance consistency and deployed ingress behavior |
@@ -77,7 +77,7 @@ The repository has 21 API route handlers across seven domains. Identity and acce
 
 ### Test discovery — resolved
 
-PR #94 updated `package.json` to run both `node --test "lib/*.test.mjs" "lib/**/*.test.mjs"`, scoped to the intended `lib/` test tree. Its CI passed, including the nested `lib/payments/zarinpal.test.mjs` suite, typecheck, lint, audit, build and CodeQL. The earlier discovery gap is resolved and [issue #87](https://github.com/metsam-mastem/Nematisport-/issues/87) is closed.
+PR #94 (merged) updated `package.json` to run both `node --test "lib/*.test.mjs" "lib/**/*.test.mjs"`, scoped to the intended `lib/` test tree. Its CI passed, including the nested `lib/payments/zarinpal.test.mjs` suite, typecheck, lint, audit, build and CodeQL. The earlier discovery gap is resolved and [issue #87](https://github.com/metsam-mastem/Nematisport-/issues/87) is closed.
 
 Continue to verify that new nested test files are included by the same CI command; a green test job should still be checked for the expected test suite when adding new test locations.
 
