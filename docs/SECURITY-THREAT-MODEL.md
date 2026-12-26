@@ -80,6 +80,7 @@ The latest reviewed audit identifies these blockers or conditional controls:
 | Admin authentication / RBAC | Not implemented as a safe admin surface | Implement server-side identity, least-privilege roles, session controls, audit trail, and deny-by-default tests |
 | Trusted proxy / client IP | Deployment-dependent; forwarded-header trust is unsafe without proxy enforcement | Verify proxy overwrite and direct-origin blocking in the actual hosting environment |
 | Dependency reproducibility | No tracked package lockfile in the reviewed default-branch tree | Commit and review a lockfile; use deterministic installation |
+| Dependency Review | GitHub Action failed because Dependency Graph is not enabled for this repository | Enable Dependency Graph in repository settings, then restore the Dependency Review workflow job |
 | Backup / restore | Scripts and CI test exist; production/hosted drills not evidenced | Run and record restore drills on the target deployment |
 | Payment callbacks | Disabled / fail-closed in reviewed state | Keep disabled until signed callbacks, replay defense, idempotent reconciliation, and sandbox evidence pass |
 | Catalogue provenance | Human verification still required | Maintain quarantine and approval workflow |
@@ -92,7 +93,7 @@ Do not mark a row complete based on documentation alone. Attach a commit, test r
 
 1. Unit tests for validation, authorization, idempotency, rate limits, and state transitions.
 2. Integration tests for API denial paths, SQLite transactions, backup/restore, and import quarantine.
-3. CI checks for CodeQL, dependency review, dependency advisories, secret exposure, typecheck, lint, tests, and production build.
+3. CI checks for CodeQL, dependency advisories, secret exposure, typecheck, lint, tests, and production build. Re-enable Dependency Review after GitHub Dependency Graph is enabled.
 4. Staging tests for HTTPS, headers, cookies, proxy trust, direct-origin denial, logging, and alerting.
 5. Authorized penetration testing of the deployed staging environment before public launch.
 6. Recovery drill proving backup integrity and restore to a clean environment.
