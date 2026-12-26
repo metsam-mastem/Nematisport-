@@ -48,7 +48,7 @@ Target protocol:
 - Rotate session identifiers after authentication and privilege changes; revoke on logout, identity recovery, account suspension and role changes.
 - Never put bearer tokens in localStorage, URLs, analytics or logs.
 
-The issueSessionToken primitive is server-only. It must only receive identity claims after a trusted OIDC callback has completed all protocol validation. It is not a login endpoint and must never accept client-supplied role claims.
+The issueSessionToken primitive is server-only. It must only receive a stable subject from a trusted OIDC callback plus role bindings loaded independently from the server-owned user/role database. Never map role claims from an identity provider, browser payload, URL or client storage into application permissions. It is not a login endpoint and must never accept client-supplied role claims.
 
 ## Authorization rules
 
