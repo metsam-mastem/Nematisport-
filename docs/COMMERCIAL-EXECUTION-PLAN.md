@@ -162,3 +162,11 @@ Do not exit the execution loop merely because code changes are committed. A lane
 - CI run 218 passed, but dependency installation used the `npm install` fallback because `package-lock.json` is absent.
 - REL-01 remains NOT RUN. Do not treat the CI result as deterministic dependency-install evidence.
 - Release packaging invokes `npm ci`; with no committed lockfile, release packaging remains blocked by design.
+
+### Commerce integrity lane — COM-01
+- Scope: prevent idempotency-key collisions from silently reusing a prior order or cart request with a different payload.
+- Implementation: deterministic SHA-256 fingerprint over normalized buyer/contact data and canonically ordered variant/quantity entries; persist on order/request records; reject mismatch and fail closed for legacy records without fingerprints.
+- Migration: additive SQLite column migration; no destructive schema rewrite.
+- Regression tests: same-payload retry, changed-payload rejection, inventory not decremented twice, cart request not duplicated, and legacy schema column migration.
+- TDD evidence: CI run 227 produced the expected RED failure before implementation (`Missing expected exception` for changed-payload reuse).
+- Exit condition: latest PR-head CI green, followed by migration test against a disposable copy of a pre-change SQLite database. Production migration remains blocked pending owner approval and deployment plan.
