@@ -17,7 +17,7 @@ The Release delivery workflow produces an ARM64 standalone runtime, source snaps
 |---|---|---|
 | GitHub source and CI | NOT RUN in this change | Requires CI run on proposed commit |
 | SQLite persistence | IMPLEMENTED | Inquiry, catalogue, order, stock, rate-limit and audit tables exist |
-| AI/LLM/model runtime | REMOVED IN PROPOSED CHANGE | Removal must pass route, import, script and documentation scans |
+| AI/LLM/model runtime | PASS on baseline commit `34f66253169e114e43e2b9fcd54a15db1957f834` | Active Studio routes, model setup and local inference scripts removed; final-head CI still pending |
 | PWA manifest and service worker | IMPLEMENTED | Installable PWA shell; runtime server remains required |
 | Native Android APK | NOT RUN | Not produced by this PWA package |
 | External payments | BLOCKED | Disabled in local-only mode |
@@ -42,7 +42,7 @@ The Release delivery workflow produces an ARM64 standalone runtime, source snaps
 - No AI/LLM/model runtime, model downloads, AI routes, prompts or AI dependencies may be reintroduced without a separately approved architecture decision.
 
 ## Known delivery gaps
-- No package lockfile is currently committed; CI and release packaging use npm install.
+- No package lockfile is currently committed; CI and release packaging use npm install. REL-01 remains open.
 - No complete Playwright acceptance suite is present.
 - No verified database backup/restore exercise is recorded.
 - No native Android APK has been generated.
