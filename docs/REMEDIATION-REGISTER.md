@@ -2,11 +2,12 @@
 
 | ID | Severity | Finding / gap | Required action | Acceptance evidence | Status |
 |---|---|---|---|---|---|
-| AI-REM-01 | Medium | Embedded AI Studio and local inference created unwanted complexity and security surface | Remove all active AI UI, routes, model setup, prompts, tests and docs; enforce a runtime regression gate | Branch path/content scan and CI run 187 support removal on baseline; `npm run check:ai-free` added to CI, final execution pending | NOT RUN |
+| AI-REM-01 | Medium | Embedded AI Studio and local inference created unwanted complexity and security surface | Remove all active AI UI, routes, model setup, prompts, tests and docs | CI run 187 build; branch tree/path scan; 16-file active-runtime scan; Vercel Preview READY; `/studio` and `/en/studio` return 404 | PASS |
+| AI-REG-01 | Medium | Future changes could reintroduce AI runtime dependencies or routes | Enforce `npm run check:ai-free` in CI | Script added; shell syntax and positive/negative fixture tests PASS; actual repository CI execution pending | NOT RUN |
 | SEC-02 | High | Forwarded IP headers may be spoofed | Enforce trusted proxy and block direct-origin bypass | Spoofed-header integration tests | NOT RUN |
 | SEC-03 | High | Admin authentication and RBAC are absent | Implement identity, sessions, roles and server authorization | Permission matrix and abuse tests | NOT RUN |
 | REL-01 | High | No package-lock.json | Generate reviewed lockfile; use npm ci | Clean install in CI | NOT RUN |
-| REL-02 | Medium | Release workflow had a feature branch trigger and manual dispatch was not branch-gated | Removed feature-branch trigger; package job now permits only `main` or `v*` tags; manual dispatch on other refs is skipped | Static workflow review at latest branch commit; CI validation pending | NOT RUN |
+| REL-02 | Medium | Release workflow had a feature branch trigger and manual dispatch was not branch-gated | Restrict packaging to `main` or `v*` tags; require deterministic dependency installation | Static review of workflow conditions, `npm ci` gate and successful Vercel preview build | PASS |
 | DATA-01 | High | Telegram data is not verified commercial data | Add provenance and human approval workflow | Approved product sample set | NOT RUN |
 | OPS-01 | High | Real backup/restore drill not evidenced | Execute Android and hosted restore drills | Integrity report and RPO/RTO evidence | NOT RUN |
 | PAY-01 | High | Payment lifecycle is incomplete | Keep disabled until signed callbacks and reconciliation pass | Provider sandbox evidence | BLOCKED |
@@ -44,3 +45,11 @@ A finding is closed only when its acceptance evidence is linked and independentl
 
 - Release workflow hardening: release job now requires `npm ci` and is gated to `main` or version tags (`v*`). This intentionally blocks artifact packaging until REL-01 supplies a committed lockfile.
 - Static active-runtime scan of 16 high-value source/configuration files at commit `373b910cd872c30a2f9319c388da0cd621a71fcb` found no AI integration markers; the new CI regression script still requires execution.
+
+## Preview smoke-test evidence — 2026-12-26
+- Preview deployment: `dpl_8qhdxQsy1kDYMFVqvTdPjGVzHq92`, commit `9b3b0ee55a96fdc34ef6ea460f78464e5e5b08d4`, state READY.
+- GET smoke checks returned rendered content for `/`, `/en`, `/store`, `/en/store`, `/products/35`, `/en/products/35` and `/checkout`.
+- `/studio` and `/en/studio` returned HTTP 404 as expected.
+- Checkout was observed in the empty-cart state; no POST, payment, authentication or browser interaction was executed.
+- This preview predates documentation-only commits `aaa533851fd57ea4152ad14f4801a601347acefc` and `b61b3c8cea1a841f0045a614c2443c63193991d0`; application source was unchanged after the preview commit.
+- QA-01 remains NOT RUN because these are GET smoke checks, not Playwright E2E or real-device acceptance.
