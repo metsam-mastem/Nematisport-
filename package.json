@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test lib/*.test.mjs"
+    "test": "node --test lib"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.2.6",
