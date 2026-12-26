@@ -14,6 +14,7 @@ export interface CheckoutInput {
   idempotencyKey: string; items: CheckoutItemInput[];
 }
 export interface CustomerRequestItem {
+  id?: string;
   product_name_snapshot: string; sku_snapshot: string | null; size_snapshot: string | null;
   color_snapshot: string | null; scope_id_snapshot: string | null; unit_price_toman: number;
   quantity: number; line_total_toman: number;
