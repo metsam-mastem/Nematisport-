@@ -7,7 +7,7 @@
 | SEC-02 | High | Forwarded IP headers may be spoofed | Enforce trusted proxy and block direct-origin bypass | Spoofed-header integration tests | NOT RUN |
 | COM-01 | High | An existing idempotency key could be reused with a different order payload and silently return the prior order | Bind each idempotency key to a canonical SHA-256 request fingerprint; reject mismatches and unverifiable legacy records | RED in CI 227; GREEN in CI 235 on commit `12a45b6`; tests, typecheck, lint, npm audit and build PASS; additive migration test PASS | PASS |
 | SEC-03 | High | Admin authentication and RBAC are absent | Implement identity, sessions, roles and server authorization | Permission matrix and abuse tests | NOT RUN |
-| REL-01 | High | No package-lock.json | Generate and review lockfile; use npm ci | `package-lock.json` committed on PR branch; candidate `npm ci --ignore-scripts` PASS in CI 246; full verify on lockfile-bearing head pending | NOT RUN |
+| REL-01 | High | No package-lock.json | Generate and review lockfile; use npm ci | Lockfile committed on PR branch; candidate `npm ci` PASS; standard CI run 251 used `npm ci` and full verify PASS | PASS |
 | REL-02 | Medium | Release workflow had a feature branch trigger and manual dispatch was not branch-gated | Restrict packaging to `main` or `v*` tags; require deterministic dependency installation | Static review of workflow conditions, `npm ci` gate and successful Vercel preview build | PASS |
 | DATA-01 | High | Telegram data is not verified commercial data | Add provenance and human approval workflow | Approved product sample set | NOT RUN |
 | OPS-01 | High | Real backup/restore drill not evidenced | Execute Android and hosted restore drills | Integrity report and RPO/RTO evidence | NOT RUN |
@@ -81,3 +81,5 @@ A finding is closed only when its acceptance evidence is linked and independentl
 - Candidate artifact SHA-256: `3bc39c77f1e28e2aec8fd11a3ce4be9b0a06816c01e7a10e824d08c414258e39`.
 - The generated lockfile was committed by the branch-scoped workflow to the PR #35 branch; no changes were made to `main`.
 - A GITHUB_TOKEN-triggered PR run on the bot commit returned `action_required`; a follow-up repository-authored commit is required to trigger the full verify workflow on the lockfile-bearing head. REL-01 remains NOT RUN until that full run proves the normal CI path uses `npm ci` and completes tests/build.
+
+- REL-01 closure evidence: `package-lock.json` committed to PR #35 branch. CI run 251 (`51890612908`) on commit `9bb59d14f6b5d1342896e34e5916a2311326b05a` passed all verify steps. Job logs confirm the normal `Install dependencies` step executed `npm ci` (not the fallback), followed by AI-free check, SQLite backup/restore test, unit tests, typecheck, lint, npm audit and production build. Lockfile is npm lockfileVersion 3 with 363 package entries. Release packaging can now use deterministic install; final release still depends on other blockers.
