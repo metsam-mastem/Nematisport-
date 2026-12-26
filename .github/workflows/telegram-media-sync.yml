@@ -65,7 +65,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh pr list --state open --base main --json title --jq '.[].title' | grep -Fxq 'chore(media): review verified Telegram image mirror'; then
+          if gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --json title --jq '.[].title' | grep -Fxq 'chore(media): review verified Telegram image mirror'; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
             echo "found=false" >> "$GITHUB_OUTPUT"
@@ -102,6 +102,8 @@ jobs:
           git switch -c "$branch"
           git commit -m "chore(media): mirror verified Telegram product images"
           git push origin "$branch"
-          gh pr create --base main --head "$branch" \
+          if ! gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
             --title "chore(media): review verified Telegram image mirror" \
-            --body "Automated candidate containing only HTTPS Telegram CDN images that passed redirect-host, response-size, image-signature and SHA-256 checks. Review product provenance and visual correctness before merging. This workflow never writes directly to main."
+            --body "Automated candidate containing only HTTPS Telegram CDN images that passed redirect-host, response-size, image-signature and SHA-256 checks. Review product provenance and visual correctness before merging. This workflow never writes directly to main."; then
+            echo "::warning::GitHub Actions is not permitted to create pull requests in this repository. The candidate branch was pushed successfully; open it through an authorized GitHub client: https://github.com/$GITHUB_REPOSITORY/pull/new/$branch"
+          fi
