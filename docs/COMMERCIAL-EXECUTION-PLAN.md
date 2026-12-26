@@ -177,10 +177,10 @@ Do not exit the execution loop merely because code changes are committed. A lane
 
 | Lane | Branch / PR | Latest evidence | State / residual dependency |
 |---|---|---|---|
-| Product runtime / AI-free | PR #35 | CI 258 PASS on latest docs-updated head; standard verify used npm ci; COM-01 code commit passed CI 235 | Active; keep Draft until latest CI and release blockers are reconciled |
+| Product runtime / AI-free | PR #35 | CI 272 PASS on latest docs-updated head; standard verify used npm ci; COM-01 code commit passed CI 235 | Active; keep Draft until latest CI and release blockers are reconciled |
 | Commerce integrity | PR #35 | CI 235 PASS; COM-01 RED→GREEN; additive fingerprint migration and mismatch tests | PASS in CI; disposable pre-change DB migration drill still required |
-| Security baseline | PR #36 | CI 261 PASS; dependency audit PASS; CodeQL analysis on latest head pending | Partial; shared global rate-limit availability risk, trusted proxy, direct-origin blocking and CSP remain open |
-| Identity / RBAC foundation | PR #37 | Dedicated draft branch; CI run 265 exposed literal `\\n` syntax in identity code/tests; current head still contains both sequences; CI 268 pending | NOT RUN for latest head; OIDC callback, persistent role store, revocation, MFA and API-level guards remain unimplemented |
+| Security baseline | PR #36 | CI 266 PASS; Security analysis 35 PASS (CodeQL + dependency audit) | Partial; shared global rate-limit availability risk, trusted proxy, direct-origin blocking and CSP remain open |
+| Identity / RBAC foundation | PR #37 | Latest head `c2ef622`; CI 271 PASS after correcting literal newline syntax | PASS for policy/session foundation only; OIDC callback, persistent role store, revocation, MFA and API-level guards remain unimplemented |
 | Catalogue provenance | PR #28 | Prior CI 166 PASS; read-only audit proposal | Review/integration only; no automatic publication; owner must confirm price, stock and media rights |
 | Online/native product architecture | PR #34 | Prior CI 186 PASS | BLOCKED by conflict with AI-free/local-first product direction; do not merge as-is |
 | Dependency reproducibility | PR #35 / release workflow | package-lock.json committed; CI run 251 used npm ci and full verify passed | PASS on PR branch; release still awaits remaining product/security/operations gates |
@@ -210,4 +210,6 @@ No merge, production deployment, release, or destructive branch cleanup is part 
 - Latest PR #35 documentation head `eeea5cb6538fc012cade0aee5af957f28519d36e`: CI run 258 (`51890811850`) PASS. The main verify job used `npm ci`, then passed AI-free check, SQLite backup/restore test, unit tests, typecheck, lint, npm audit and production build. Lockfile-candidate job also passed without changing the already-committed lockfile.
 - Latest security lane snapshot: PR #36 head `fd2eddf4c058327f1672ba3c1a6da5e60ae82c41`; CI run 255 and Security analysis run 32 PASS. Remaining deployment-specific risks remain open.
 
-- Identity lane review note: PR #37 (`feat(identity): add scoped RBAC core and protected portal entry points`) is intentionally a foundation only. CI run 265 failed because literal backslash-n sequences were inserted in `lib/identity-access.test.mjs` and `lib/identity-access.mjs`; review comments identify both exact locations. The latest PR #37 head has a new CI run queued; do not treat identity as production-ready until that run and the remaining OIDC/session lifecycle gates pass.
+- Identity lane review note: PR #37 (`feat(identity): add scoped RBAC core and protected portal entry points`) is intentionally a foundation only. CI run 265 exposed literal backslash-n syntax in `lib/identity-access.test.mjs` and `lib/identity-access.mjs`; both were corrected on head `c2ef622`, and CI run 271 passed. Do not treat identity as production-ready until OIDC callback, persistent role bindings, revocation, logout, recovery/MFA and API resource guards are implemented and tested.
+
+- Latest verification snapshot: PR #35 head `bd7991f5ebe3f730c286115c9b9d08a629d1ce21`, CI run 272 PASS with npm ci; PR #36 head `957c68601c97410afb62ea3f16bb204ce61d95b0`, CI 266 + Security analysis 35 PASS; PR #37 head `c2ef62271a57fcdf04fca508a679d9217605c476`, CI 271 PASS.
