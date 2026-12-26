@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createCartCheckoutRequest, consumeRateLimit } from "@/lib/local-db.mjs";
 import { readJsonBody } from "@/lib/read-json-body.mjs";
+import {getCurrentIdentitySession} from "@/lib/identity-server";
+import {authorizeAccess} from "@/lib/identity-access.mjs";
 
 export const runtime = "nodejs";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -76,13 +78,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_checkout_input" }, { status: 422 });
   }
 
+  const session=await getCurrentIdentitySession();
+  if(session&&!authorizeAccess(session,"orders:create"))return NextResponse.json({error:"forbidden"},{status:403});
   try {
     const result = createCartCheckoutRequest({
       customerName: name, phone, email: email || undefined,
       address: address || undefined, notes: notes || undefined,
       idempotencyKey: input.idempotencyKey,
       items: items.map((item) => ({ variantId: item.variantId as string, quantity: Number(item.quantity) })),
-    });
+    },undefined,session?.sub??null);
     return NextResponse.json({ request: result }, { status: result.reused ? 200 : 201 });
   } catch (error) {
     const code = error instanceof Error ? error.message : "checkout_request_failed";
