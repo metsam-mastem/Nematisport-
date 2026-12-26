@@ -19,7 +19,7 @@ Excluded by policy: AI, LLMs, agents, prompt systems, model runtimes, inference 
 
 ### WS-00 — Repository stabilization
 - Reconcile open PRs and feature branches against latest main.
-- Establish deterministic dependencies with reviewed package-lock.json and npm ci.
+- Establish deterministic dependencies with reviewed package-lock.json and npm ci. Release packaging must fail closed until the lockfile exists.
 - Restrict release workflow triggers to approved release refs.
 - Establish CI quality gate: tests, typecheck, lint, dependency audit, build, secret scan and artifact provenance.
 Acceptance: reproducible install from clean checkout; all checks evidenced; release workflow cannot publish from an unapproved feature branch.
