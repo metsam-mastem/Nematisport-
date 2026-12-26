@@ -1,7 +1,7 @@
 # API Security Inventory — 2026-12-26
 
 **Repository:** `metsam-mastem/Nematisport-`  
-**Inspected baseline:** `main` at `7a054e50bb6cdbdcb47edf8df4f6d2b22822711e`  
+**Inspected baseline:** `main` at `02f1b97a29f3f9bf4a1e7a31eebaaa25cb16ee71`  
 **Inventory:** 21 route handlers under `app/api/**/route.ts`  
 **Assessment type:** Static source and test-tree inspection; not a penetration test or production topology verification.
 
