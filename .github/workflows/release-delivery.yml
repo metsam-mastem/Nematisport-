@@ -81,7 +81,7 @@ jobs:
             deployment: { profile: 'local-first', pwaInstallable: true, externalHosting: 'NOT USED', nativeAndroidApk: 'NOT BUILT' },
             limitations: [
               'The runtime archive targets ARM64 Linux with glibc and must run inside Debian proot on Android; it is not a native Bionic binary or APK.',
-              'Node.js 22 must be installed inside Debian proot. llama.cpp and the Qwen model are installed separately in Termux.',
+              'Node.js 22 must be installed inside Debian proot. This package contains no AI runtime, model weights or inference service.',
               'The PWA requires the local Next.js server to remain running.',
               'External payment callbacks are disabled in loopback-only mode.'
             ]
