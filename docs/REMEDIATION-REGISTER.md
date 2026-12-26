@@ -5,6 +5,7 @@
 | AI-REM-01 | Medium | Embedded AI Studio and local inference created unwanted complexity and security surface | Remove all active AI UI, routes, model setup, prompts, tests and docs | CI run 187 build; branch tree/path scan; 16-file active-runtime scan; Vercel Preview READY; `/studio` and `/en/studio` return 404 | PASS |
 | AI-REG-01 | Medium | Future changes could reintroduce AI runtime dependencies or routes | Enforce `npm run check:ai-free` in CI | GitHub Actions run 218 on final PR head; step `Verify AI-free active runtime boundary` completed successfully | PASS |
 | SEC-02 | High | Forwarded IP headers may be spoofed | Enforce trusted proxy and block direct-origin bypass | Spoofed-header integration tests | NOT RUN |
+| COM-01 | High | An existing idempotency key could be reused with a different order payload and silently return the prior order | Bind each idempotency key to a canonical SHA-256 request fingerprint; reject mismatches and unverifiable legacy records | RED reproduction in CI run 227; fingerprint persistence, mismatch handling, and additive SQLite migration added; latest CI pending | NOT RUN |
 | SEC-03 | High | Admin authentication and RBAC are absent | Implement identity, sessions, roles and server authorization | Permission matrix and abuse tests | NOT RUN |
 | REL-01 | High | No package-lock.json | Generate reviewed lockfile; use npm ci | Clean install in CI | NOT RUN |
 | REL-02 | Medium | Release workflow had a feature branch trigger and manual dispatch was not branch-gated | Restrict packaging to `main` or `v*` tags; require deterministic dependency installation | Static review of workflow conditions, `npm ci` gate and successful Vercel preview build | PASS |
@@ -61,3 +62,10 @@ A finding is closed only when its acceptance evidence is linked and independentl
 - Dependency installation explicitly used the `npm install` fallback because `package-lock.json` is absent. REL-01 remains NOT RUN; release packaging uses `npm ci` and therefore remains blocked until a reviewed lockfile is committed.
 - Vercel Preview deployment `dpl_BRd9vtU6sGXhQXtmRX1K7Bz4Fxfw` for the same commit reached READY. GitHub commit status contexts `Vercel` and `Vercel Deployments` both report success.
 - This run does not close SEC-02, SEC-03, DATA-01, OPS-01, PAY-01, QA-01, PROD-01 or LEGAL-01.
+
+## Commerce integrity workstream — 2026-12-26
+- COM-01 reproduction: CI run 227 on commit `2f4c57ef0b657909e3a648c29307819eed5242ee` failed at the new regression assertion because the existing implementation did not reject reuse of an idempotency key with a changed order payload. This is the expected RED result and confirms the defect.
+- Remediation added on the PR #35 branch: SHA-256 fingerprint of normalized customer/contact fields and canonically ordered variant/quantity items; fingerprint stored with commerce orders and cart checkout requests; same-key/different-payload requests return a conflict; legacy rows without a fingerprint fail closed as unverifiable.
+- SQLite migration is additive: `request_fingerprint` columns are added when absent. Tests cover order mismatch, cart-request mismatch, idempotent retry, and migration from the prior schema.
+- Checkout API maps fingerprint mismatch/unverifiable conditions to HTTP 409.
+- Status remains NOT RUN until the latest CI run completes successfully; no production DB migration has been executed.
