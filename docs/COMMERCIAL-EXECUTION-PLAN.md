@@ -130,3 +130,29 @@ Commercial release requires verified catalogue, secure admin, traceable enquiry/
 
 ## 8. Execution protocol
 All work follows AGENTS.md. Each task must have an issue/work item, owner, dependencies, acceptance criteria, risk classification, branch, tests, evidence and closure decision. Use PASS/FAIL/NOT RUN/BLOCKED only. No PR merge, release or destructive branch cleanup without owner approval.
+
+## 9. Parallel execution checkpoint — 2026-12-26
+
+The following lanes may progress independently where file ownership and prerequisites do not overlap. They converge at the shared CI and PR evidence gate.
+
+| Lane | Workstream | Current state | Next executable action | External dependency |
+|---|---|---|---|---|
+| ARC | Architecture and release governance | PARTIAL | Reconcile PR #34 with AI-free, single-host/local-first scope; preserve PR #28 as read-only catalogue audit until review | Owner approval for merge/release |
+| BE | Backend and commerce integrity | BLOCKED | Define deployment profile and proxy topology before implementing trusted-client identity or admin sessions; retain payment fail-closed | Deployment/authentication decision |
+| FE | Frontend and bilingual UX | PARTIAL | Add Playwright journeys and fix remaining image optimization warnings after baseline browser setup | Browser test dependency and CI execution |
+| DATA | Catalogue and provenance | BLOCKED | Convert the ten Telegram references into verified product/variant records only after checking current price, stock and media rights | Commercial owner confirmation |
+| SEC | Security | NOT RUN | Implement trusted-proxy enforcement and server-side RBAC only after topology and identity decisions | Trusted proxy, origin access policy and identity choice |
+| REL | CI/CD and supply chain | PARTIAL | Generate a real lockfile with Node 22/npm, commit it, then prove npm ci; release job intentionally fails closed until then | Clean Node/npm execution environment |
+| QA | Runtime verification | PARTIAL | Run CI on final PR head, Playwright flows, accessibility and Android RTL/LTR acceptance | CI run and physical-device access |
+| OPS | Recovery and operations | PARTIAL | Execute real backup/restore on target Android and hosted runtime; set RPO/RTO from business impact | Target device and hosting environment |
+| MFG | Manufacturing and print | NOT RUN | Model BOM, work order, routing, prepress, QC and subcontracting after quotation data model is approved | Real process/capacity inputs |
+
+### Verified in this checkpoint
+- AI runtime removal: PASS for active routes and runtime paths; scripts/check-ai-free.sh is now wired into CI but has not yet executed against the repository checkout.
+- Release workflow: feature branch trigger removed; package job restricted to main / v*; manual dispatch on other refs is skipped; release packaging requires npm ci.
+- Vercel preview: commit 9b3b0ee55a96fdc34ef6ea460f78464e5e5b08d4 reached READY. GET smoke checks passed for Persian/English home, store, product detail and checkout. Removed Studio routes returned 404.
+- CI run 191: PASS on commit ae33ff7368798e029917550df65047c03039f4a6; this run predates the new AI-free regression gate.
+- Current PR head after documentation updates: 05c8bdc11fa13f5de7b9efbc077a249a81eb7e46. A preview for this documentation-only head is queued; no CI run is recorded for this exact SHA.
+
+### Iteration exit rule
+Do not exit the execution loop merely because code changes are committed. A lane is complete only when its acceptance evidence is attached. If an external dependency prevents safe implementation, record BLOCKED with the exact dependency and continue independent lanes. Final release remains blocked while any release-critical High finding is open.
