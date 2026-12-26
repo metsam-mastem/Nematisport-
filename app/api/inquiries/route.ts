@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { validateOrderInquiry } from "@/lib/order-inquiry.mjs";
 import { saveOrderInquiry, consumeRateLimit } from "@/lib/local-db.mjs";
 import { readJsonBody } from "@/lib/read-json-body.mjs";
+import {getCurrentIdentitySession} from "@/lib/identity-server";
+import {authorizeAccess} from "@/lib/identity-access.mjs";
 
 export const runtime = "nodejs";
 
@@ -53,9 +55,11 @@ export async function POST(request: Request) {
 
   const validated = validateOrderInquiry(input);
   if (!validated.ok) return NextResponse.json({ error: validated.error }, { status: 422 });
+  const session=await getCurrentIdentitySession();
+  if(session&&!authorizeAccess(session,"inquiries:create:self",{ownerId:session.sub}))return NextResponse.json({error:"forbidden"},{status:403});
 
   try {
-    const saved = saveOrderInquiry(validated.value);
+    const saved = saveOrderInquiry(validated.value,undefined,session?.sub??null);
     return NextResponse.json({ accepted: true, inquiryId: saved.id }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "local_storage_unavailable" }, { status: 503 });
