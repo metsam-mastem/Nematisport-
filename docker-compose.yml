@@ -1,0 +1,23 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nematisport:local
+    container_name: nematisport-web
+    init: true
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      NEMATISPORT_DB_PATH: /data/nematisport.sqlite
+    ports:
+      - "3000:3000"
+    volumes:
+      - nematisport-data:/data
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  nematisport-data:
