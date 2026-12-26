@@ -41,9 +41,11 @@ export async function POST(request: Request) {
     input = await readJsonBody(request) as Input;
   } catch (error) {
     const code = error instanceof Error ? error.message : "invalid_json";
+    const unsupportedType = code === "unsupported_media_type";
+    const tooLarge = code === "request_too_large";
     return NextResponse.json(
-      { error: code === "request_too_large" ? code : "invalid_json" },
-      { status: code === "request_too_large" ? 413 : 400 },
+      { error: unsupportedType ? code : tooLarge ? code : "invalid_json" },
+      { status: unsupportedType ? 415 : tooLarge ? 413 : 400 },
     );
   }
   if (!input || typeof input !== "object" || Array.isArray(input)) {
