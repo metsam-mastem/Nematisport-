@@ -4,59 +4,45 @@
 The release pipeline separates source changes, verification evidence and packaged artifacts. A successful build is not equivalent to a production release or a completed business workflow.
 
 ## Delivery states
-- `PASS`: the exact check completed and evidence is available.
-- `FAIL`: the check ran and failed.
-- `NOT RUN`: no execution evidence exists.
-- `BLOCKED`: execution cannot proceed because a prerequisite is missing.
-
-Do not infer payment readiness, inventory accuracy, production capacity or delivery dates from a successful software build.
+- PASS: the exact check completed and evidence is available.
+- FAIL: the check ran and failed.
+- NOT RUN: no execution evidence exists.
+- BLOCKED: execution cannot proceed because a prerequisite is missing.
 
 ## Artifact set
-The `Release delivery` workflow produces:
-| Artifact | Path | Purpose |
-|---|---|---|
-| ARM64 app runtime | `nematisport-local-runtime-linux-arm64.tar.gz` | Standalone Next.js runtime for Debian proot on Android ARM64 |
-| Source snapshot | `source.tar.gz` | Immutable Git archive of the release commit |
-| Software bill of materials | `sbom.cdx.json` | CycloneDX dependency inventory |
-| Delivery manifest | `delivery-manifest.json` | Release identity, verification results and deployment limitations |
-| Checksums | `SHA256SUMS` | SHA-256 integrity verification |
+The Release delivery workflow produces an ARM64 standalone runtime, source snapshot, CycloneDX SBOM, delivery manifest and SHA-256 checksums. The runtime targets ARM64 Linux with glibc inside Debian proot on Android; it is not an APK or a native Termux/Bionic binary.
 
-Artifacts are built on the `ubuntu-24.04-arm` runner and uploaded to the GitHub Actions run for 90 days. The runtime archive targets ARM64 Linux with glibc and runs inside Debian proot on Android; it is not an APK or a native Termux/Bionic binary. A version tag (`v*`) also publishes a GitHub Release. Manual runs package evidence without publishing a version release.
-
-## Current local-first baseline
+## Current baseline
 | Area | State | Evidence / limitation |
 |---|---|---|
-| GitHub source and CI | PASS | Source branch and automated tests are available |
-| SQLite persistence | PASS | Inquiry, catalogue, order, stock, rate-limit and audit tables are implemented; CI tests cover core transactions |
-| Local AI adapter | PASS | Studio calls loopback llama.cpp OpenAI-compatible endpoint |
-| Qwen3 model installed on target phone | NOT RUN | Installer is committed; physical-device download and inference have not been executed |
-| PWA manifest and service worker | PASS | Installable PWA shell is included; runtime server remains required |
+| GitHub source and CI | NOT RUN in this change | Requires CI run on proposed commit |
+| SQLite persistence | IMPLEMENTED | Inquiry, catalogue, order, stock, rate-limit and audit tables exist |
+| AI/LLM/model runtime | REMOVED IN PROPOSED CHANGE | Removal must pass route, import, script and documentation scans |
+| PWA manifest and service worker | IMPLEMENTED | Installable PWA shell; runtime server remains required |
 | Native Android APK | NOT RUN | Not produced by this PWA package |
-| External payments | BLOCKED | Disabled in local-only mode because public gateway callbacks cannot reach localhost |
-| Active product catalogue | NOT RUN | Historical Telegram prices and stock remain unverified and are not imported as live products |
-| Product administration | NOT RUN | Local product/variant management UI is still required |
-| Backup/restore exercise | NOT RUN | Database backup and restore are not yet acceptance-tested |
+| External payments | BLOCKED | Disabled in local-only mode |
+| Active product catalogue | NOT RUN | Historical Telegram prices and stock remain unverified |
+| Product administration | NOT RUN | Authenticated catalogue management remains required |
+| Backup/restore exercise | NOT RUN | Actual target-device drill remains required |
 
 ## Release procedure
-1. Review and merge the change set.
-2. Confirm CI passes: unit tests, TypeScript validation and production build.
+1. Review and approve the change set.
+2. Confirm CI passes: unit tests, TypeScript validation, lint, dependency audit and production build.
 3. Create a semantic version tag only for an approved release.
-4. Run the `Release delivery` workflow.
-5. Download the artifact bundle and verify checksums with `sha256sum -c SHA256SUMS`.
-6. Inspect the delivery manifest and SBOM.
-7. Install the PWA from the local browser while the Termux/Proot runtime is active.
-8. Record device, Android version, model checksum, database path and smoke-test results.
+4. Run Release delivery.
+5. Verify artifact checksums and inspect the manifest and SBOM.
+6. Record device, OS, runtime, database path and smoke-test results.
 
 ## Operational requirements
 - Never commit API keys, merchant secrets, private keys, model weights, SQLite files or real customer data.
-- Keep the model endpoint bound to loopback.
 - Back up SQLite before updates or device migration.
 - Keep payment disabled until a public callback runtime and end-to-end sandbox verification exist.
 - Do not use fabricated stock, prices, lead times, certifications or in-house capacity.
 - Preserve the last known-good source revision and database backup before schema changes.
+- No AI/LLM/model runtime, model downloads, AI routes, prompts or AI dependencies may be reintroduced without a separately approved architecture decision.
 
 ## Known delivery gaps
-- No package lockfile is currently committed; CI and release packaging use `npm install`.
+- No package lockfile is currently committed; CI and release packaging use npm install.
 - No complete Playwright acceptance suite is present.
 - No verified database backup/restore exercise is recorded.
 - No native Android APK has been generated.
