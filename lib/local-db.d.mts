@@ -34,7 +34,7 @@ export interface CustomerInquiry {
 export interface ManagerCheckoutRequest {
   id: string; request_number: string; customer_name: string; phone: string;
   email: string | null; address: string | null; notes: string | null; status: string;
-  created_at: string; scoped_subtotal_toman: number; items: CustomerRequestItem[];
+  created_at: string; scope_status: string; scoped_subtotal_toman: number; items: CustomerRequestItem[];
 }
 export interface ManagerOrder {
   id: string; order_number: string; customer_name: string; phone: string;
