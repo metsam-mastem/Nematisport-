@@ -92,3 +92,5 @@ Follow docs/COMMERCIAL-EXECUTION-PLAN.md in priority order. Every change must fo
 - CI run 251 (`51890612908`) on commit `9bb59d14f6b5d1342896e34e5916a2311326b05a` passed the full verify job. Logs confirm the standard dependency-install step selected `npm ci`; tests, typecheck, lint, npm audit and production build all passed.
 - Lockfile metadata: version 3; 363 package entries; 193,309 bytes.
 - REL-01 is PASS for the reviewed PR branch. No merge or release has been performed.
+
+- Follow-up confirmation: CI run 258 (`51890811850`) on PR #35 head `eeea5cb6538fc012cade0aee5af957f28519d36e` also passed the full verify job with `npm ci`; lockfile candidate generation and clean-install validation passed without changing the committed lockfile.
