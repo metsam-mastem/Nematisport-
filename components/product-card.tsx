@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 type Locale="fa"|"en";
@@ -13,7 +14,7 @@ export default function ProductCard({product,locale="fa",index=0}:ProductCardPro
  const priceText=typeof product.priceToman==="number"&&Number.isFinite(product.priceToman)&&product.priceToman>0?(isFa?`${product.priceToman.toLocaleString("fa-IR")} تومان`:`${product.priceToman.toLocaleString("en-US")} Toman`):null;
  return <article className="ns-product-card">
   <Link href={href} className="ns-product-visual" aria-label={isFa?`مشاهده محصول ${name}`:`View product ${name}`}>
-   {product.image?<img src={product.image} alt={name} loading="lazy" decoding="async" className="ns-product-image"/>:<div className="ns-product-placeholder" aria-hidden="true"><span>{product.code.slice(0,4)}</span></div>}
+   {product.image?<Image src={product.image} alt={name} fill sizes="(max-width: 768px) 100vw, 33vw" unoptimized className="ns-product-image"/>:<div className="ns-product-placeholder" aria-hidden="true"><span>{product.code.slice(0,4)}</span></div>}
    <span className="ns-product-code">NEMATI / #{product.code}</span>{product.brand?<span className="ns-product-brand">{product.brand}</span>:null}<span className="ns-product-index">{String(index+1).padStart(2,"0")}</span>
   </Link>
   <div className="ns-product-info"><div className="ns-product-meta"><h3 className="ns-product-name">{name}</h3>{product.brand?<span className="ns-product-brand-text">{product.brand}</span>:null}</div>
