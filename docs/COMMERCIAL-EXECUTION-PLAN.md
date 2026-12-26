@@ -169,4 +169,5 @@ Do not exit the execution loop merely because code changes are committed. A lane
 - Migration: additive SQLite column migration; no destructive schema rewrite.
 - Regression tests: same-payload retry, changed-payload rejection, inventory not decremented twice, cart request not duplicated, and legacy schema column migration.
 - TDD evidence: CI run 227 produced the expected RED failure before implementation (`Missing expected exception` for changed-payload reuse).
-- Exit condition: latest PR-head CI green, followed by migration test against a disposable copy of a pre-change SQLite database. Production migration remains blocked pending owner approval and deployment plan.
+- Verification: CI run 235 (`51890034202`) passed on code commit `12a45b6e98225eecf371f42b37c8c7cdb1c7f011`, including all regression tests, typecheck, lint, npm audit and production build. The prior-schema migration test passed.
+- Remaining condition: run migration against a disposable copy of an actual pre-change database and record the result. Production migration remains blocked pending owner approval and deployment plan.
