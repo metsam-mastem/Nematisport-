@@ -1,5 +1,5 @@
 export interface IdentityRoleBinding { role: "customer" | "manager" | "admin"; scopeId: string | null }
-export interface IdentitySession { iss:string; aud:string; sub:string; sid:string; exp:number; roleBindings:IdentityRoleBinding[] }
+export interface IdentitySession { iss:string; aud:string; sub:string; sid:string; iat:number; exp:number; roleBindings:IdentityRoleBinding[] }
 export function findOrCreateExternalIdentity(input:{issuer:string;subject:string;email?:string|null;emailVerified?:boolean;displayName?:string|null},filename?:string):{userId:string;created:boolean};
 export function createIdentitySession(userId:string,options?:{filename?:string;ttlSeconds?:number}):{token:string;expiresAt:string;sessionId:string};
 export function resolveIdentitySession(token:string,options?:{filename?:string;now?:number}):IdentitySession|null;
