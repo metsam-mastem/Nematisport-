@@ -180,7 +180,7 @@ Do not exit the execution loop merely because code changes are committed. A lane
 | Product runtime / AI-free | PR #35 | CI 258 PASS on latest docs-updated head; standard verify used npm ci; COM-01 code commit passed CI 235 | Active; keep Draft until latest CI and release blockers are reconciled |
 | Commerce integrity | PR #35 | CI 235 PASS; COM-01 RED→GREEN; additive fingerprint migration and mismatch tests | PASS in CI; disposable pre-change DB migration drill still required |
 | Security baseline | PR #36 | CI 261 PASS; dependency audit PASS; CodeQL analysis on latest head pending | Partial; shared global rate-limit availability risk, trusted proxy, direct-origin blocking and CSP remain open |
-| Identity / RBAC foundation | PR #37 | Dedicated draft branch; CI run 265 exposed literal `\\n` syntax in identity tests; current head has correction pending CI 268 | NOT RUN for latest head; OIDC callback, persistent role store, revocation, MFA and API-level guards remain unimplemented |
+| Identity / RBAC foundation | PR #37 | Dedicated draft branch; CI run 265 exposed literal `\\n` syntax in identity code/tests; current head still contains both sequences; CI 268 pending | NOT RUN for latest head; OIDC callback, persistent role store, revocation, MFA and API-level guards remain unimplemented |
 | Catalogue provenance | PR #28 | Prior CI 166 PASS; read-only audit proposal | Review/integration only; no automatic publication; owner must confirm price, stock and media rights |
 | Online/native product architecture | PR #34 | Prior CI 186 PASS | BLOCKED by conflict with AI-free/local-first product direction; do not merge as-is |
 | Dependency reproducibility | PR #35 / release workflow | package-lock.json committed; CI run 251 used npm ci and full verify passed | PASS on PR branch; release still awaits remaining product/security/operations gates |
@@ -194,7 +194,7 @@ Do not exit the execution loop merely because code changes are committed. A lane
 3. Integrate the security changes selectively after confirming they do not reintroduce Studio runtime paths or weaken the release gate.
 4. Review PR #37 identity/RBAC foundation after its CI is green; keep login disabled until OIDC callback, persistence, revocation, recovery/MFA and API resource guards are complete.
 5. Integrate the read-only catalogue audit from PR #28 only after validating path/hash/media handling and preserving manual approval.
-6. Generate a genuine lockfile in a controlled Node 22 environment, prove npm ci, then unblock release packaging.
+6. Confirm release packaging uses the committed lockfile with npm ci on eligible main/tag refs; retain the production release gate.
 7. Run browser/device acceptance and the target-environment restore drill.
 8. Keep payment disabled until provider callback and reconciliation evidence is complete.
 
