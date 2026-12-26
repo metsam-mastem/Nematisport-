@@ -28,6 +28,9 @@ jobs:
           npm audit --json > npm-audit.json || true
           node -e 'const a=require("./npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x === "string" ? x : x.title)}))'
 
+      - name: Verify AI-free active runtime boundary
+        run: npm run check:ai-free
+
       - name: Test SQLite backup and restore scripts
         run: python3 scripts/test-backup-restore.py
 
