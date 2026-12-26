@@ -34,21 +34,6 @@ jobs:
       - name: Analyze
         uses: github/codeql-action/analyze@v3
 
-  dependency-review:
-    name: Dependency review
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Review dependency changes
-        uses: actions/dependency-review-action@v4
-        with:
-          fail-on-severity: high
-          comment-summary-in-pr: always
-
   dependency-audit:
     name: Dependency advisory audit
     runs-on: ubuntu-latest
@@ -65,3 +50,7 @@ jobs:
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Fail on high or critical dependency advisories
         run: npm audit --audit-level=high
+
+# Dependency Review is intentionally omitted until GitHub Dependency Graph is
+# enabled for this repository. Re-enable actions/dependency-review-action after
+# confirming Settings -> Security -> Dependency graph is active.
