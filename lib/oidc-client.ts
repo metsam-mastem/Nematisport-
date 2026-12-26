@@ -2,26 +2,8 @@ import * as oidc from "openid-client";
 
 let configurationPromise: Promise<oidc.Configuration> | undefined;
 
-export function safeReturnPath(value: string | null | undefined): string {
-  if (
-    !value ||
-    !value.startsWith("/") ||
-    value.startsWith("//") ||
-    value.length > 500 ||
-    /[\\\u0000-\u001f\u007f]/.test(value) ||
-    /%(?:5c|0[0-9a-f]|1[0-9a-f]|7f)/i.test(value)
-  ) return "/account";
-
-  try {
-    const parsed = new URL(value, "https://nemati.invalid");
-    if (parsed.origin !== "https://nemati.invalid" || !parsed.pathname.startsWith("/") || parsed.pathname.startsWith("//")) {
-      return "/account";
-    }
-    return parsed.pathname + parsed.search + parsed.hash;
-  } catch {
-    return "/account";
-  }
-}
+export { safeReturnPath } from "./oidc-security.mjs";
+import { safeReturnPath } from "./oidc-security.mjs";
 
 export function getOidcRedirectUri(): string {
   const value = process.env.NEMATI_OIDC_REDIRECT_URI;
