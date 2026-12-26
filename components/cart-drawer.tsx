@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCart } from "./cart-provider";
 
@@ -25,7 +26,7 @@ export default function CartDrawer() {
         ) : <>
           <ul className="cart-list">
             {items.map((item) => <li key={item.variantId} className="cart-item">
-              {item.image ? <img src={item.image} alt="" className="cart-item-image" width={64} height={64} /> : <div className="cart-item-image cart-item-placeholder" />}
+              {item.image ? <Image src={item.image} alt="" className="cart-item-image" width={64} height={64} unoptimized /> : <div className="cart-item-image cart-item-placeholder" />}
               <div className="cart-item-body">
                 <strong>{english ? item.nameEn || item.nameFa : item.nameFa}</strong>
                 <span className="cart-item-meta">{[item.size, item.color, item.productCode].filter(Boolean).join(" · ")}</span>

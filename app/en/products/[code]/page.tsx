@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import mediaCatalog from "@/data/catalog/telegram-media-manifest.json";
 
@@ -31,7 +32,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <div className="product-detail-gallery">
             {galleryImages.map((image, index) => (
               <div key={image} className="product-detail-image">
-                <img src={image} alt={"Product image " + (index + 1) + " for " + code} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
+                <Image src={image} alt={"Product image " + (index + 1) + " for " + code} fill sizes="(max-width: 768px) 100vw, 50vw" priority={index === 0} unoptimized={!image.startsWith("/media/products/telegram/")} />
               </div>
             ))}
           </div>
