@@ -6,7 +6,7 @@
 | SEC-02 | High | Forwarded IP headers may be spoofed | Enforce trusted proxy and block direct-origin bypass | Spoofed-header integration tests | NOT RUN |
 | SEC-03 | High | Admin authentication and RBAC are absent | Implement identity, sessions, roles and server authorization | Permission matrix and abuse tests | NOT RUN |
 | REL-01 | High | No package-lock.json | Generate reviewed lockfile; use npm ci | Clean install in CI | NOT RUN |
-| REL-02 | Medium | Release workflow has feature branch trigger | Restrict to approved release refs | Workflow configuration review | NOT RUN |
+| REL-02 | Medium | Release workflow had a feature branch trigger | Removed feature-branch trigger; push release workflow is restricted to `main` and `v*` tags, with explicit manual dispatch retained | Reviewed `.github/workflows/release-delivery.yml` at commit `c0b2beebf2ed5997f09a1323bec99c4ff0ca38b0` | PASS |
 | DATA-01 | High | Telegram data is not verified commercial data | Add provenance and human approval workflow | Approved product sample set | NOT RUN |
 | OPS-01 | High | Real backup/restore drill not evidenced | Execute Android and hosted restore drills | Integrity report and RPO/RTO evidence | NOT RUN |
 | PAY-01 | High | Payment lifecycle is incomplete | Keep disabled until signed callbacks and reconciliation pass | Provider sandbox evidence | BLOCKED |
@@ -31,3 +31,5 @@ A finding is closed only when its acceptance evidence is linked and independentl
 - Dependency installation used `npm install` fallback because `package-lock.json` is absent; REL-01 remains NOT RUN.
 - Vercel deployment checks: PASS. This is a preview check, not authorization for production release.
 - Remaining high-severity findings remain open; see statuses above. CI success does not close security, catalogue, payment, device recovery or end-to-end coverage findings.
+
+- REL-02 follow-up: feature-branch release trigger removed in commit `c0b2beebf2ed5997f09a1323bec99c4ff0ca38b0`; manual dispatch remains available to an authorized operator, and tag-triggered publication remains limited to `v*` tags.
