@@ -2,7 +2,7 @@
 
 | ID | Severity | Finding / gap | Required action | Acceptance evidence | Status |
 |---|---|---|---|---|---|
-| AI-REM-01 | Medium | Embedded AI Studio and local inference created unwanted complexity and security surface | Remove all active AI UI, routes, model setup, prompts, tests and docs | Repository scan + route/build tests | NOT RUN |
+| AI-REM-01 | Medium | Embedded AI Studio and local inference created unwanted complexity and security surface | Remove all active AI UI, routes, model setup, prompts, tests and docs | Branch tree/content scan; CI build route manifest excludes Studio; CI test/typecheck/lint/build successful (run 187) | PASS |
 | SEC-02 | High | Forwarded IP headers may be spoofed | Enforce trusted proxy and block direct-origin bypass | Spoofed-header integration tests | NOT RUN |
 | SEC-03 | High | Admin authentication and RBAC are absent | Implement identity, sessions, roles and server authorization | Permission matrix and abuse tests | NOT RUN |
 | REL-01 | High | No package-lock.json | Generate reviewed lockfile; use npm ci | Clean install in CI | NOT RUN |
@@ -22,3 +22,12 @@
 
 ## Closure rules
 A finding is closed only when its acceptance evidence is linked and independently reviewed. A code change alone does not close a finding. Do not convert NOT RUN to PASS based on static inspection.
+
+
+## Evidence update — 2026-12-26 / CI run 187
+- Commit: `34f66253169e114e43e2b9fcd54a15db1957f834`.
+- GitHub Actions CI run 187: PASS; test suite 29/29, TypeScript typecheck PASS, ESLint PASS with 10 warnings (0 errors), `npm audit --audit-level=high` PASS with 0 vulnerabilities, production build PASS.
+- SQLite backup/restore integration script: PASS in CI; this is not a physical-device or hosted restore drill, so OPS-01 remains NOT RUN.
+- Dependency installation used `npm install` fallback because `package-lock.json` is absent; REL-01 remains NOT RUN.
+- Vercel deployment checks: PASS. This is a preview check, not authorization for production release.
+- Remaining high-severity findings remain open; see statuses above. CI success does not close security, catalogue, payment, device recovery or end-to-end coverage findings.
