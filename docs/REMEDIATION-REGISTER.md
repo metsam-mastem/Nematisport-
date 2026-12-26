@@ -2,7 +2,7 @@
 
 | ID | Severity | Finding / gap | Required action | Acceptance evidence | Status |
 |---|---|---|---|---|---|
-| AI-REM-01 | Medium | Embedded AI Studio and local inference created unwanted complexity and security surface | Remove all active AI UI, routes, model setup, prompts, tests and docs | Branch tree/content scan; CI build route manifest excludes Studio; CI test/typecheck/lint/build successful (run 187) | PASS |
+| AI-REM-01 | Medium | Embedded AI Studio and local inference created unwanted complexity and security surface | Remove all active AI UI, routes, model setup, prompts, tests and docs; enforce a runtime regression gate | Branch path/content scan and CI run 187 support removal on baseline; `npm run check:ai-free` added to CI, final execution pending | NOT RUN |
 | SEC-02 | High | Forwarded IP headers may be spoofed | Enforce trusted proxy and block direct-origin bypass | Spoofed-header integration tests | NOT RUN |
 | SEC-03 | High | Admin authentication and RBAC are absent | Implement identity, sessions, roles and server authorization | Permission matrix and abuse tests | NOT RUN |
 | REL-01 | High | No package-lock.json | Generate reviewed lockfile; use npm ci | Clean install in CI | NOT RUN |
@@ -33,3 +33,9 @@ A finding is closed only when its acceptance evidence is linked and independentl
 - Remaining high-severity findings remain open; see statuses above. CI success does not close security, catalogue, payment, device recovery or end-to-end coverage findings.
 
 - REL-02 follow-up: feature-branch release trigger removed in commit `c0b2beebf2ed5997f09a1323bec99c4ff0ca38b0`; manual dispatch remains available to an authorized operator, and tag-triggered publication remains limited to `v*` tags.
+
+## AI-free regression gate
+- Added `scripts/check-ai-free.sh` and `npm run check:ai-free`.
+- CI invokes the check before database and application tests.
+- The scan targets active runtime, Termux scripts, PWA assets, package manifest, environment template and release manifest; historical audit/migration records are intentionally excluded.
+- The gate is not marked PASS until it completes on the latest PR head.
