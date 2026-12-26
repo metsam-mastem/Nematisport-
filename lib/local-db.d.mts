@@ -1,3 +1,4 @@
+import type {DatabaseSync} from "node:sqlite";
 export type InquiryType = "apparel_custom" | "print_job" | "wholesale";
 export interface InquiryInput {
   customer_name: string; phone: string; email?: string | null;
@@ -45,7 +46,7 @@ export interface ManagerInquiry {
   scope_id: string; created_at: string;
 }
 export function getDatabasePath(): string;
-export function openLocalDatabase(filename?: string): any;
+export function openLocalDatabase(filename?: string): DatabaseSync;
 export function closeLocalDatabase(filename?: string): void;
 export function saveOrderInquiry(value: InquiryInput, filename?: string, customerUserId?: string | null): {id:string;created_at:string};
 export function listActiveProducts(filename?: string): Array<Record<string, unknown>>;
