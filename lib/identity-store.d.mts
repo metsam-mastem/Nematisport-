@@ -8,3 +8,6 @@ export function revokeAllIdentitySessions(userId:string,options?:{filename?:stri
 export function assignIdentityRole(input:{actorSession:IdentitySession;userId:string;role:"customer"|"manager"|"admin";scopeId?:string|null},options?:{filename?:string}):{id:string;reused:boolean};
 export function revokeIdentityRole(input:{actorSession:IdentitySession;userId:string;role:"customer"|"manager"|"admin";scopeId?:string|null},options?:{filename?:string}):boolean;
 export function suspendIdentityUser(userId:string,actorSession:IdentitySession,options?:{filename?:string}):boolean;
+
+export function createLoginTransaction(input:{state:string;nonce:string;codeVerifier:string;redirectTo?:string},options?:{filename?:string}):{id:string;expiresAt:string};
+export function consumeLoginTransaction(state:string,options?:{filename?:string;now?:number}):{nonce:string;codeVerifier:string;redirectTo:string}|null;
