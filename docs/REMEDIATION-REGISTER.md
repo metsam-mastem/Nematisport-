@@ -6,7 +6,7 @@
 | SEC-02 | High | Forwarded IP headers may be spoofed | Enforce trusted proxy and block direct-origin bypass | Spoofed-header integration tests | NOT RUN |
 | SEC-03 | High | Admin authentication and RBAC are absent | Implement identity, sessions, roles and server authorization | Permission matrix and abuse tests | NOT RUN |
 | REL-01 | High | No package-lock.json | Generate reviewed lockfile; use npm ci | Clean install in CI | NOT RUN |
-| REL-02 | Medium | Release workflow had a feature branch trigger | Removed feature-branch trigger; push release workflow is restricted to `main` and `v*` tags, with explicit manual dispatch retained | Reviewed `.github/workflows/release-delivery.yml` at commit `c0b2beebf2ed5997f09a1323bec99c4ff0ca38b0` | PASS |
+| REL-02 | Medium | Release workflow had a feature branch trigger and manual dispatch was not branch-gated | Removed feature-branch trigger; package job now permits only `main` or `v*` tags; manual dispatch on other refs is skipped | Static workflow review at latest branch commit; CI validation pending | NOT RUN |
 | DATA-01 | High | Telegram data is not verified commercial data | Add provenance and human approval workflow | Approved product sample set | NOT RUN |
 | OPS-01 | High | Real backup/restore drill not evidenced | Execute Android and hosted restore drills | Integrity report and RPO/RTO evidence | NOT RUN |
 | PAY-01 | High | Payment lifecycle is incomplete | Keep disabled until signed callbacks and reconciliation pass | Provider sandbox evidence | BLOCKED |
@@ -39,3 +39,6 @@ A finding is closed only when its acceptance evidence is linked and independentl
 - CI invokes the check before database and application tests.
 - The scan targets active runtime, Termux scripts, PWA assets, package manifest, environment template and release manifest; historical audit/migration records are intentionally excluded.
 - The gate is not marked PASS until it completes on the latest PR head.
+
+- Release workflow hardening: release job now requires `npm ci` and is gated to `main` or version tags (`v*`). This intentionally blocks artifact packaging until REL-01 supplies a committed lockfile.
+- Static active-runtime scan of 16 high-value source/configuration files at commit `373b910cd872c30a2f9319c388da0cd621a71fcb` found no AI integration markers; the new CI regression script still requires execution.
