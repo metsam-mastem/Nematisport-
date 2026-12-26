@@ -37,12 +37,13 @@ The current product direction is still under review. PR #34 proposes an online w
 
 ## 3. Latest verification evidence
 
-- Security PR #36 head: `ceab1f595c8d961d449961e88c830f3e4e7333b3`.
-- CI run 221: **success**. Install, dependency advisory report, SQLite backup/restore test, node tests, typecheck, lint, npm audit, and production build all passed.
-- The previous CI run 219 failed because `lib/read-json-body.mjs` contained a malformed regular expression. The parser was corrected in `d9dbac19e994d433de552c3e53a059999e9c141d`; explicit media-type tests were added in `ceab1f595c8d961d449961e88c830f3e4e7333b3`.
-- Security analysis run 17 for the same head was still pending at last observation. Do not mark CodeQL complete until its final result is checked.
-- Vercel Preview deployment status was pending at last observation. A separate Vercel preview-feedback check passed; that is not proof of a successful deployment or production release.
-- The security branch is 25 commits ahead of main and 0 behind at the last comparison.
+- Security PR #36 head: `17fcb222f9a72c116c3384332181c85b1a210bd6`.
+- CI run 224 (`51889580277`): **success** on the exact current head. The verify job passed dependency installation, advisory reporting, SQLite backup/restore script test, node tests, typecheck, lint, npm audit, and production build.
+- Security analysis run 19 (`51889580200`) for the exact same head remains **pending**; the jobs endpoint currently reports zero jobs. CodeQL is therefore not verified and must not be marked PASS.
+- Earlier CI run 221 passed on `ceab1f5`; run 224 supersedes it for the current head.
+- The parser regression history remains relevant: run 219 failed on a malformed regular expression; the parser was corrected in `d9dbac1`, and explicit media-type tests were added in `ceab1f5`.
+- Vercel preview feedback is not proof of a successful deployment or production release. No production deployment is claimed.
+- PR #36 remains open and Draft; no merge is authorized.
 - PR #34 and PR #35 remain open/unmerged. Do not merge this security branch until shared-file conflicts and product decisions are reconciled.
 
 Re-query the latest run and deployment statuses before changing any state to PASS.
@@ -58,6 +59,10 @@ The current interim limiter deliberately ignores caller-controlled forwarding he
 ### SEC-AUTH-01 — Studio shared access code is not identity
 
 The Studio route uses a shared access-code header rather than authenticated user sessions and RBAC. It is not suitable for administrative authorization. PR #35 proposes removing Studio from the active runtime; reconcile that proposal before investing in a replacement. If Studio remains, replace the shared code with a secure session design and add brute-force/abuse controls.
+
+### SEC-INFO-01 — Public Studio health endpoint discloses implementation metadata
+
+The reviewed `GET /api/studio/chat` handler does not require the Studio access code and returns provider, model identifier, local mode, access-code configuration state, and local-model availability. This is not a credential leak, but it exposes internal implementation and configuration metadata to unauthenticated callers. PR #35 proposes removing Studio from the active runtime; resolve that decision first. If Studio remains, make the health response minimal and non-identifying (for example, a generic availability state), avoid disclosing model/provider/configuration details, and add an unauthenticated response regression test.
 
 ### SEC-PAY-01 — External payment is disabled
 
