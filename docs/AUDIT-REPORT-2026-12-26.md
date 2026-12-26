@@ -78,3 +78,10 @@ Follow docs/COMMERCIAL-EXECUTION-PLAN.md in priority order. Every change must fo
 - CI dependency installation used `npm install` because `package-lock.json` is absent; REL-01 remains open. Release packaging requires `npm ci` and is intentionally blocked until the lockfile is reviewed and committed.
 - Vercel Preview deployment `dpl_BRd9vtU6sGXhQXtmRX1K7Bz4Fxfw` for this exact commit reached READY; Vercel status contexts report success.
 - CI success is not evidence of trusted-proxy enforcement, admin RBAC, verified catalogue provenance, payment qualification, physical restore, Playwright/device acceptance or legal approval.
+
+## Commerce integrity finding — COM-01
+- Source review identified that the existing idempotency lookup returned a previous order/request solely by key, without checking whether a retry carried the same business payload.
+- CI run 227 reproduced the issue: the new test expected `idempotency_key_payload_mismatch`, but the implementation returned the existing order instead (expected RED).
+- The PR #35 branch now computes and stores a SHA-256 fingerprint over normalized customer/contact fields and a deterministic variant/quantity list. Reuse with a changed payload is rejected; old rows lacking a fingerprint fail closed as unverifiable. The SQLite schema change is additive.
+- Regression coverage includes order mismatch, cart-request mismatch, same-payload retry, inventory non-duplication, and migration from the previous schema.
+- Latest GREEN verification is pending. This change has not been applied to production data; migration compatibility must be verified by CI and then on a disposable copy before any deployment.
