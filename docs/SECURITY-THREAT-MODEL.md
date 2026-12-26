@@ -37,7 +37,7 @@ Protect these assets:
 The reviewed default-branch API search did not identify an implemented administrative API or server-side admin/RBAC system. Product roadmap documents explicitly defer local authentication and role-based access. Therefore:
 
 - Treat the absence of an admin API as an intentional security boundary; do not add customer/order/catalogue administration endpoints until server-side identity and authorization are designed and tested.
-- The Studio endpoint's `STUDIO_ACCESS_CODE` is a shared access gate for a local AI feature, not a user identity, session system, or role model. It must not be reused to authorize administrative actions.
+- The Studio endpoint's `STUDIO_ACCESS_CODE` is a shared access gate for a local AI feature, not a user identity, session system, or role model. It must not be reused to authorize administrative actions. PR #35 proposes removing Studio from the active runtime; resolve that product decision before designing a replacement.
 - The Studio shared secret should be long, random, server-only, rotated after suspected exposure, and never embedded in source, static assets, logs, or deployment artifacts.
 - Public health/status responses should avoid disclosing internal model names, hostnames, environment variables, or infrastructure topology.
 - When admin functionality is introduced, define roles and resource-level permissions first; deny by default; use secure server-managed sessions, CSRF/origin protection, recovery controls, and immutable audit events.
@@ -49,6 +49,7 @@ The reviewed default-branch API search did not identify an implemented administr
 | THR-01 | Public caller spoofs X-Forwarded-For to bypass or poison rate limits | Abuse, denial of service | Trust only a documented proxy that overwrites forwarding headers; block direct-origin traffic; test spoofed headers |
 | THR-02 | Unauthenticated caller reaches administrative operations | Data disclosure or destructive business actions | No admin route until server-side identity, RBAC, session protection, audit trail, and negative authorization tests exist |
 | THR-03 | Oversized, malformed, or repeated requests exhaust resources | Availability loss | Stream limits before parsing, timeouts, rate limits, bounded concurrency, request-size tests |
+| THR-13 | One caller exhausts a shared global rate-limit bucket used by all visitors | Public inquiries/checkout become unavailable to legitimate customers | Treat current fixed shared buckets as interim only; verify trusted edge proxy/direct-origin controls and deploy a per-client/distributed limiter with abuse/load tests before public launch |
 | THR-04 | Catalogue import promotes forged prices, stock, or media | Fraud and customer harm | Quarantine imported records; validate provenance and hashes; require human approval; keep unverified stock/prices non-purchasable |
 | THR-05 | Checkout or payment callback is replayed or forged | Duplicate orders, incorrect payment/order state | Server-calculated totals, idempotency, signed callbacks, replay protection, reconciliation, state-machine tests |
 | THR-06 | SQL, path, or command injection | Data compromise or code execution | Parameterized SQL, allowlisted paths, no shell interpolation, static analysis and regression tests |
@@ -78,7 +79,7 @@ The latest reviewed audit identifies these blockers or conditional controls:
 | Finding | Current disposition in reviewed evidence | Release requirement |
 |---|---|---|
 | Admin authentication / RBAC | Not implemented as a safe admin surface | Implement server-side identity, least-privilege roles, session controls, audit trail, and deny-by-default tests |
-| Trusted proxy / client IP | Deployment-dependent; forwarded-header trust is unsafe without proxy enforcement | Verify proxy overwrite and direct-origin blocking in the actual hosting environment |
+| Trusted proxy / client IP | Deployment-dependent; forwarded-header trust is unsafe without proxy enforcement. Current fixed shared buckets (checkout 5/15m, inquiries 8/15m, Studio 12/min on this branch) can be exhausted by one caller | Verify proxy overwrite and direct-origin blocking; replace shared global quotas with a tested per-client/distributed limiter before public launch |
 | Dependency reproducibility | No tracked package lockfile in the reviewed default-branch tree | Commit and review a lockfile; use deterministic installation |
 | Dependency Review | GitHub Action failed because Dependency Graph is not enabled for this repository | Enable Dependency Graph in repository settings, then restore the Dependency Review workflow job |
 | Backup / restore | Scripts and CI test exist; production/hosted drills not evidenced | Run and record restore drills on the target deployment |
@@ -101,3 +102,14 @@ Do not mark a row complete based on documentation alone. Attach a commit, test r
 ## 8. Change governance
 
 Keep security work on a dedicated branch and PR. Do not rewrite or force-push another contributor's branch. Before touching shared files, compare the current base SHA and open PR diffs. Security findings must include: stable ID, severity, affected component, evidence, exploit preconditions, impact, remediation, test, owner, and residual risk.
+
+
+## 9. Newly confirmed availability risk
+
+The security branch currently uses fixed shared SQLite rate-limit keys because caller-supplied forwarding headers are not trusted and a trusted proxy has not been verified. This is safer against spoofed-IP bypass than trusting arbitrary headers, but it is not a per-client limiter:
+
+- Checkout request route: 5 requests per 15 minutes for all callers combined.
+- Public inquiry route: 8 requests per 15 minutes for all callers combined.
+- Studio route on this branch: 12 requests per minute for all callers combined.
+
+One caller can exhaust these quotas and temporarily deny service to every other visitor. This is a known residual availability risk, not an acceptable final public-launch configuration. Do not solve it by blindly trusting `X-Forwarded-For` or `X-Real-IP`. First verify the actual hosting proxy contract, header overwrite behavior, and direct-origin blocking; then use a per-client/distributed limiter and add abuse/load tests. If the deployment cannot provide a trustworthy client identity, use an edge-managed rate limit or another explicit platform control.
