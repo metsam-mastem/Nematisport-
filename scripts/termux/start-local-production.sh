@@ -8,7 +8,5 @@ cd '${RUNTIME_DIR}'
 export HOSTNAME='127.0.0.1'
 export PORT='3000'
 export NEMATISPORT_DB_PATH='${HOME}/.local/share/nematisport/nematisport.sqlite'
-export LOCAL_LLM_BASE_URL='http://127.0.0.1:8081/v1'
-export LOCAL_LLM_MODEL='Qwen3-0.6B-Q4_K_M'
 exec node server.js
 "
