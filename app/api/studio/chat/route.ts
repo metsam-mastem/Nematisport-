@@ -3,6 +3,7 @@ import { buildStudioPrompt, normalizeStudioRequest } from "@/lib/studio-context.
 import { resolveStudioAccess } from "@/lib/studio-access.mjs";
 import { readJsonBody } from "@/lib/read-json-body.mjs";
 import { consumeRateLimit } from "@/lib/local-db.mjs";
+import { createPublicStudioHealth } from "@/lib/studio-health.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 90;
@@ -33,36 +34,19 @@ function isSameOrigin(request: Request) {
 }
 
 export async function GET() {
-  const model = process.env.LOCAL_LLM_MODEL || "Qwen3-0.6B-Q4_K_M";
-  const accessConfigured = Boolean(process.env.STUDIO_ACCESS_CODE);
   try {
     const base = getBaseUrl().replace(/\/v1$/, "");
-    const response = await fetch(`${base}/health`, {
+    const response = await fetch(\`${base}/health\`, {
       cache: "no-store",
       signal: AbortSignal.timeout(1500),
     });
     return NextResponse.json(
-      {
-        provider: "llama.cpp",
-        configured: response.ok,
-        accessRequired: studioAccessRequired(),
-        accessConfigured,
-        model,
-        mode: "local",
-      },
+      createPublicStudioHealth(response.ok, studioAccessRequired()),
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {
     return NextResponse.json(
-      {
-        provider: "llama.cpp",
-        configured: false,
-        accessRequired: studioAccessRequired(),
-        accessConfigured,
-        model,
-        mode: "local",
-        error: "local_model_unavailable",
-      },
+      createPublicStudioHealth(false, studioAccessRequired()),
       { headers: { "Cache-Control": "no-store" } },
     );
   }
