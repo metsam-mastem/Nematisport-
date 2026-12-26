@@ -68,18 +68,18 @@ The repository has 21 API route handlers across seven domains. Identity and acce
 
 | Area | Current evidence | Remaining gap |
 |---|---|---|
-| Shared manager mutation boundary | `lib/manager-api.test.mjs` covers Origin rejection before identity lookup, anonymous 401, missing scope 403, ID/status validation, server-derived actor/scope and scoped database rejection for three mutation configurations | These are shared-handler tests, not full Next.js route-adapter tests |
+| Shared manager mutation boundary | PRs #79 and #82: `lib/manager-api.test.mjs` covers hostile and missing Origin rejection before identity lookup, anonymous 401, missing scope 403, ID/status validation, malformed JSON, overlong notes, server-derived actor/scope and scoped database rejection for three mutation configurations | These are shared-handler tests, not full Next.js route-adapter tests |
 | Identity store and access rules | Unit tests exist for identity access/store and role/session behavior | Full protected-route integration coverage and live OIDC staging |
 | Customer ownership | Database query functions constrain account records by user ID; identity/access unit tests exist | Route-level cross-customer negative tests for each customer API |
 | Public rate limiter | Unit tests cover scope isolation and expiry | Concurrency, multi-process/multi-instance consistency and deployed ingress behavior |
 | Request parsing | Unit tests exist for bounded JSON parsing | Route-level adapter tests across public and privileged APIs |
 | Payments | Helper-level Zarinpal tests exist; API routes are disabled | Signed provider callback, replay, settlement and reconciliation are NOT RUN |
 
-### Test discovery issue
+### Test discovery — resolved
 
-The current `package.json` script is `node --test lib/*.test.mjs`. This selects top-level test files under `lib/` and excludes nested files such as `lib/payments/zarinpal.test.mjs`. PR #86 edits that nested test file, but its CI run does not execute the changed test file under the current script. The overlapping top-level `lib/zarinpal.test.mjs` is executed, but this does not validate the nested test file.
+PR #94 updated `package.json` to run both `node --test "lib/*.test.mjs" "lib/**/*.test.mjs"`, scoped to the intended `lib/` test tree. Its CI passed, including the nested `lib/payments/zarinpal.test.mjs` suite, typecheck, lint, audit, build and CodeQL. The earlier discovery gap is resolved and [issue #87](https://github.com/metsam-mastem/Nematisport-/issues/87) is closed.
 
-Tracked separately in [issue #87](https://github.com/metsam-mastem/Nematisport-/issues/87). Do not treat a green test job as proof that an excluded test file ran.
+Continue to verify that new nested test files are included by the same CI command; a green test job should still be checked for the expected test suite when adding new test locations.
 
 ## 5. Prioritized follow-up
 
@@ -87,8 +87,7 @@ Tracked separately in [issue #87](https://github.com/metsam-mastem/Nematisport-/
 2. **SEC-03 — protected API coverage:** add route-adapter integration tests for all customer, manager and admin endpoints, including anonymous, wrong-role, wrong-owner, wrong-scope, malformed input, missing/invalid Origin and cache behavior.
 3. **OIDC operational validation:** configure a real provider and execute end-to-end staging sign-in, callback, session persistence, expiry and revocation tests.
 4. **MFA and recovery:** implement step-up controls for privileged actions and a replay-resistant, audited account-recovery lifecycle.
-5. **Test discovery:** close issue #87 and prove nested tests run in CI.
-6. **Production evidence:** complete hosted backup/restore, monitoring, rollback and browser/device acceptance.
+5. **Production evidence:** complete hosted backup/restore, monitoring, rollback and browser/device acceptance.
 
 ## 6. Status vocabulary
 
