@@ -8,11 +8,13 @@ The database path is configured only through `NEMATISPORT_DB_PATH`. Production d
 
 ## Railway profile
 
-Railway is a managed application-hosting environment and can run the repository Dockerfile.
+Railway is a managed application-hosting environment and can run the repository Dockerfile. Railway automatically detects a root-level file named `Dockerfile`.
 
 1. Connect the GitHub repository and select a non-production test environment first.
-2. Keep the Railway builder set to the repository `Dockerfile` through `railway.json`.
+2. In the service build settings, select the Dockerfile builder (or confirm automatic Dockerfile detection).
 3. Attach a persistent volume to the web service at `/data`.
+
+**Configuration-file compatibility:** this repository already contains a legacy `railway.json`. Railway has deprecated Config as Code in favor of `.railway/railway.ts`; existing JSON/TOML-configured services are supported only until 2027-01-01, and new services cannot opt into the legacy mechanism. Do not rely on `railway.json` for a new service. Configure the service in the Railway dashboard or adopt the current Infrastructure as Code workflow after reviewing its plan.
 4. Set `NEMATISPORT_DB_PATH=/data/nematisport.sqlite`.
 5. Keep one application replica while SQLite is used.
 6. Configure the public domain and HTTPS at Railway ingress.
