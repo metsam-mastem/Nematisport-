@@ -1,127 +1,158 @@
-# Identity Core and Authorization Architecture
+# Identity, Authentication and Authorization Architecture
 
-**Status:** Design baseline — not an implementation claim  
-**Decision state:** Provider and deployment-specific session design are intentionally unresolved  
-**Applies to:** Web storefront, future Android client, operational/admin APIs
+**Status:** Implemented web identity foundation; production activation remains configuration- and operations-gated.  
+**Baseline:** `main` at `fecd4c0fe74a2a6805ac77a680ee32c9c0ad53e9`  
+**Scope:** Web storefront, customer account, manager workspace and administrator console.
 
-## 1. Security boundary
+## 1. Current implementation status
 
-Until this architecture is implemented and verified:
-- Do not expose administrative APIs, customer-data dashboards, role-management endpoints, or privileged write operations.
-- Keep public enquiry and purchase-request routes narrowly scoped and independently rate-limited.
-- A hidden route, shared passcode, client-side role flag, or obscured navigation item is not authorization.
-- Every privileged operation must be denied by default at the server and data-access boundary.
-
-## 2. Logical identity model
-
-Keep these concepts separate:
-
-| Record | Purpose | Security requirement |
+| Capability | Repository state | Operational boundary |
 |---|---|---|
-| User | Stable internal principal | Immutable internal ID; explicit lifecycle state |
-| ExternalIdentity | Link to an identity provider subject | Unique provider + subject pair; never identify by mutable email alone |
-| Session | Authenticated browser/device context | Server-managed, revocable, bounded lifetime |
-| RoleBinding | Assigns a role within a scope | Server-owned; no client-side role assignment |
-| Permission | Action on a resource | Explicit allowlist; deny by default |
-| AuditEvent | Accountability for sensitive actions | Append-only semantics; actor, action, target, time, outcome, correlation ID |
-| RecoveryGrant | Controlled account recovery | Single-use, expiring, hashed at rest, audited |
+| OIDC web sign-in | Implemented with Authorization Code flow, state, nonce and PKCE | Requires a real provider registration and deployment secrets |
+| Identity mapping | Provider issuer + subject mapped to an internal user | Email is not an identity-matching key |
+| Web sessions | Opaque server-side sessions stored in SQLite; token digests persisted | Requires durable persistent storage and secure HTTPS deployment |
+| Customer role | Assigned on first successful OIDC sign-in | Customer-only by default |
+| Manager role | Explicit scope-bound role grants | Scope must match an allowed business category |
+| Administrator role | Global role; first grant uses trusted-shell bootstrap | Never self-assigned from a browser/API |
+| Session revocation | Logout, suspension and privilege changes revoke sessions | Verify against the deployed database and hosting topology |
+| Audit | Sensitive identity and role operations write audit events | Retention, export and independent backup policy still require operational approval |
+| MFA / step-up | Not implemented | Release gap |
+| Account recovery | Not implemented | Release gap |
+| Native Android sign-in | Not implemented | Future client; use OIDC Authorization Code + PKCE |
+| Production provider validation | Not evidenced in a live staging environment | Release gate |
 
-Do not store raw passwords, access tokens, refresh tokens, recovery secrets, or session secrets in ordinary application tables or logs.
+Do not describe a repository implementation as production-ready until provider configuration, deployment controls, end-to-end tests and operator evidence exist.
 
-## 3. Authentication strategy decision
+## 2. Trust and identity flow
 
-Do not build a custom password system as the first implementation. Select an identity provider only after confirming:
-1. Hosting topology and supported callback URLs.
-2. Web and Android client requirements.
-3. Account ownership, recovery, MFA, and account deletion requirements.
-4. Provider data residency, cost, exportability, and operational dependency.
-5. Whether the owner requires a self-hosted or managed identity service.
+```text
+Browser
+  -> OIDC authorization endpoint
+  -> registered callback (/api/auth/callback)
+  -> issuer / audience / signature / state / nonce / PKCE validation
+  -> internal user + external identity mapping (issuer, subject)
+  -> opaque session token (digest stored server-side)
+  -> HttpOnly session cookie
+  -> active account + current role bindings
+  -> permission check
+  -> owner/scope-constrained data query
+  -> no-store response
+```
 
-Preferred protocol baseline:
-- Web: OpenID Connect Authorization Code flow.
-- Android: OpenID Connect Authorization Code with PKCE using the system browser.
-- Validate issuer, audience, signature, expiry, nonce/state, and redirect URI server-side.
-- Do not put long-lived bearer tokens in browser localStorage or URLs.
+The browser is not authoritative for the actor, role, owner ID or manager scope. The server resolves the session and derives ownership/scope from persisted records.
 
-Provider selection remains an ADR and must not be inferred from this document.
+## 3. Roles and access surfaces
 
-## 4. Session controls
+| Principal | Allowed surface | Boundary |
+|---|---|---|
+| Guest | Public catalogue, enquiry and purchase-request intake | No account ownership; no privileged data |
+| Customer | `/account` | Own records only; ownership derives from session subject |
+| Manager | `/manager` | Assigned scopes only; mixed-scope records are filtered per line |
+| Administrator | `/admin`, `/admin/users`, `/admin/audit` | Global administrative permissions |
+| Unauthenticated | `/login` | No protected data access |
 
-### Web
-- Use opaque server-side sessions in a durable session store.
-- Cookie flags: Secure, HttpOnly, SameSite=Lax (or stricter where compatible), Path=/; omit Domain unless subdomain sharing is explicitly required.
-- Rotate session identifiers after login, privilege change, and recovery.
-- Enforce idle and absolute expiry; revoke on logout, credential change, account disablement, and suspected compromise.
-- Protect state-changing cookie-authenticated requests with CSRF tokens and Origin/Referer validation.
-- Never treat CORS as an authorization control.
+Canonical navigation is `/portal`. Navigation visibility is usability only; each page, API and data operation must independently enforce authorization.
 
-### Android
-- Use Authorization Code + PKCE through the system browser.
-- Keep refresh credentials in Android Keystore-backed secure storage; never in logs, backups, clipboard, or ordinary preferences.
-- Use short-lived access tokens and refresh-token rotation/reuse detection.
-- Support per-device session revocation.
+## 4. Authorization rules
 
-## 5. Authorization model
+- Use explicit permissions and deny by default.
+- Resolve the current account and active role bindings from the server-side identity store for privileged operations.
+- Derive customer ownership from the verified session subject; never trust a submitted user/owner ID.
+- Derive manager scopes from persisted role bindings; never trust a browser-supplied scope.
+- Enforce resource scope in the database query or transaction, not only in the UI.
+- Re-check the active persisted actor session inside privileged identity mutations.
+- Revoke active sessions when roles change or an account is suspended.
+- Do not let ordinary role APIs grant global administrator access.
+- Do not link historical guest records to accounts by email or telephone.
+- Keep payment and stock-reserving order transitions disabled until their full lifecycle and reconciliation are verified.
 
-Use RBAC for coarse-grained job roles and resource-level checks for actual decisions. Suggested starting roles (not yet assigned to real users):
+## 5. First administrator bootstrap
 
-| Role | Intended scope |
-|---|---|
-| Owner | Full business administration; high-risk actions require step-up confirmation |
-| Administrator | User and operational configuration, excluding owner transfer |
-| Catalogue Manager | Product, variant, media, price and provenance workflows |
-| Order Operator | Enquiry and purchase-request processing |
-| Production Manager | Manufacturing and print work orders, capacity and job status |
-| Finance Operator | Financial records and reconciliation, no credential administration |
-| Read-only Auditor | Read approved operational records and audit evidence |
+The first global administrator is provisioned only from a trusted deployment shell after the target identity has completed OIDC sign-in.
 
-Rules:
-- Bind roles to a tenant/store/business scope even if the first deployment has only one.
-- Check permission on every server request and every sensitive data operation.
-- Enforce object ownership/scope in the query, not only in the UI.
-- Separate approval from execution for refunds, payment state changes, owner transfer, bulk export, and destructive operations.
-- No wildcard administrator role for integrations or automation by default.
-- Record denied high-risk actions as security events without leaking secrets.
+Required operator controls:
+1. Resolve the exact OIDC issuer and subject from trusted identity evidence.
+2. Run the bootstrap command in dry-run mode.
+3. Review the target account and expected change.
+4. Set the explicit confirmation value and execute once.
+5. Verify the resulting role binding and audit event.
+6. Remove temporary bootstrap environment values from the shell/deployment context.
 
-## 6. Audit and accountability
+Never add a default admin credential, email-based bootstrap, public bootstrap endpoint or self-promotion control.
 
-For each sensitive event record:
-- event ID, timestamp, actor ID, authentication/session reference, action, target type/ID, scope;
-- outcome (allowed/denied), reason code, request correlation ID;
-- before/after hashes or a minimized structured change summary where appropriate.
+## 6. Deployment configuration
 
-Never log passwords, tokens, cookies, full payment credentials, or unnecessary customer personal data. Restrict audit-log reads and define retention before production use. Protect audit records from ordinary application-user modification.
+Use `.env.identity.example` as the variable-name reference. Store real values only in the hosting provider's secret manager.
 
-## 7. Required negative tests
+Required OIDC settings:
+- `NEMATI_OIDC_ISSUER`
+- `NEMATI_OIDC_CLIENT_ID`
+- `NEMATI_OIDC_CLIENT_SECRET`
+- `NEMATI_OIDC_REDIRECT_URI` — must exactly match the registered HTTPS callback URL.
 
-Before enabling any admin route, test at minimum:
-- anonymous request is denied;
-- authenticated user without role is denied;
-- role from another scope is denied;
-- disabled/revoked/expired session is denied;
-- client-supplied role, user ID, price, owner, or approval flag is ignored;
-- CSRF and invalid Origin requests are denied;
-- session ID changes after login and privilege elevation;
-- logout and account disablement revoke server-side sessions;
-- sensitive actions create audit events;
-- concurrent/replayed refresh use is rejected;
-- object-level access cannot be bypassed by changing an identifier.
+The first-admin bootstrap uses temporary trusted-shell values:
+- `NEMATI_ADMIN_BOOTSTRAP_ISSUER`
+- `NEMATI_ADMIN_BOOTSTRAP_SUBJECT`
+- `NEMATI_ADMIN_BOOTSTRAP_CONFIRM`
 
-## 8. Delivery sequence
+The legacy `NEMATI_SESSION_SECRET` is retained for compatibility with the earlier signed-session foundation; current OIDC sessions are opaque and stored as SHA-256 token digests in SQLite. Do not remove legacy configuration until code and deployment compatibility are verified.
 
-1. **Decision gate:** select hosting topology and identity provider; record an ADR.
-2. **Identity foundation:** user lifecycle, provider mapping, session store, recovery and MFA policy.
-3. **Authorization foundation:** permission registry, role bindings, scope checks, deny-by-default middleware.
-4. **Audit foundation:** structured event model, protected persistence, retention and review.
-5. **Protected pilot:** one low-risk read-only admin endpoint behind authorization.
-6. **Sensitive operations:** introduce writes individually with negative tests and audit coverage.
-7. **Android integration:** PKCE, secure credential storage and device revocation.
+Operational requirements:
+- Serve the application only through correctly configured HTTPS.
+- Use persistent storage for the SQLite database; ephemeral filesystems are not acceptable.
+- Restrict direct-origin access and define which proxy is trusted to overwrite forwarding headers before using client IPs for rate limiting.
+- Keep database backups encrypted and access-controlled; test restore on the actual hosting target.
+- Keep provider secrets and bootstrap values out of Git, logs and client bundles.
+- Verify cookie flags, callback URL, response headers, session revocation and database persistence in staging.
 
-No step is complete from documentation alone. Each needs implementation evidence, tests, staging verification and human review.
+## 7. Security verification matrix
 
-## 9. Explicit non-goals
+Before production approval, exercise at least these negative and positive cases:
 
-- No identity provider is selected here.
-- No production credentials or real user roles are created.
-- No custom password hashing or home-grown OAuth implementation is authorized.
-- No admin API is enabled by this architecture document.
+- Anonymous access to customer, manager and admin APIs returns 401.
+- Authenticated customer access to manager/admin APIs returns 403.
+- Manager access to another manager's scope returns 403 and leaks no row or aggregate.
+- A customer cannot read another customer's records by changing identifiers.
+- Suspended, expired or revoked sessions cannot access protected routes.
+- Invalid, missing or cross-origin Origin is rejected on cookie-authenticated state-changing routes.
+- Client-supplied actor, role, owner and scope values do not change authorization decisions.
+- Role assignment, revocation and suspension are audited and revoke affected sessions.
+- Invalid OIDC state, nonce, issuer, audience, callback URL and PKCE inputs fail closed.
+- Redirect targets cannot escape the local application origin.
+- Rate-limit behavior is tested against the real trusted-proxy topology.
+- Every manager workflow transition is tested at the API boundary, including 401, 403, invalid Origin, invalid transition and cross-scope record IDs.
+
+The manager workflow mutation endpoints are being delivered separately; do not treat their route-level security tests as complete until that workstream reports passing evidence.
+
+## 8. Open release gates
+
+| Gate | State | Evidence needed |
+|---|---|---|
+| Provider setup and real OIDC staging sign-in | Pending | Provider registration, secret configuration and end-to-end callback test |
+| MFA / step-up authentication | Not implemented | Provider-supported MFA policy and high-risk action tests |
+| Account recovery | Not implemented | Secure recovery lifecycle, expiry, replay prevention and audit |
+| Android authentication | Not implemented | Native Authorization Code + PKCE and secure credential storage |
+| API resource-level authorization coverage | In progress | Route inventory, negative tests and independent review |
+| Trusted proxy / direct-origin controls | Pending | Hosting topology, spoofed-header tests and ingress restrictions |
+| Backup / restore drill | Pending | Successful restore evidence and RPO/RTO |
+| Browser E2E and RTL/LTR acceptance | Pending | Automated critical journeys and real-device review |
+| Payment and stock lifecycle | Disabled / blocked | Signed callbacks, replay protection, reconciliation and stock state machine |
+
+## 9. Must / must not
+
+**Must**
+- Keep authentication, authorization, ownership and scope enforcement server-side.
+- Keep every sensitive mutation auditable and transactionally guarded.
+- Keep this document synchronized with code, tests and deployment evidence.
+- Mark a gate complete only when its acceptance evidence is linked and reviewed.
+
+**Must not**
+- Claim MFA, recovery, Android sign-in or production OIDC readiness before implementation and testing.
+- Grant admin privileges through public forms, email matching or ordinary role APIs.
+- Trust client-supplied identity, role, scope, payment status or ownership.
+- Enable payment or stock reservation while the lifecycle is incomplete.
+- Treat a passing build or CodeQL run as proof of production security.
+
+## 10. Maintenance
+
+Update this architecture whenever identity schema, OIDC behavior, role permissions, API boundaries, hosting topology or recovery policy changes. Every update must identify the baseline commit and link its implementation and test evidence.
