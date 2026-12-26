@@ -23,10 +23,11 @@ The current product direction is still under review. PR #34 proposes an online w
 | Inquiry and checkout rate limits | Caller-controlled forwarding headers are ignored; shared SQLite bucket | CI run 240 passed; no abuse/load test | Trusted proxy and multi-instance behavior not verified | Partial / release blocker |
 | Shared-bucket availability | Checkout 5/15m and inquiries 8/15m are global per endpoint; Studio 12/min | No adversarial load test | Not verified | Known residual risk |
 | Baseline response headers | Added in Next config on security branch | CI run 240 production build passed | Actual preview/production response headers not inspected | Implemented / deployment unverified |
-| CodeQL and dependency analysis | Security workflow with CodeQL JS/TS and npm audit | Security analysis run 25 passed both jobs on head 001a904 | N/A | CI verified |
+| CodeQL and dependency analysis | Security workflow with CodeQL JS/TS and npm audit; actions pinned to reviewed commit SHAs | Security analysis run 25 passed both jobs on head 001a904; rerun pending after latest workflow changes | N/A | CI verified on prior head; latest pending |
 | Dependency advisory audit | npm audit --audit-level=high | CI run 240 and security run 25 passed | N/A | CI verified |
 | Dependency Review | Not active in workflow pending Dependency Graph | Previously blocked because Dependency Graph unavailable | N/A | Blocked on repository setting |
 | Dependency lockfile | No package-lock.json on reviewed tree | CI still uses npm install, not npm ci | N/A | Open |
+| Automated dependency updates | Dependabot npm and GitHub Actions weekly update policy added on security branch | Configuration awaits CI and merge; Dependabot not active on main yet | N/A | Prepared / not active until merge |
 | Admin identity / RBAC | Architecture documented only; no admin API approved | No implementation tests | No admin surface approved | Not implemented |
 | Secure session lifecycle | Design documented only | Not tested | Not verified | Not implemented |
 | CSP | Deliberately not enforced pending inventory/report-only phase | No browser report-only evidence | Not verified | Deferred |
@@ -34,8 +35,8 @@ The current product direction is still under review. PR #34 proposes an online w
 | Branch protection | Legacy protection endpoint unavailable to integration; no rulesets returned | Effective policy cannot be inferred | N/A | Unverified |
 | Backup/restore | Product scripts and CI test exist | CI run 240 backup/restore step passed | Hosted restore drill absent | Partial |
 | Payment callbacks | Zarinpal request/callback endpoints return disabled responses | No signed-callback acceptance evidence | Not verified | Disabled / blocked |
-| Studio public health | Response reduced to configured/accessRequired booleans; provider/model/host/secret state omitted | New unit tests included in CI run 240 | Deployed endpoint not independently inspected | Implemented / CI verified |
-| Telegram media import | Manual validated redirects; 12 MiB streaming ceiling | Regression tests passed in CI run 240 | External source behavior not independently exercised in production | Implemented / CI verified |
+| Studio public health | Response reduced to configured/accessRequired booleans; provider/model/host/secret state omitted | New unit tests added after CI run 240; latest run pending | Deployed endpoint not independently inspected | Implemented / awaiting CI |
+| Telegram media import | Manual validated redirects; 12 MiB streaming ceiling | Regression tests passed in CI run 240 on head 001a904 | External source behavior not independently exercised in production | Implemented / CI verified |
 
 ## 3. Latest verification evidence
 
@@ -43,7 +44,8 @@ The current product direction is still under review. PR #34 proposes an online w
 - CI run 240 (`51890172074`): **success** on the exact head. Dependency installation, advisory reporting, SQLite backup/restore test, all Node tests, typecheck, lint, npm audit, and production build passed.
 - Security analysis run 25 (`51890172071`): **success** on the exact same head. CodeQL JavaScript/TypeScript analysis and dependency advisory audit both passed.
 - The media-sync fix was corrected after earlier CI failures; run 240 is the accepted passing evidence for the final media-sync implementation.
-- The public Studio health response was subsequently minimized to the two UI capability flags and regression tests were added. A fresh CI run is required for these newer commits.
+- The public Studio health response was minimized to the two UI capability flags; regression tests were added. CI run 247 failed TypeScript on an intermediate malformed route edit; the handler was corrected in commit `5551992`. A fresh CI run is required for the corrected route and later workflow/dependabot commits.
+- GitHub Actions references in CI and security workflows are now pinned to full commit SHAs. Dependabot weekly npm and GitHub Actions update proposals are configured on this branch but are not active on `main` until merge.
 - No production deployment is claimed. Vercel preview feedback is not proof of deployment or production readiness.
 - PR #36 remains open and Draft; no merge is authorized.
 - PR #34 and PR #35 remain open/unmerged. Their product/runtime decisions must be reconciled before integration.
@@ -70,6 +72,10 @@ The original downloader followed redirects automatically and checked the final h
 
 **Remediation on this branch:** redirects are manual and every redirect target is validated as HTTPS `cdn4.telesco.pe` before the next request; credentials and alternate ports are rejected. Response bytes are consumed incrementally with a hard 12 MiB ceiling, including when Content-Length is absent or inaccurate. Regression tests cover off-host redirects and streaming-size enforcement. **State: implemented; CI run 240 passed on the code head before the subsequent Studio-health-only commits.**
 
+### SEC-SUPPLY-01 — Mutable GitHub Actions references
+
+The original CI and security workflows referenced actions by movable major-version tags. The security branch now pins checkout, setup-node, and CodeQL actions to full commit SHAs and limits the CI workflow token to `contents: read`. The upstream tags were resolved through the GitHub API; the CodeQL v3 tag object was unsigned, so SHA pinning prevents tag drift but does not substitute for independent source review. Weekly Dependabot proposals for npm and GitHub Actions are configured on this branch; they become active only after merge.
+
 ### SEC-PAY-01 — External payment is disabled
 
 The reviewed Zarinpal request and callback routes fail closed. Keep them disabled until public HTTPS callback reachability, signed provider verification, replay defense, idempotency, reconciliation, and negative tests are proven.
@@ -87,7 +93,7 @@ No PR is authorized to merge or deploy by this register. Compare current heads a
 
 ## 6. Next gates
 
-1. Re-run CI and Security analysis after the Studio health response minimization; verify the new head.
+1. Re-run CI and Security analysis after Studio health minimization, action SHA pinning, and Dependabot configuration; verify the latest head.
 2. Resolve #34/#35 product and runtime decisions; preserve the online web + native Android target only after owner review.
 3. Confirm hosting topology, trusted proxy behavior, direct-origin blocking, and a per-client/distributed limiter. The current shared global quota is not a public-launch control.
 4. Generate a real lockfile with the project package manager in a controlled checkout; review it, commit it, then use `npm ci`. Do not hand-author a lockfile.
