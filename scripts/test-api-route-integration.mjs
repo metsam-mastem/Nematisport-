@@ -1,0 +1,197 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { createServer } from "node:net";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+
+import {
+  assignIdentityRole,
+  bootstrapFirstAdmin,
+  createIdentitySession,
+  findOrCreateExternalIdentity,
+  resolveIdentitySession,
+} from "../lib/identity-store.mjs";
+import { closeLocalDatabase, openLocalDatabase, saveOrderInquiry } from "../lib/local-db.mjs";
+import { SESSION_COOKIE } from "../lib/identity-access.mjs";
+
+async function unusedPort() {
+  const server = createServer();
+  await new Promise((resolve, reject) => server.listen(0, "127.0.0.1", resolve).once("error", reject));
+  const address = server.address();
+  await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  return address.port;
+}
+
+function seedIdentityFixtures(filename) {
+  const issuer = "https://route-integration.invalid";
+  const suffix = randomUUID();
+  const external = (name) => findOrCreateExternalIdentity({
+    issuer,
+    subject: `${name}-${suffix}`,
+    email: null,
+    emailVerified: false,
+  }, filename);
+
+  const adminIdentity = external("admin");
+  bootstrapFirstAdmin({
+    issuer,
+    subject: `admin-${suffix}`,
+    confirmation: "NEMATI_BOOTSTRAP_FIRST_ADMIN",
+  }, { filename });
+  const adminSession = createIdentitySession(adminIdentity.userId, { filename });
+  const adminActor = resolveIdentitySession(adminSession.token, { filename });
+  assert.ok(adminActor, "fixture admin session must resolve");
+
+  const managerIdentity = external("manager");
+  assignIdentityRole({
+    actorSession: adminActor,
+    userId: managerIdentity.userId,
+    role: "manager",
+    scopeId: "sportswear",
+  }, { filename });
+  const managerSession = createIdentitySession(managerIdentity.userId, { filename });
+
+  const otherManagerIdentity = external("other-manager");
+  assignIdentityRole({
+    actorSession: adminActor,
+    userId: otherManagerIdentity.userId,
+    role: "manager",
+    scopeId: "print",
+  }, { filename });
+  const otherManagerSession = createIdentitySession(otherManagerIdentity.userId, { filename });
+
+  const customerIdentity = external("customer");
+  const customerSession = createIdentitySession(customerIdentity.userId, { filename });
+
+  const inquiry = saveOrderInquiry({
+    customer_name: "Integration Test",
+    phone: "09120000000",
+    inquiry_type: "apparel_custom",
+    quantity: 2,
+    details: "Disposable route integration fixture",
+  }, filename, customerIdentity.userId);
+
+  closeLocalDatabase(filename);
+  return {
+    customerToken: customerSession.token,
+    managerToken: managerSession.token,
+    otherManagerToken: otherManagerSession.token,
+    inquiryId: inquiry.id,
+  };
+}
+
+test("actual Next.js protected API route handlers enforce identity and scope", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "nematisport-route-it-"));
+  const database = join(directory, "integration.sqlite");
+  const port = await unusedPort();
+  const baseUrl = `http://localhost:${port}`;
+  const fixtures = seedIdentityFixtures(database);
+  const env = {
+    ...process.env,
+    NODE_ENV: "production",
+    PORT: String(port),
+    HOSTNAME: "0.0.0.0",
+    NEMATISPORT_DB_PATH: database,
+  };
+  const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], {
+    cwd: process.cwd(),
+    env,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let serverOutput = "";
+  server.stdout.on("data", (chunk) => { serverOutput += chunk.toString(); });
+  server.stderr.on("data", (chunk) => { serverOutput += chunk.toString(); });
+
+  t.after(async () => {
+    server.kill("SIGTERM");
+    await new Promise((resolve) => {
+      if (server.exitCode !== null) return resolve();
+      server.once("exit", resolve);
+      setTimeout(resolve, 3000).unref();
+    });
+    closeLocalDatabase(database);
+    await rm(directory, { recursive: true, force: true });
+  });
+
+  let ready = false;
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    if (server.exitCode !== null) break;
+    try {
+      const response = await fetch(`${baseUrl}/api/health`);
+      if (response.status === 200) { ready = true; break; }
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  assert.equal(ready, true, `Next.js server did not become ready. Output:\n${serverOutput}`);
+
+  const cookie = (token) => ({ cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` });
+
+  await t.test("customer orders route rejects anonymous callers", async () => {
+    const response = await fetch(`${baseUrl}/api/account/orders`);
+    assert.equal(response.status, 401);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+  });
+
+  await t.test("customer orders route allows the owner and rejects a manager role", async () => {
+    const allowed = await fetch(`${baseUrl}/api/account/orders`, { headers: cookie(fixtures.customerToken) });
+    assert.equal(allowed.status, 200);
+    assert.deepEqual(await allowed.json(), { orders: [] });
+    assert.equal(allowed.headers.get("cache-control"), "no-store");
+
+    const wrongRole = await fetch(`${baseUrl}/api/account/orders`, { headers: cookie(fixtures.managerToken) });
+    assert.equal(wrongRole.status, 200);
+    assert.deepEqual(await wrongRole.json(), { orders: [] });
+    assert.equal(wrongRole.headers.get("cache-control"), "no-store");
+  });
+
+  await t.test("manager inquiry route rejects anonymous, wrong-scope and cross-origin mutations", async () => {
+    const endpoint = `${baseUrl}/api/manager/inquiries/${fixtures.inquiryId}/status`;
+    const body = JSON.stringify({ status: "in_review" });
+
+    const anonymous = await fetch(endpoint, {
+      method: "POST",
+      headers: { origin: baseUrl, "content-type": "application/json" },
+      body,
+    });
+    assert.equal(anonymous.status, 401);
+
+    const wrongScope = await fetch(endpoint, {
+      method: "POST",
+      headers: { ...cookie(fixtures.otherManagerToken), origin: baseUrl, "content-type": "application/json" },
+      body,
+    });
+    assert.equal(wrongScope.status, 403);
+    assert.equal(wrongScope.headers.get("cache-control"), "no-store");
+
+    const crossOrigin = await fetch(endpoint, {
+      method: "POST",
+      headers: { ...cookie(fixtures.managerToken), origin: "https://attacker.invalid", "content-type": "application/json" },
+      body,
+    });
+    assert.equal(crossOrigin.status, 403);
+    assert.deepEqual(await crossOrigin.json(), { error: "invalid_origin" });
+
+    const db = openLocalDatabase(database);
+    const unchanged = db.prepare("SELECT status FROM order_inquiries WHERE id=?").get(fixtures.inquiryId);
+    assert.equal(unchanged.status, "pending", "denied requests must not mutate the inquiry");
+    closeLocalDatabase(database);
+  });
+
+  await t.test("manager mutation succeeds only for its assigned scope", async () => {
+    const response = await fetch(`${baseUrl}/api/manager/inquiries/${fixtures.inquiryId}/status`, {
+      method: "POST",
+      headers: { ...cookie(fixtures.managerToken), origin: baseUrl, "content-type": "application/json" },
+      body: JSON.stringify({ status: "in_review" }),
+    });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { inquiryId: fixtures.inquiryId, status: "in_review" });
+
+    const db = openLocalDatabase(database);
+    const row = db.prepare("SELECT status FROM order_inquiries WHERE id=?").get(fixtures.inquiryId);
+    assert.equal(row.status, "in_review");
+  });
+});
