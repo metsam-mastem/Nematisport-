@@ -19,6 +19,6 @@ export async function POST(request:Request,{params}:Context){
  const value=body as {status?:unknown;note?:unknown};
  if(typeof value.status!=="string"||!STATUSES.has(value.status))return NextResponse.json({error:"invalid_inquiry_status"},{status:422});
  if(value.note!==undefined&&value.note!==null&&(typeof value.note!=="string"||value.note.length>1000))return NextResponse.json({error:"invalid_manager_note"},{status:422});
- try{return NextResponse.json(updateManagerInquiryStatus(inquiryId,value.status,value.note as string|null|undefined,scopes,session.sub),{headers:{"Cache-Control":"no-store"}});}
+ try{return NextResponse.json(updateManagerInquiryStatus(inquiryId,value.status as "in_review"|"quoted"|"accepted"|"rejected"|"completed",value.note as string|null|undefined,scopes,session.sub),{headers:{"Cache-Control":"no-store"}});}
  catch(error){const code=error instanceof Error?error.message:"inquiry_update_failed";const status=code==="forbidden_scope"?403:code==="inquiry_not_found"?404:code==="invalid_inquiry_transition"?409:503;return NextResponse.json({error:status===503?"inquiry_update_failed":code},{status});}
 }
