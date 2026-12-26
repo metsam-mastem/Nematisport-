@@ -70,6 +70,7 @@ The named Docker volume `nematisport-data` persists the SQLite database across c
 
 ## Operational references
 
+- [Dedicated VPS runbook](SELF-HOSTED-VPS.md)
 - [Backup and restore operations](OPS-BACKUP-RESTORE.md)
 - [Security operations](SECURITY-OPERATIONS.md)
 - [Remediation register](REMEDIATION-REGISTER.md)
