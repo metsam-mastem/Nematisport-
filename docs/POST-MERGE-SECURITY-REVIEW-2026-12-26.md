@@ -38,7 +38,7 @@ Do not describe authentication as production-ready. OIDC issuer, audience, signa
 
 ## Telegram media sync
 
-The current failure is a manifest provenance problem: one upstream Telegram CDN URL no longer resolves (HTTP 404). Do not silently skip missing assets or mark the mirror verified. The correct remediation is to identify the exact product manifest item, obtain a valid seller-approved source URL or remove the stale URL with provenance retained, then rerun the mirror. This workflow has write permission because it commits verified assets; restrict and review that automation separately.
+The current failure is a manifest provenance problem: one upstream Telegram CDN URL no longer resolves (HTTP 404). Do not silently skip missing assets or mark the mirror verified. The exact failing URL was not exposed in the job log. The media workflow has now been hardened on the follow-up branch: network download and validation run with read-only permissions, verified output is uploaded as an artifact, and a separate write-capable job opens a review PR instead of pushing directly to main. The stale URL still requires identification and a seller-approved replacement or a provenance-preserving removal; do not mark the mirror verified until that is resolved.
 
 ## Release blockers
 
