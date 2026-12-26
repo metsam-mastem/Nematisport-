@@ -1,6 +1,6 @@
 # Nemati Identity & Access Architecture
 
-**Status:** Identity/RBAC foundations are merged. Persistent local identity, role bindings and revocable opaque sessions are implemented on an isolated workstream. Provider-backed login and role-management UI remain pending.
+**Status:** RBAC and persistent session foundations are merged. Generic OIDC Authorization Code + PKCE web login is implemented on this isolated workstream. Admin bootstrap, recovery/MFA, admin management UI and business API guards remain follow-up work.
 **Scope:** Public web, customer account, manager workspace, administrator console, future Android client.
 
 ## Entry points
@@ -8,7 +8,9 @@
 | Environment | Route | Required access |
 |---|---|---|
 | Unified gateway | /portal | Public navigation only |
-| Sign-in | /login | Public; provider callback pending |
+| Sign-in | /login | Public |
+| OIDC start | GET /api/auth/login | Public; begins state/nonce/PKCE transaction |
+| OIDC callback | GET /api/auth/callback | Provider response with one-time state |
 | Customer account | /account | Active customer session |
 | Manager workspace | /manager | Manager role in at least one scope, or global admin |
 | Administrator console | /admin | Global admin only |
@@ -24,8 +26,8 @@ A URL is navigation, never proof of authorization. Every protected page and prot
 - Session: cryptographically random opaque bearer token; only SHA-256 digest is persisted.
 - Role binding: role plus optional organizational scope.
 - Permission: explicit action/resource capability.
+- Login transaction: one-time state hash, nonce, PKCE verifier and safe relative return path, expiring after ten minutes.
 - Audit event: actor, action, target, scope, timestamp, outcome and correlation ID.
-- Recovery grant: single-use, short-lived, hashed and audited.
 
 ## Roles and boundaries
 
@@ -35,21 +37,23 @@ A URL is navigation, never proof of authorization. Every protected page and prot
 | Manager | Assigned division/location | Scoped orders, inquiries, catalog, production and reports |
 | Admin | Global | Role assignment, staff management, settings, audit and cross-scope operations |
 
-New external identities receive customer-only access. Manager/admin access is never inferred from email or provider claims. Managers require an explicit non-empty scope. Admin is global and requires a separately controlled bootstrap; normal role-management code deliberately refuses to grant admin. Self-role changes are denied; the last active admin cannot be revoked.
+New external identities receive customer-only access. Manager/admin access is never inferred from email or provider claims. Managers require an explicit non-empty scope. Admin is global and requires a separately controlled bootstrap; normal role-management code deliberately refuses to grant admin. Self-role changes are denied.
 
 ## Authentication protocol
 
-The repository has not selected an identity provider. Do not invent a password database or a shared administrator passcode.
+The web client uses a configured generic OpenID Connect provider:
+- Authorization Code flow with PKCE S256.
+- Per-attempt cryptographically random state and nonce.
+- Provider discovery from the configured issuer; HTTPS required in production.
+- Requested scopes: openid, email and profile; only validated ID-token claims establish the local external identity.
+- Callback verifies issuer, signature, expiry, state, nonce and PKCE through openid-client before creating a local account or session.
+- Exact callback URI comes from NEMATI_OIDC_REDIRECT_URI and must end in /api/auth/callback.
+- Browser session cookie: HttpOnly, Secure in production, SameSite=Lax, Path=/, one-hour Max-Age.
+- State cookie is HttpOnly, SameSite=Lax and scoped to the callback path for ten minutes.
+- Account linking is by exact issuer + provider subject only; matching email never links accounts.
+- Logout revokes the database session and clears the cookie.
 
-Target protocol:
-- Web: OpenID Connect Authorization Code flow.
-- Android: Authorization Code + PKCE through the system browser.
-- Server validates issuer, audience, signature, expiry, nonce, state and redirect URI.
-- Browser session cookie: HttpOnly, Secure in production, SameSite=Lax or stricter where compatible, Path=/, bounded Max-Age.
-- Rotate session identifiers after authentication and privilege changes; revoke on logout, identity recovery, account suspension and role changes.
-- Never put bearer tokens in localStorage, URLs, analytics or logs.
-
-The external identity adapter may create or find a local account only after a trusted OIDC callback has completed all protocol validation. It deliberately does not link accounts by matching email. Session creation returns an opaque token once; store it only in an HttpOnly cookie. The database stores only its SHA-256 digest. Session resolution checks active account state, expiry, revocation and live role bindings.
+Android should use Authorization Code + PKCE through the system browser and an app link/custom URI callback only after a separate mobile-client registration and redirect-URI review. Do not embed a confidential client secret in Android.
 
 ## Authorization rules
 
@@ -64,14 +68,14 @@ The external identity adapter may create or find a local account only after a tr
 ## Configuration contract
 
 - NEMATISPORT_DB_PATH: persistent writable SQLite path; back up and protect this file.
-- NEMATI_SESSION_SECRET: legacy signed-session secret used by the initial foundation; new opaque DB sessions do not require it.
-- NEMATI_OIDC_ISSUER
-- NEMATI_OIDC_CLIENT_ID
-- NEMATI_OIDC_CLIENT_SECRET (server-side only)
-- NEMATI_OIDC_REDIRECT_URI
+- NEMATI_OIDC_ISSUER: exact issuer identifier from the identity provider.
+- NEMATI_OIDC_CLIENT_ID: registered web client identifier.
+- NEMATI_OIDC_CLIENT_SECRET: server-side only; omit only for a provider-supported public client.
+- NEMATI_OIDC_REDIRECT_URI: absolute HTTPS callback URL ending in /api/auth/callback.
+- NEMATI_SESSION_SECRET: legacy signed-session key; not used by opaque database sessions.
 
-Do not mark authentication production-ready until callback validation, durable backups, session revocation tests, logout, recovery, MFA policy and integration tests are complete.
+Do not deploy until the provider is configured, callback URI is registered, durable backups are enabled and provider-specific integration tests pass. Recovery, MFA, admin bootstrap, protected role-management API and business API guards remain pending.
 
-## Implementation boundary
+## Operational boundary
 
-The persistence workstream adds account/identity/role/session storage, hashed bearer-token storage, logout revocation, role-change revocation and audit records. It does not yet provide an OIDC callback, production session-cookie issuance after login, account recovery, MFA, a protected admin role-provisioning API or business API guards. Protected routes fail closed without a valid active database session.
+This implementation provides web OIDC login, validated external identity persistence, customer-only self-registration, opaque revocable sessions and logout. It does not claim to provide account recovery, MFA, an admin bootstrap path, full admin console operations, Android authentication or resource-level guards for every business API.
