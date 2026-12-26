@@ -19,34 +19,34 @@ The current product direction is still under review. PR #34 proposes an online w
 
 | Control | Repository evidence | Automated evidence | Deployed evidence | State |
 |---|---|---|---|---|
-| Bounded JSON body parsing | JSON media-type allowlist; bounded streaming body | CI run 255 passed on head fd2eddf | Runtime behavior not independently tested in deployment | Implemented / CI verified |
-| Inquiry and checkout rate limits | Caller-controlled forwarding headers ignored; shared SQLite bucket | CI run 255 passed; abuse/load test absent | Trusted proxy and multi-instance behavior not verified | Partial / release blocker |
+| Bounded JSON body parsing | JSON media-type allowlist; bounded streaming body | CI run 261 passed on head 5915195 | Runtime behavior not independently tested in deployment | Implemented / CI verified |
+| Inquiry and checkout rate limits | Caller-controlled forwarding headers ignored; shared SQLite bucket | CI run 261 passed; abuse/load test absent | Trusted proxy and multi-instance behavior not verified | Partial / release blocker |
 | Shared-bucket availability | Checkout 5/15m and inquiries 8/15m globally; Studio 12/min | No adversarial load test | Not verified | Known residual risk |
-| Baseline response headers | Added in Next config on security branch | CI run 255 build passed | Actual preview/production response headers not inspected | Implemented / deployment unverified |
-| CodeQL and dependency analysis | CodeQL JS/TS and npm audit; actions pinned to full commit SHAs | Security run 32 passed on head fd2eddf | N/A | CI verified |
+| Baseline response headers | Added in Next config on security branch | CI run 261 build passed | Actual preview/production response headers not inspected | Implemented / deployment unverified |
+| CodeQL and dependency analysis | CodeQL JS/TS and npm audit; actions pinned to full commit SHAs | Security run 32 passed on head 5915195 | N/A | CI verified |
 | Dependency Review | Not active pending Dependency Graph | Prior attempt blocked by repository setting | N/A | Blocked on repository setting |
-| Dependency lockfile | No package-lock.json on reviewed tree | CI uses npm install fallback, not npm ci | N/A | Open |
+| Dependency lockfile | No package-lock.json on main/security branch; PR #35's active branch now contains a generated package-lock.json that must be reconciled before integration | CI uses npm install fallback, not npm ci | N/A | Open |
 | Automated dependency updates | Weekly Dependabot policies for npm and GitHub Actions added on security branch | Config included in current PR; not active on main | N/A | Prepared / pending merge |
 | Admin identity / RBAC | Architecture documented only; no admin API approved | No implementation tests | No admin surface approved | Not implemented |
 | Secure session lifecycle | Design documented only | Not tested | Not verified | Not implemented |
 | CSP | Not enforced pending inventory/report-only phase | No browser report-only evidence | Not verified | Deferred |
 | Secret scanning / push protection | Native settings not confirmed | No settings evidence | N/A | Unverified |
 | Branch protection | Legacy endpoint returned 403; rulesets endpoint returned empty list | Effective policy cannot be inferred | N/A | Unverified |
-| Backup/restore | Product scripts and CI test exist | CI run 255 backup/restore passed | Hosted restore drill absent | Partial |
+| Backup/restore | Product scripts and CI test exist | CI run 261 backup/restore passed | Hosted restore drill absent | Partial |
 | Payment callbacks | Zarinpal request/callback endpoints fail closed | No signed-callback acceptance evidence | Not verified | Disabled / blocked |
-| Studio public health | Only configured/accessRequired booleans returned; provider/model/host/secret state omitted | CI run 255 passed tests, typecheck, lint, audit and build | Deployed endpoint not independently inspected | Implemented / CI verified |
+| Studio public health | Only configured/accessRequired booleans returned; provider/model/host/secret state omitted | CI run 261 passed tests, typecheck, lint, audit and build | Deployed endpoint not independently inspected | Implemented / CI verified |
 | Telegram media import | Manual validated redirects; 12 MiB streaming ceiling | Regression tests passed in CI run 240 on head 001a904 | Production source behavior not exercised | Implemented / CI verified |
 
 ## 3. Latest verification evidence
 
 - Latest PR #36 documentation head: `3f293653c831d40b2cd9b380c0d6f3f100b10901`.
-- CI run 255 (`51890771833`) passed on code head `fd2eddf4c058327f1672ba3c1a6da5e60ae82c41`: dependency install, advisory reporting, SQLite backup/restore test, all Node tests, typecheck, lint, npm audit, and production build succeeded.
-- Security analysis run 32 (`51890771821`) passed on the same code head: CodeQL JavaScript/TypeScript and dependency advisory audit succeeded. GitHub CodeQL reported no new alerts in code changed by PR #36.
-- The latest change after those successful runs is this evidence-register documentation update. CI run 33 is queued for documentation head `3f29365`; it must finish before the latest head is marked fully verified.
-- Media-sync redirect and 12 MiB streaming-boundary tests passed in CI run 255.
-- Studio public health response now returns only `configured` and `accessRequired`; its tests passed in CI run 255.
+- CI run 261 (`51890771833`) passed on code head `fd2eddf4c058327f1672ba3c1a6da5e60ae82c41`: dependency install, advisory reporting, SQLite backup/restore test, all Node tests, typecheck, lint, npm audit, and production build succeeded.
+- Security analysis run 34 (`51890771821`) passed on the same code head: CodeQL JavaScript/TypeScript and dependency advisory audit succeeded. GitHub CodeQL reported no new alerts in code changed by PR #36.
+- The current PR #36 head `5915195c54de0fba943774558c4be9dd22d99177` passed CI run 261 and Security analysis run 34. This evidence-register refresh is documentation-only; the code on the tested head is unchanged.
+- Media-sync redirect and 12 MiB streaming-boundary tests passed in CI run 261.
+- Studio public health response now returns only `configured` and `accessRequired`; its tests passed in CI run 261.
 - CI and security workflows pin checkout, setup-node, and CodeQL actions to full commit SHAs. Dependabot weekly npm and GitHub Actions update proposals are configured on this branch and become active only after merge.
-- Vercel status on code head `fd2eddf`: deployment blocked by provider rate limit (`retry in 24 hours`). The separate “No required projects to validate” check is not a deployment. No production deployment is claimed.
+- Vercel status on code head `5915195`: deployment blocked by provider rate limit (`retry in 24 hours`). The separate “No required projects to validate” check is not a deployment. No production deployment is claimed.
 - PR #36 remains open and Draft; no merge is authorized. PR #34 and PR #35 remain open/unmerged and their product/runtime decisions must be reconciled before integration.
 
 ## 4. Confirmed security findings and residual risks
@@ -69,7 +69,7 @@ The reviewed `GET /api/studio/chat` handler does not require the Studio access c
 
 The original downloader followed redirects automatically and checked the final host only after the request had already been made. It also read the complete response with `arrayBuffer()` before enforcing the 12 MiB limit. This created an SSRF-style redirect window and unbounded response-memory exposure if a source returned a redirect or omitted/misreported Content-Length.
 
-**Remediation on this branch:** redirects are manual and every redirect target is validated as HTTPS `cdn4.telesco.pe` before the next request; credentials and alternate ports are rejected. Response bytes are consumed incrementally with a hard 12 MiB ceiling, including when Content-Length is absent or inaccurate. Regression tests cover off-host redirects and streaming-size enforcement. **State: implemented; regression tests passed in CI run 255 on head `fd2eddf`.**
+**Remediation on this branch:** redirects are manual and every redirect target is validated as HTTPS `cdn4.telesco.pe` before the next request; credentials and alternate ports are rejected. Response bytes are consumed incrementally with a hard 12 MiB ceiling, including when Content-Length is absent or inaccurate. Regression tests cover off-host redirects and streaming-size enforcement. **State: implemented; regression tests passed in CI run 261 on head `5915195`.**
 
 ### SEC-SUPPLY-01 — Mutable GitHub Actions references
 
@@ -85,7 +85,7 @@ The reviewed Zarinpal request and callback routes fail closed. Keep them disable
 |---|---|---|
 | #34 | Online web + native Android architecture | Open; product proposal; unmerged |
 | #35 | Remove AI subsystem from active runtime; commercial governance | Open Draft; unmerged |
-| #36 | Defense-in-depth security baseline and CI analysis | Open Draft; CI run 255 and Security analysis run 32 passed on head fd2eddf |
+| #36 | Defense-in-depth security baseline and CI analysis | Open Draft; CI run 261 and Security analysis run 34 passed on head 5915195 |
 | #28 | Catalogue import audit | Prior proposal; verify current state before integration |
 
 No PR is authorized to merge or deploy by this register. Compare current heads and changed-file lists immediately before integration. Do not force-push, rewrite, or edit another contributor's branch.
