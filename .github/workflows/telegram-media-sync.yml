@@ -5,9 +5,7 @@ on:
   schedule:
     - cron: '17 3 * * 1'
   push:
-    branches:
-      - main
-      - feat/local-first-sqlite-android
+    branches: [main]
     paths:
       - '.github/workflows/telegram-media-sync.yml'
       - 'data/catalog/telegram-media-manifest.json'
@@ -16,8 +14,7 @@ on:
       - 'lib/telegram-media-sync.test.mjs'
 
 permissions:
-  contents: write
-
+  contents: read
 concurrency:
   group: telegram-media-sync-${{ github.ref }}
   cancel-in-progress: false
@@ -27,32 +24,84 @@ jobs:
     if: github.event_name != 'push' || !contains(github.event.head_commit.message, 'mirror verified Telegram product images')
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - name: Checkout selected branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 1
-
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
-
       - name: Verify media pipeline tests
         run: node --test lib/telegram-media-sync.test.mjs
-
       - name: Download and verify Telegram product images
         run: node scripts/sync-telegram-media.mjs
+      - name: Upload verified media candidate
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-telegram-media
+          path: |
+            public/media/products/telegram/
+            data/catalog/telegram-media-manifest.json
+          if-no-files-found: error
+          retention-days: 7
 
-      - name: Commit verified media assets
+  propose:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: mirror
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check for an existing media review PR
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if gh pr list --state open --base main --json title --jq '.[].title' | grep -Fxq 'chore(media): review verified Telegram image mirror'; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Checkout main
+        if: steps.existing.outputs.found != 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Download verified media candidate
+        if: steps.existing.outputs.found != 'true'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: verified-telegram-media
+          path: media-artifacts
+      - name: Create review branch and pull request
+        if: steps.existing.outputs.found != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p public data
+          cp -a media-artifacts/public/. public/
+          cp -a media-artifacts/data/. data/
           git add public/media/products/telegram data/catalog/telegram-media-manifest.json
           if git diff --cached --quiet; then
             echo "No media changes detected."
             exit 0
           fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="automation/telegram-media-mirror-${GITHUB_RUN_ID}"
+          git switch -c "$branch"
           git commit -m "chore(media): mirror verified Telegram product images"
-          git push
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "chore(media): review verified Telegram image mirror" \
+            --body "Automated candidate containing only HTTPS Telegram CDN images that passed redirect-host, response-size, image-signature and SHA-256 checks. Review product provenance and visual correctness before merging. This workflow never writes directly to main."
