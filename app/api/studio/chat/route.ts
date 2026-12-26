@@ -36,7 +36,7 @@ function isSameOrigin(request: Request) {
 export async function GET() {
   try {
     const base = getBaseUrl().replace(/\/v1$/, "");
-    const response = await fetch(\`${base}/health\`, {
+    const response = await fetch(base + "/health", {
       cache: "no-store",
       signal: AbortSignal.timeout(1500),
     });
