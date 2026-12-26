@@ -113,3 +113,53 @@ A finding can be closed only with all applicable evidence:
 - residual-risk note.
 
 Do not convert "documented", "CI passed", or "preview built" into "production secure".
+
+
+## 8. Live PR reconciliation snapshot — 2026-12-26 (18:35 local)
+
+This section supersedes stale head/run references above where they conflict. The snapshot was read directly from the current GitHub PR and Actions APIs.
+
+### Current heads and CI evidence
+
+| PR | Head | State | Latest relevant CI |
+|---|---|---|---|
+| #34 — web + native Android | `16f52472bbd74a9240fbb37c5d31e31fdd0ff41d` | Open, ready for review, unmerged | Run 186 passed on this exact head |
+| #35 — AI-free runtime / commercial governance | `96e764162b9baf94c936a66632a502bb485b017e` | Open Draft, unmerged | Run 273 passed on this exact head |
+| #36 — security baseline | `957c68601c97410afb62ea3f16bb204ce61d95b0` | Open Draft, unmerged | CI run 266 and Security analysis run 35 both passed on this exact head |
+
+Passing CI on a PR does not establish that the combined result of merging multiple PRs will pass. The combined tree must be built and tested after reconciliation.
+
+### Exact changed-file overlap
+
+| Pair | Shared paths | Assessment |
+|---|---:|---|
+| #34 ↔ #35 | 14 | High integration coupling across product scope, docs, Termux scripts, and CI |
+| #34 ↔ #36 | 1 | CI workflow must be reconciled |
+| #35 ↔ #36 | 3 | CI, checkout route, and Studio route require explicit resolution |
+
+### File-level reconciliation decisions
+
+1. **`.github/workflows/ci.yml` — all three PRs**
+   - #34 has the baseline CI with floating action tags and conditional npm ci/npm install.
+   - #35 adds the AI-free runtime check, SQLite backup/restore test, and a lockfile-candidate job that grants `contents: write` and pushes a generated lockfile directly to its PR branch.
+   - #36 pins checkout/setup-node actions to full SHAs and sets workflow-level `contents: read`, while retaining the existing test/typecheck/lint/audit/build sequence.
+   - Integration target: preserve #35's AI-free and backup/restore checks if the AI-free product decision is accepted; retain #36's SHA pins and least-privilege default; isolate any unavoidable write permission to a narrowly scoped job. Prefer reviewed lockfile artifact generation and a human-reviewed commit over a workflow that writes directly to a contributor branch. Then verify `npm ci` on the final combined tree. Do not copy the #35 workflow wholesale.
+
+2. **`app/api/checkout/requests/route.ts` — #35 ↔ #36**
+   - #35 still derives the rate-limit key from `X-Forwarded-For` / `X-Real-IP`, which is caller-spoofable unless a trusted edge overwrites and protects those headers.
+   - #36 deliberately uses a fixed shared SQLite bucket and explicitly documents its global-quota denial-of-service risk.
+   - Integration target: retain #36's rejection of caller-controlled identity, then replace the temporary global bucket only after hosting topology, trusted proxy overwrite behavior, direct-origin blocking, and a tested per-client/distributed or edge limiter are established. Do not regress to #35's forwarding-header trust. Until then, preserve the release blocker.
+
+3. **`app/api/studio/chat/route.ts` — #35 ↔ #36**
+   - The file is listed as changed by both PRs, but a direct content read at #35's current head returns 404, consistent with the Studio route being removed on that branch.
+   - #36 retains the Studio route and reduces public health output to the minimal `configured` / `accessRequired` contract.
+   - Integration target: first decide whether Studio exists in the active runtime. If #35's removal is accepted, do not resurrect the route merely to carry #36's health changes; retain applicable security tests/docs only if they still describe a supported surface. If Studio is retained, preserve #36's minimal health response and treat the shared access code as non-RBAC.
+
+### Integration order and guardrails
+
+- Decide the product/runtime direction in #34 and #35 before combining implementation branches.
+- Reconcile the 14 #34/#35 overlaps as a separate product integration task; this security register does not infer that either proposal has been accepted.
+- Build a temporary integration branch from the selected product baseline; cherry-pick or merge only after reviewing each shared path and its provenance.
+- Re-run the complete CI and security workflows on the exact combined commit, including clean deterministic install, tests, typecheck, lint, audit, build, CodeQL, backup/restore, and the AI-free check if applicable.
+- Keep payment disabled, privileged admin APIs unavailable, and public launch blocked on the shared-quota rate-limiting risk until evidence closes the corresponding gates.
+- Do not edit or force-push #34 or #35 branches. No merge or deployment is authorized by this snapshot.
