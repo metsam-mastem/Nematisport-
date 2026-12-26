@@ -182,7 +182,7 @@ Do not exit the execution loop merely because code changes are committed. A lane
 | Security baseline | PR #36 | CI 240 PASS; Security analysis 25 PASS (CodeQL + dependency audit) | Partial; shared global rate-limit availability risk, trusted proxy, direct-origin blocking, CSP and admin identity remain open |
 | Catalogue provenance | PR #28 | Prior CI 166 PASS; read-only audit proposal | Review/integration only; no automatic publication; owner must confirm price, stock and media rights |
 | Online/native product architecture | PR #34 | Prior CI 186 PASS | BLOCKED by conflict with AI-free/local-first product direction; do not merge as-is |
-| Dependency reproducibility | PR #35 / release workflow | CI uses npm install fallback; package-lock.json absent | NOT RUN; release packaging requires npm ci |
+| Dependency reproducibility | PR #35 / release workflow | package-lock.json committed; CI run 251 used npm ci and full verify passed | PASS on PR branch; release still awaits remaining product/security/operations gates |
 | Browser/device QA | PR #35 | Preview GET smoke tests only; latest Vercel Preview blocked by build-rate limit | NOT RUN; Playwright and physical Android RTL/LTR tests remain |
 | Backup/restore operations | PR #35 | Disposable SQLite restore test passed in CI | NOT RUN for actual Termux/hosted target; physical drill required |
 | Payments | PR #35 | Payment routes remain disabled/fail-closed | BLOCKED pending signed callbacks, replay protection and reconciliation |
@@ -197,3 +197,10 @@ Do not exit the execution loop merely because code changes are committed. A lane
 7. Keep payment disabled until provider callback and reconciliation evidence is complete.
 
 No merge, production deployment, release, or destructive branch cleanup is part of this snapshot.
+
+
+### REL-01 exit evidence
+- `package-lock.json` is committed on the PR #35 branch (npm lockfileVersion 3, 363 package entries).
+- GitHub Actions run 251 (`51890612908`) executed the normal `npm ci` path and passed tests, typecheck, lint, npm audit and production build.
+- The lockfile candidate job also generated and validated a clean install before committing the file.
+- REL-01 is PASS for this branch. Production release remains blocked by other high-severity findings.
