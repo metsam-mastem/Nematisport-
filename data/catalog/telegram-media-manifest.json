@@ -60,7 +60,7 @@
         "3XL"
       ],
       "stockStatus": "unknown",
-      "post": "https://t.me/nemati_sport/136",
+      "post": "https://t.me/nemati_sport/141",
       "date": "2025-07-10",
       "images": [
         "https://cdn4.telesco.pe/file/B0bKc5HIcmbSrYHy5E2KUBZwOTZMM0LMYicp4_VNTFSgML9a-GIPLzM9_vZ5EIgpRMM8BVnKWz2Z1yEwVIIhJDy-RSiKyHLCBfjYgOszO8bi-qzQK8p96ty2XeR3Mb14m1OxAJQPWqU89KbHYD707qajfqgY3GJCraPljCWigLqhGctkXV4gxAIhBbveWjJHXjk58XebGUl55yU86LyCx8NhMgSMiVlb4um2lgYmDes6NvBITRTkFPMdMc3SIQf8BWtDsaskEP6vx6dZhBN9habQfL2UMoqhgIHZ_21yUIyIqZPS5asFrojfdhy_4m__6cOc1y2rBjv1JfbgnU9fow.jpg"
@@ -73,6 +73,10 @@
           "bytes": 74053,
           "sha256": "eb0a332a44d92abf95d2c641f4d26d3d9237556158666cca4eaa59b1f7b0eb8c"
         }
+      ],
+      "sourcePosts": [
+        "https://t.me/nemati_sport/141",
+        "https://t.me/nemati_sport/145"
       ]
     },
     {
@@ -194,7 +198,7 @@
         "2XL"
       ],
       "stockStatus": "unknown",
-      "post": "https://t.me/nemati_sport/179",
+      "post": "https://t.me/nemati_sport/176",
       "date": "2026-08-16",
       "images": [
         "https://cdn4.telesco.pe/file/nuLFcyAcXW44MfOGnkj0Ov4c1u9jzM_mvMZzWywrIUVFaLQHlpQaAkABEeTx2KWxNBtkxbKYwCghOIInaVIPNItcbXBbToeeF-h8852jy9KEZ05DbD-xD1ZXBa5Hi6kjujtQZxg7lU37rB90UAhsqtzqN6JGs9SUJL8k-C64jTSp2eUOUEmSYtK9v1iFKfuZc14t1aV8EM7vD7EUR_oMBSCBISWXhH7VjEN9g1kyQAdQMrYveKgmzn0JYcaueX3ECt1qOKPxnyYGmE24FkO_lKdb7Y82tMWGi9d7osCg1uLBtgxUU1XGkrB3Dz0wQNj_iFG6Btv00wHcJq2blLUZAQ.jpg"
@@ -207,6 +211,10 @@
           "bytes": 197279,
           "sha256": "36440b4a5b2206f7e24c9777fcd44205ff7119253f35be7f911152ef7da703bd"
         }
+      ],
+      "sourcePosts": [
+        "https://t.me/nemati_sport/176",
+        "https://t.me/nemati_sport/177"
       ]
     },
     {
@@ -221,7 +229,7 @@
         "2XL"
       ],
       "stockStatus": "unknown",
-      "post": "https://t.me/nemati_sport/180",
+      "post": "https://t.me/nemati_sport/178",
       "date": "2026-08-16",
       "images": [
         "https://cdn4.telesco.pe/file/ojw9whGaiDtAEWNLdvZZos-O1hUsC9sn1mCwt02D8Iw2Ynwj2vpJzqv6512yIxjoL6k-FwTt1HwHe4VzI5QgCLeQ2O0PYTJuQcNZTcr4nJBdxLB0bv3vlh-WhsD__17ttox9hCDaWEMWwb7cVw5suS-OTlaFgBxodhyOnOn4hTMn4mOZyu5stVz8vh8ghDiEwjqXAORkNswxxgv025NJr8ykcnJjr5I_ra-7L4k1k3uUsn4yaCT6vj1MB3x7T8_iF8sCMFhgbphPhVLnKNwkvksxMZNRRIILOlnr4HnmqyxoLWAmzQskWM0lVD3IQSlS9uBXbUyH2PjZTVZk8OF7gw.jpg"
@@ -234,6 +242,9 @@
           "bytes": 197279,
           "sha256": "36440b4a5b2206f7e24c9777fcd44205ff7119253f35be7f911152ef7da703bd"
         }
+      ],
+      "sourcePosts": [
+        "https://t.me/nemati_sport/178"
       ]
     },
     {
