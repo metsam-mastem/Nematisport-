@@ -8,7 +8,7 @@ There is no default administrator, shared password, or browser-based admin self-
 2. Sign in once using the exact identity that should become the first administrator. This creates a customer-only local account keyed by exact OIDC issuer and subject.
 3. On a trusted deployment shell with direct access to the private SQLite database, set the exact issuer and subject. Do not identify the account by email.
 4. Run node scripts/bootstrap-admin.mjs for a dry-run. To execute, require both --confirm and the exact confirmation environment value NEMATI_BOOTSTRAP_FIRST_ADMIN.
-5. The script refuses if an active global administrator already exists, if the external identity is unknown, or if the account is suspended. It writes an audit event and revokes existing sessions.
+5. The script refuses if an active global administrator already exists, if the external identity is unknown, or if the target account is suspended. If all prior administrators are inactive, it revokes their stale admin bindings and writes an audit event for each revocation before granting the replacement; reactivating an old account therefore cannot silently restore global access. It writes a bootstrap audit event and revokes the replacement account's existing sessions.
 6. Remove bootstrap environment values immediately after use.
 
 ## Administrator console
