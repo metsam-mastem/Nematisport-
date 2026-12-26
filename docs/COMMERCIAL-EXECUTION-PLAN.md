@@ -137,14 +137,14 @@ The following lanes may progress independently where file ownership and prerequi
 
 | Lane | Workstream | Current state | Next executable action | External dependency |
 |---|---|---|---|---|
-| ARC | Architecture and release governance | PARTIAL | Reconcile PR #34 with AI-free, single-host/local-first scope; preserve PR #28 as read-only catalogue audit until review | Owner approval for merge/release |
+| ARC | Architecture and release governance | BLOCKED | Reconcile PR #34 with AI-free, single-host/local-first scope; preserve PR #28 as read-only catalogue audit until review | Owner approval for merge/release |
 | BE | Backend and commerce integrity | BLOCKED | Define deployment profile and proxy topology before implementing trusted-client identity or admin sessions; retain payment fail-closed | Deployment/authentication decision |
-| FE | Frontend and bilingual UX | PARTIAL | Add Playwright journeys and fix remaining image optimization warnings after baseline browser setup | Browser test dependency and CI execution |
+| FE | Frontend and bilingual UX | NOT RUN | Add Playwright journeys and fix remaining image optimization warnings after baseline browser setup | Browser test dependency and CI execution |
 | DATA | Catalogue and provenance | BLOCKED | Convert the ten Telegram references into verified product/variant records only after checking current price, stock and media rights | Commercial owner confirmation |
 | SEC | Security | NOT RUN | Implement trusted-proxy enforcement and server-side RBAC only after topology and identity decisions | Trusted proxy, origin access policy and identity choice |
-| REL | CI/CD and supply chain | PARTIAL | Generate a real lockfile with Node 22/npm, commit it, then prove npm ci; release job intentionally fails closed until then | Clean Node/npm execution environment |
-| QA | Runtime verification | PARTIAL | Run CI on final PR head, Playwright flows, accessibility and Android RTL/LTR acceptance | CI run and physical-device access |
-| OPS | Recovery and operations | PARTIAL | Execute real backup/restore on target Android and hosted runtime; set RPO/RTO from business impact | Target device and hosting environment |
+| REL | CI/CD and supply chain | BLOCKED | Generate a real lockfile with Node 22/npm, commit it, then prove npm ci; release job intentionally fails closed until then | Clean Node/npm execution environment |
+| QA | Runtime verification | NOT RUN | Run CI on final PR head, Playwright flows, accessibility and Android RTL/LTR acceptance | CI run and physical-device access |
+| OPS | Recovery and operations | BLOCKED | Execute real backup/restore on target Android and hosted runtime; set RPO/RTO from business impact | Target device and hosting environment |
 | MFG | Manufacturing and print | NOT RUN | Model BOM, work order, routing, prepress, QC and subcontracting after quotation data model is approved | Real process/capacity inputs |
 
 ### Verified in this checkpoint
