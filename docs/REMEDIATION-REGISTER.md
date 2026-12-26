@@ -38,7 +38,9 @@ A finding is closed only when its acceptance evidence is linked and independentl
 - Added `scripts/check-ai-free.sh` and `npm run check:ai-free`.
 - CI invokes the check before database and application tests.
 - The scan targets active runtime, Termux scripts, PWA assets, package manifest, environment template and release manifest; historical audit/migration records are intentionally excluded.
-- The gate is not marked PASS until it completes on the latest PR head.
+- Shell syntax validation and positive/negative fixture tests: PASS in an isolated temporary fixture.
+- Static inspection of 16 high-value runtime/configuration files at commit `373b910cd872c30a2f9319c388da0cd621a71fcb`: no forbidden markers found.
+- The gate is not marked PASS until it completes against the actual repository checkout in CI on the latest PR head.
 
 - Release workflow hardening: release job now requires `npm ci` and is gated to `main` or version tags (`v*`). This intentionally blocks artifact packaging until REL-01 supplies a committed lockfile.
 - Static active-runtime scan of 16 high-value source/configuration files at commit `373b910cd872c30a2f9319c388da0cd621a71fcb` found no AI integration markers; the new CI regression script still requires execution.
