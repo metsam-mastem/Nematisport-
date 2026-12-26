@@ -1,6 +1,6 @@
 # Nemati Identity & Access Architecture
 
-**Status:** RBAC and persistent session foundations are merged. Generic OIDC Authorization Code + PKCE web login is implemented on this isolated workstream. Admin bootstrap, recovery/MFA, admin management UI and business API guards remain follow-up work.
+**Status:** RBAC and persistent session foundations are merged. Generic OIDC Authorization Code + PKCE web login is implemented on this isolated workstream. Operator-only first-admin bootstrap, protected user/role/audit APIs and admin user/audit workspaces are implemented. Recovery/MFA, Android authentication and resource-level guards for all business APIs remain follow-up work.
 **Scope:** Public web, customer account, manager workspace, administrator console, future Android client.
 
 ## Entry points
@@ -78,4 +78,4 @@ Do not deploy until the provider is configured, callback URI is registered, dura
 
 ## Operational boundary
 
-This implementation provides web OIDC login, validated external identity persistence, customer-only self-registration, opaque revocable sessions and logout. It does not claim to provide account recovery, MFA, account recovery, MFA, Android authentication or resource-level guards for every business API.
+This implementation provides web OIDC login, validated external identity persistence, customer-only self-registration, opaque revocable sessions, logout, protected user governance and audit endpoints. Privileged role changes revalidate the persisted actor session inside the same database transaction. It does not claim to provide account recovery, MFA, account recovery, MFA, Android authentication or resource-level guards for every business API.
