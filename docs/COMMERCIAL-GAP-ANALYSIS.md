@@ -1,16 +1,17 @@
 # Commercial Gap Analysis — Nematisport
 
-**Snapshot date:** 2026-12-24  
-**Baseline:** commercial foundation archives, project roadmap, and security audit. This is a historical snapshot; verify current branch state before acting on any status.
+**Snapshot date:** 2026-12-26  
+**Baseline:** main commit 0ec86cba593f062e2d9247197722f8c568abbf3e. Verify current branch before acting on statuses.
 
 ## Delivered foundation
+- Bilingual storefront and product presentation.
 - Design tokens and reusable UI primitives.
-- StudioShell and ProductCard presentation components.
-- StoreCatalog and Studio client integration.
-- Checkout presentation polish with request-only semantics.
+- Store catalogue and product cards.
+- Enquiry submission and purchase-request checkout.
+- SQLite persistence and Android PWA runtime.
 
 ## Remaining domain gaps
-| Area | State at snapshot |
+| Area | State |
 |---|---|
 | Storefront RTL/LTR and accessibility | Foundation exists; full visual and accessibility audit remains |
 | Verified catalogue administration | Open; Telegram material remains evidence-only |
@@ -20,7 +21,8 @@
 | Payment callbacks and reconciliation | Open; remain fail-closed |
 | Manufacturing and print execution | Open |
 | Backup/restore drill and observability | Open until verified by an actual drill |
-| Signed release policy | Not started |
+| Deterministic dependency installation | Open until lockfile and npm ci are evidenced |
+| Browser E2E and real-device acceptance | Open |
 
 ## Security and reliability gates
 - Do not expose admin controls without authentication, authorization and audit.
