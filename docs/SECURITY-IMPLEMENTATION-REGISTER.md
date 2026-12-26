@@ -19,7 +19,7 @@ The current product decision under review is an online storefront/web applicatio
 
 | Control | Repository evidence | Automated evidence | Deployed evidence | State |
 |---|---|---|---|---|
-| Bounded JSON body parsing | Implemented on security branch | Focused tests pass in latest observed CI | Not verified | Implemented / CI verified |
+| Bounded JSON body parsing | Requires explicit application/json or application/*+json; rejects missing/unsupported media types; returns 415 for unsupported types | Focused regression tests added; latest CI run pending | Not verified | Implemented / CI pending |
 | Order API rate-limit spoofing mitigation | Caller-controlled forwarding headers no longer used for identity | CI run in progress on latest head | Trusted proxy and direct-origin behavior not verified | Partial |
 | Baseline response headers | Added in Next config on security branch | Build still running | Production response headers not inspected | Partial |
 | CodeQL | Security workflow added | Latest analysis in progress | N/A | Pending |
