@@ -64,7 +64,7 @@ jobs:
             deployment: { profile: 'hosted-web', nativeAndroidApplication: 'NOT BUILT' },
             limitations: ['Persistent storage and ingress configuration are deployment responsibilities.', 'The web package is not a native Android application.', 'External payment callbacks remain disabled until end-to-end verification is complete.']
           };
-          fs.writeFileSync('release-artifacts/delivery-manifest.json', JSON.stringify(manifest, null, 2) + '\\n');
+          fs.writeFileSync('release-artifacts/delivery-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
           NODE
           (cd release-artifacts && sha256sum nematisport-node-runtime.tar.gz sbom.cdx.json source.tar.gz delivery-manifest.json > SHA256SUMS)
       - name: Upload delivery artifact bundle
