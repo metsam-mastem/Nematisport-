@@ -32,3 +32,28 @@ jobs:
       - run: npm run lint
       - run: npm audit --audit-level=high
       - run: npm run build
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+      - name: Build production Docker image
+        run: docker build --tag nematisport:ci .
+      - name: Smoke-test production container and database readiness
+        run: |
+          set -eu
+          docker run --detach --name nematisport-ci-smoke \
+            --publish 127.0.0.1:3000:3000 \
+            --mount type=volume,source=nematisport-ci-data,target=/data \
+            --env NEMATISPORT_DB_PATH=/data/nematisport.sqlite \
+            nematisport:ci
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/api/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs nematisport-ci-smoke
+          exit 1
+      - name: Clean up container smoke test
+        if: always()
+        run: |
+          docker rm --force nematisport-ci-smoke || true
+          docker volume rm nematisport-ci-data || true
