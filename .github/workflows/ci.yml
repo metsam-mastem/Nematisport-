@@ -32,3 +32,5 @@ jobs:
       - run: npm run lint
       - run: npm audit --audit-level=high
       - run: npm run build
+      - name: Build production Docker image
+        run: docker build --tag nematisport:ci .
