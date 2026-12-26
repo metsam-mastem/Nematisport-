@@ -49,17 +49,30 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.ref }}
+      - name: Detect whether a lockfile is missing
+        id: lockfile-state
+        run: |
+          if git cat-file -e HEAD:package-lock.json 2>/dev/null; then
+            echo "missing=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "missing=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.lockfile-state.outputs.missing == 'true'
         with:
           node-version: 22
 
       - name: Generate lockfile candidate without lifecycle scripts
+        if: steps.lockfile-state.outputs.missing == 'true'
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
       - name: Verify clean deterministic install
+        if: steps.lockfile-state.outputs.missing == 'true'
         run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Upload lockfile candidate for review
+        if: steps.lockfile-state.outputs.missing == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: nematisport-lockfile-candidate-${{ github.sha }}
@@ -68,6 +81,7 @@ jobs:
           retention-days: 7
 
       - name: Commit generated lockfile to the isolated PR branch
+        if: steps.lockfile-state.outputs.missing == 'true'
         env:
           TARGET_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
