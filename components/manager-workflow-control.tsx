@@ -3,7 +3,7 @@ import {useState} from "react";
 type Kind="request"|"inquiry"|"production";
 type Props={kind:Kind;recordId:string;itemId?:string;currentStatus:string;options:string[];disabledReason?:string};
 const labels:Record<string,string>={pending:"در انتظار بررسی",accepted:"پذیرفته‌شده",rejected:"ردشده",in_review:"در حال بررسی",quoted:"پیشنهاد قیمت ارسال شد",completed:"تکمیل‌شده",queued:"در صف تولید",in_production:"در حال تولید",quality_check:"کنترل کیفیت",ready:"آماده ارسال",dispatched:"ارسال‌شده"};
-const errors:Record<string,string>={forbidden:"دسترسی به این قلمرو مجاز نیست.",forbidden_scope:"این ردیف خارج از قلمرو شماست.",invalid_review_transition:"این درخواست قبلاً تعیین تکلیف شده است.",invalid_inquiry_transition:"تغییر وضعیت استعلام مجاز نیست.",invalid_production_transition:"ترتیب مراحل تولید رعایت نشده است.",order_not_paid:"تا تأیید پرداخت، شروع تولید مجاز نیست.",invalid_origin:"مبدأ درخواست معتبر نیست.",order_not_paid:"تا تأیید پرداخت، شروع تولید مجاز نیست.",invalid_manager_note:"یادداشت مدیر معتبر نیست."};
+const errors:Record<string,string>={forbidden:"دسترسی به این قلمرو مجاز نیست.",forbidden_scope:"این ردیف خارج از قلمرو شماست.",invalid_review_transition:"این درخواست قبلاً تعیین تکلیف شده است.",invalid_inquiry_transition:"تغییر وضعیت استعلام مجاز نیست.",invalid_production_transition:"ترتیب مراحل تولید رعایت نشده است.",order_not_paid:"تا تأیید پرداخت، شروع تولید مجاز نیست.",invalid_origin:"مبدأ درخواست معتبر نیست.",invalid_manager_note:"یادداشت مدیر معتبر نیست."};
 export default function ManagerWorkflowControl({kind,recordId,itemId,currentStatus,options,disabledReason}:Props){
  const [status,setStatus]=useState(options[0]??""),[note,setNote]=useState(""),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
  async function submit(){
