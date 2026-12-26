@@ -3,7 +3,7 @@
 ## Scope
 Targets the local database configured by `NEMATISPORT_DB_PATH`, defaulting to `.local-data/nematisport.sqlite`.
 
-Does not back up public media, Telegram cache, environment secrets, or local model weights.
+Does not back up public media, Telegram cache, environment secrets or other external assets.
 
 ## Scripts
 - `scripts/backup-local-db.sh [output-dir]`
