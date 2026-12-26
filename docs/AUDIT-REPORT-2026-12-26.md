@@ -21,7 +21,7 @@
 ## Findings
 1. SEC-02 High — rate limiting trusts forwarded IP headers unless a trusted proxy overwrites them and direct-origin access is blocked.
 2. SEC-03 High — authenticated administration and RBAC are not yet available.
-3. REL-01 High — no tracked package-lock.json was observed; CI uses an explicit npm install fallback, while release packaging requires npm ci and remains blocked.
+3. REL-01 High — a tracked package-lock.json is now committed on PR #35; standard CI run 251 verified npm ci and the full test/build gate. This closes dependency reproducibility on the PR branch, subject to review before merge.
 4. REL-02 Medium — release workflow branch and manual-dispatch gates are now restricted to approved refs; release packaging requires `npm ci`.
 5. DATA-01 High — Telegram media/posts are provenance inputs, not verified product, price, stock or usage-right evidence.
 6. OPS-01 High — backup/restore scripts exist, but target-device recovery drill is not evidenced.
@@ -85,3 +85,10 @@ Follow docs/COMMERCIAL-EXECUTION-PLAN.md in priority order. Every change must fo
 - The PR #35 branch now computes and stores a SHA-256 fingerprint over normalized customer/contact fields and a deterministic variant/quantity list. Reuse with a changed payload is rejected; old rows lacking a fingerprint fail closed as unverifiable. The SQLite schema change is additive.
 - Regression coverage includes order mismatch, cart-request mismatch, same-payload retry, inventory non-duplication, and migration from the previous schema.
 - GREEN verification: CI run 235 (`51890034202`) passed on code commit `12a45b6e98225eecf371f42b37c8c7cdb1c7f011`, including tests, typecheck, lint, npm audit and production build. The migration test covers the prior schema shape. This change has not been applied to production data; a disposable-copy drill remains required before deployment.
+
+
+## REL-01 verification — 2026-12-26
+- `package-lock.json` was generated using Node.js 22 / npm in GitHub Actions, then committed to the PR #35 branch.
+- CI run 251 (`51890612908`) on commit `9bb59d14f6b5d1342896e34e5916a2311326b05a` passed the full verify job. Logs confirm the standard dependency-install step selected `npm ci`; tests, typecheck, lint, npm audit and production build all passed.
+- Lockfile metadata: version 3; 363 package entries; 193,309 bytes.
+- REL-01 is PASS for the reviewed PR branch. No merge or release has been performed.
