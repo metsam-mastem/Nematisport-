@@ -5,7 +5,7 @@
 | AI-REM-01 | Medium | Embedded AI Studio and local inference created unwanted complexity and security surface | Remove all active AI UI, routes, model setup, prompts, tests and docs | CI run 187 build; branch tree/path scan; 16-file active-runtime scan; Vercel Preview READY; `/studio` and `/en/studio` return 404 | PASS |
 | AI-REG-01 | Medium | Future changes could reintroduce AI runtime dependencies or routes | Enforce `npm run check:ai-free` in CI | GitHub Actions run 218 on final PR head; step `Verify AI-free active runtime boundary` completed successfully | PASS |
 | SEC-02 | High | Forwarded IP headers may be spoofed | Enforce trusted proxy and block direct-origin bypass | Spoofed-header integration tests | NOT RUN |
-| COM-01 | High | An existing idempotency key could be reused with a different order payload and silently return the prior order | Bind each idempotency key to a canonical SHA-256 request fingerprint; reject mismatches and unverifiable legacy records | RED reproduction in CI run 227; fingerprint persistence, mismatch handling, and additive SQLite migration added; latest CI pending | NOT RUN |
+| COM-01 | High | An existing idempotency key could be reused with a different order payload and silently return the prior order | Bind each idempotency key to a canonical SHA-256 request fingerprint; reject mismatches and unverifiable legacy records | RED in CI 227; GREEN in CI 235 on commit `12a45b6`; tests, typecheck, lint, npm audit and build PASS; additive migration test PASS | PASS |
 | SEC-03 | High | Admin authentication and RBAC are absent | Implement identity, sessions, roles and server authorization | Permission matrix and abuse tests | NOT RUN |
 | REL-01 | High | No package-lock.json | Generate reviewed lockfile; use npm ci | Clean install in CI | NOT RUN |
 | REL-02 | Medium | Release workflow had a feature branch trigger and manual dispatch was not branch-gated | Restrict packaging to `main` or `v*` tags; require deterministic dependency installation | Static review of workflow conditions, `npm ci` gate and successful Vercel preview build | PASS |
@@ -69,3 +69,7 @@ A finding is closed only when its acceptance evidence is linked and independentl
 - SQLite migration is additive: `request_fingerprint` columns are added when absent. Tests cover order mismatch, cart-request mismatch, idempotent retry, and migration from the prior schema.
 - Checkout API maps fingerprint mismatch/unverifiable conditions to HTTP 409.
 - Status remains NOT RUN until the latest CI run completes successfully; no production DB migration has been executed.
+
+
+- COM-01 verification update: GitHub Actions CI run 235 (`51890034202`) completed successfully on commit `12a45b6e98225eecf371f42b37c8c7cdb1c7f011`. The full verify job passed, including unit tests covering order/cart payload mismatch, same-payload idempotency, inventory non-duplication, and migration from the prior SQLite schema. Typecheck, lint, npm audit and production build also passed.
+- The latest PR head after documentation-only updates is `9f9fd1ef7f56b41313e15468083782d3e836ec53`; CI run 237 is still in progress. No application source changed after the verified code commit.
