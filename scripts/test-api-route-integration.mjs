@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { createServer } from "node:net";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -24,9 +25,9 @@ async function unusedPort() {
   return address.port;
 }
 
-async function seedIdentityFixtures(filename) {
+function seedIdentityFixtures(filename) {
   const issuer = "https://route-integration.invalid";
-  const suffix = crypto.randomUUID();
+  const suffix = randomUUID();
   const external = (name) => findOrCreateExternalIdentity({
     issuer,
     subject: `${name}-${suffix}`,
