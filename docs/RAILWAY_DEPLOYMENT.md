@@ -2,6 +2,8 @@
 
 ## Deployment contract
 
+Nematisport is an independently operated, single-project deployment. The dedicated server, application runtime, database volume, network policy, backups, monitoring and secrets described here are scoped to Nematisport only; this profile is not a shared host for EKTA or unrelated projects. Keep project services, credentials and persistent data isolated from other workloads.
+
 The application is a Next.js Node.js server with SQLite persistence. The portable production artifact is the repository Dockerfile, built from the committed npm lockfile and Node.js 22. Keep the application single-instance while SQLite is the system of record.
 
 The database path is configured only through `NEMATISPORT_DB_PATH`. Production deployments must mount durable storage at the parent directory of that path. Never store the SQLite database inside the application image, release directory or ephemeral container filesystem.
