@@ -22,7 +22,7 @@
 1. SEC-02 High — rate limiting trusts forwarded IP headers unless a trusted proxy overwrites them and direct-origin access is blocked.
 2. SEC-03 High — authenticated administration and RBAC are not yet available.
 3. REL-01 High — no tracked package-lock.json was observed; workflows use npm install.
-4. REL-02 Medium — release workflow had a feature-branch trigger; removed on the cleanup branch, with final CI validation pending.
+4. REL-02 Medium — release workflow branch and manual-dispatch gates are now restricted to approved refs; release packaging requires `npm ci`.
 5. DATA-01 High — Telegram media/posts are provenance inputs, not verified product, price, stock or usage-right evidence.
 6. OPS-01 High — backup/restore scripts exist, but target-device recovery drill is not evidenced.
 7. PAY-01 High — order reservation, payment callbacks, replay protection and settlement reconciliation are incomplete; payment must remain disabled.
@@ -62,3 +62,11 @@ Follow docs/COMMERCIAL-EXECUTION-PLAN.md in priority order. Every change must fo
 - Removed stale `llama.cpp` / Qwen installation language from the release artifact manifest.
 - Updated delivery and security audit records to reflect the AI-free runtime and release-trigger remediation.
 - The regression gate has not yet run on the latest branch head; status remains NOT RUN pending CI.
+
+## Preview smoke-test evidence — 2026-12-26
+- Vercel Preview deployment `dpl_8qhdxQsy1kDYMFVqvTdPjGVzHq92` for commit `9b3b0ee55a96fdc34ef6ea460f78464e5e5b08d4` reached READY.
+- Read-only rendered-page checks succeeded for Persian/English home, store, product detail and checkout routes.
+- Removed `/studio` and `/en/studio` routes returned HTTP 404.
+- Product references correctly communicate unverified current price/stock; no unverified items are presented as active purchasable variants.
+- Checkout was observed empty; no POST, payment, admin authentication, Playwright or device test was executed.
+- The preview commit precedes only documentation-only commits; application source was unchanged afterward. The final PR head still requires CI verification for the newly added AI-free regression gate.
