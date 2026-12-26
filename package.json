@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"lib/*.test.mjs\" \"lib/**/*.test.mjs\""
+    "test": "node --test \"lib/*.test.mjs\" \"lib/**/*.test.mjs\"",
+    "test:route-integration": "node --test scripts/test-api-route-integration.mjs"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.2.6",
