@@ -43,7 +43,7 @@ export interface ManagerOrder {
 export interface ManagerInquiry {
   id: string; customer_name: string; phone: string; email: string | null;
   inquiry_type: InquiryType; quantity: number; details: string; status: string;
-  scope_id: string; created_at: string;
+  scope_id: string; manager_note: string | null; updated_by: string | null; updated_at: string | null; created_at: string;
 }
 export function getDatabasePath(): string;
 export function openLocalDatabase(filename?: string): DatabaseSync;
@@ -59,3 +59,7 @@ export function listCustomerInquiries(userId:string,filename?:string):CustomerIn
 export function listManagerCheckoutRequests(scopeIds:string[],filename?:string):ManagerCheckoutRequest[];
 export function listManagerOrders(scopeIds:string[],filename?:string):ManagerOrder[];
 export function listManagerInquiries(scopeIds:string[],filename?:string):ManagerInquiry[];
+
+export function updateManagerRequestItemReview(requestId:string,itemId:string,status:"accepted"|"rejected",note:string|null|undefined,scopeIds:string[],actorId:string,filename?:string):{itemId:string;reviewStatus:string;requestStatus:string};
+export function updateManagerInquiryStatus(inquiryId:string,status:"in_review"|"quoted"|"accepted"|"rejected"|"completed",note:string|null|undefined,scopeIds:string[],actorId:string,filename?:string):{inquiryId:string;status:string};
+export function updateManagerProductionStatus(orderId:string,itemId:string,status:"queued"|"in_production"|"quality_check"|"ready"|"dispatched",note:string|null|undefined,scopeIds:string[],actorId:string,filename?:string):{itemId:string;productionStatus:string};
