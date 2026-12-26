@@ -1,5 +1,6 @@
 import Link from "next/link";
-type Props={title:string;subtitle:string;roleLabel:string;children:React.ReactNode};
+import type { ReactNode } from "react";
+type Props={title:string;subtitle:string;roleLabel:string;children:ReactNode};
 export default function PortalShell({title,subtitle,roleLabel,children}:Props){
  return <main className="min-h-screen bg-neutral-950 px-4 py-8 text-white sm:px-8"><div className="mx-auto max-w-6xl">
  <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
