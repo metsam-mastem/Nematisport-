@@ -2,9 +2,9 @@
 
 | ID | Severity | Finding / gap | Required action | Acceptance evidence | Status |
 |---|---|---|---|---|---|
-| SEC-02 | High | Forwarded IP headers may be spoofed | Enforce trusted proxy and block direct-origin bypass | Spoofed-header integration tests | NOT RUN |
+| SEC-02 | High | Trusted ingress and distributed per-client rate limiting are not verified; public handlers currently use a coarse `single-instance` global bucket and do not trust forwarded headers | Select ingress, block direct-origin bypass, use edge-managed/shared distributed limits, and verify spoofed-header behavior across instances | Staging evidence for forged `X-Forwarded-For`/`Forwarded`/`X-Real-IP`, direct-origin denial, concurrency and multi-instance consistency; tracked in issue #83 | OPEN — RELEASE BLOCKER |
 | COM-01 | High | An existing idempotency key could be reused with a different order payload | Bind each idempotency key to a canonical SHA-256 request fingerprint; reject mismatches and unverifiable legacy records | RED in CI 227; GREEN in CI 235; additive migration and regression tests | PASS |
-| SEC-03 | High | Production identity lifecycle and API-level authorization are incomplete | Implement OIDC callback, persistent role bindings, revocation, logout, recovery/MFA and resource-level guards | Identity lifecycle and permission-boundary tests | NOT RUN |
+| SEC-03 | High | Identity foundation and scoped manager APIs are implemented, but MFA, recovery, full API inventory coverage and live OIDC staging remain incomplete | Complete MFA/step-up and recovery; audit every protected API; validate provider configuration and session lifecycle in staging | PRs #50, #54, #73, #74 and #79 with passing CI/CodeQL; remaining gates tracked in `docs/SECURITY-IDENTITY-ARCHITECTURE.md` | PARTIAL — RELEASE BLOCKER |
 | REL-01 | High | Deterministic dependency installation required | Commit reviewed lockfile and use npm ci | CI run 273 passed on PR #35 head with npm ci | PASS |
 | REL-02 | Medium | Release workflow must be restricted to approved refs | Restrict packaging to main or version tags; require deterministic dependency installation | Static workflow review and CI evidence | PASS |
 | DATA-01 | High | Telegram data is not verified commercial data | Add provenance and human approval workflow | Approved product sample set | NOT RUN |
