@@ -1,7 +1,7 @@
 # Identity, Authentication and Authorization Architecture
 
 **Status:** Implemented web identity foundation; production activation remains configuration- and operations-gated.  
-**Baseline:** `main` at `716d3fc69517980770eb3791dce5b7105de5f6b3`  
+**Baseline:** `main` at `7db6ef6704ae221c87e06fe043cf334e2b08579f`  
 **Scope:** Web storefront, customer account, manager workspace and administrator console.
 
 ## 1. Current implementation status
