@@ -19,34 +19,34 @@ The current product direction is still under review. PR #34 proposes an online w
 
 | Control | Repository evidence | Automated evidence | Deployed evidence | State |
 |---|---|---|---|---|
-| Bounded JSON body parsing | Explicit application/json or application/*+json allowlist; missing/unsupported types rejected; bounded streaming body | CI run 221 passed tests, typecheck, lint, npm audit and build on head ceab1f5 | Runtime behavior not independently tested in deployed environment | Implemented / CI verified |
-| Inquiry and checkout rate limits | Caller-controlled forwarding headers not used; shared single-instance SQLite bucket | CI run 221 passed | Trusted proxy and real multi-instance behavior not verified | Partial / deployment blocker |
-| Shared-bucket availability | Checkout uses 5 requests / 15 min globally; inquiries 8 / 15 min globally; Studio 12 / min globally on this branch | Logic covered only indirectly; abuse/load test absent | Not verified | Known residual risk |
-| Baseline response headers | Added in Next config on security branch | CI production build passed | Actual response headers not inspected on preview/production | Implemented / deployment unverified |
-| CodeQL and dependency analysis | Security workflow added | Security analysis run 17 is pending at last observation | N/A | Pending |
-| Dependency advisory audit | Security workflow added | CI run 221 passed npm audit; Security analysis pending | N/A | CI verified for CI workflow |
-| Dependency Review | Not active in workflow | Previously blocked because Dependency Graph unavailable | N/A | Blocked on repository setting |
-| Dependency lockfile | No package-lock.json on reviewed main tree | Workflow still uses npm install, not npm ci | N/A | Open |
+| Bounded JSON body parsing | Explicit JSON media-type allowlist; bounded streaming body | CI run 240 passed all tests, typecheck, lint, audit and build | Runtime behavior not independently tested in deployment | Implemented / CI verified |
+| Inquiry and checkout rate limits | Caller-controlled forwarding headers are ignored; shared SQLite bucket | CI run 240 passed; no abuse/load test | Trusted proxy and multi-instance behavior not verified | Partial / release blocker |
+| Shared-bucket availability | Checkout 5/15m and inquiries 8/15m are global per endpoint; Studio 12/min | No adversarial load test | Not verified | Known residual risk |
+| Baseline response headers | Added in Next config on security branch | CI run 240 production build passed | Actual preview/production response headers not inspected | Implemented / deployment unverified |
+| CodeQL and dependency analysis | Security workflow with CodeQL JS/TS and npm audit | Security analysis run 25 passed both jobs on head 001a904 | N/A | CI verified |
+| Dependency advisory audit | npm audit --audit-level=high | CI run 240 and security run 25 passed | N/A | CI verified |
+| Dependency Review | Not active in workflow pending Dependency Graph | Previously blocked because Dependency Graph unavailable | N/A | Blocked on repository setting |
+| Dependency lockfile | No package-lock.json on reviewed tree | CI still uses npm install, not npm ci | N/A | Open |
 | Admin identity / RBAC | Architecture documented only; no admin API approved | No implementation tests | No admin surface approved | Not implemented |
 | Secure session lifecycle | Design documented only | Not tested | Not verified | Not implemented |
 | CSP | Deliberately not enforced pending inventory/report-only phase | No browser report-only evidence | Not verified | Deferred |
 | Secret scanning / push protection | Native settings not confirmed | No settings evidence | N/A | Unverified |
 | Branch protection | Legacy protection endpoint unavailable to integration; no rulesets returned | Effective policy cannot be inferred | N/A | Unverified |
-| Backup/restore | Product scripts and CI test exist | CI run 221 backup/restore step passed | Hosted restore drill absent | Partial |
-| Payment callbacks | Zarinpal request/callback endpoints return disabled responses in reviewed branch | No signed-callback acceptance evidence | Not verified | Disabled / blocked |
+| Backup/restore | Product scripts and CI test exist | CI run 240 backup/restore step passed | Hosted restore drill absent | Partial |
+| Payment callbacks | Zarinpal request/callback endpoints return disabled responses | No signed-callback acceptance evidence | Not verified | Disabled / blocked |
+| Studio public health | Response reduced to configured/accessRequired booleans; provider/model/host/secret state omitted | New unit tests included in CI run 240 | Deployed endpoint not independently inspected | Implemented / CI verified |
+| Telegram media import | Manual validated redirects; 12 MiB streaming ceiling | Regression tests passed in CI run 240 | External source behavior not independently exercised in production | Implemented / CI verified |
 
 ## 3. Latest verification evidence
 
-- Security PR #36 head: `17fcb222f9a72c116c3384332181c85b1a210bd6`.
-- CI run 224 (`51889580277`): **success** on the exact current head. The verify job passed dependency installation, advisory reporting, SQLite backup/restore script test, node tests, typecheck, lint, npm audit, and production build.
-- Security analysis run 19 (`51889580200`) for the exact same head remains **pending**; the jobs endpoint currently reports zero jobs. CodeQL is therefore not verified and must not be marked PASS.
-- Earlier CI run 221 passed on `ceab1f5`; run 224 supersedes it for the current head.
-- The parser regression history remains relevant: run 219 failed on a malformed regular expression; the parser was corrected in `d9dbac1`, and explicit media-type tests were added in `ceab1f5`.
-- Vercel preview feedback is not proof of a successful deployment or production release. No production deployment is claimed.
+- Security PR #36 head: `001a90493d3c81fd623760ec36ebc1c4bee8db1b`.
+- CI run 240 (`51890172074`): **success** on the exact head. Dependency installation, advisory reporting, SQLite backup/restore test, all Node tests, typecheck, lint, npm audit, and production build passed.
+- Security analysis run 25 (`51890172071`): **success** on the exact same head. CodeQL JavaScript/TypeScript analysis and dependency advisory audit both passed.
+- The media-sync fix was corrected after earlier CI failures; run 240 is the accepted passing evidence for the final media-sync implementation.
+- The public Studio health response was subsequently minimized to the two UI capability flags and regression tests were added. A fresh CI run is required for these newer commits.
+- No production deployment is claimed. Vercel preview feedback is not proof of deployment or production readiness.
 - PR #36 remains open and Draft; no merge is authorized.
-- PR #34 and PR #35 remain open/unmerged. Do not merge this security branch until shared-file conflicts and product decisions are reconciled.
-
-Re-query the latest run and deployment statuses before changing any state to PASS.
+- PR #34 and PR #35 remain open/unmerged. Their product/runtime decisions must be reconciled before integration.
 
 ## 4. Confirmed security findings and residual risks
 
@@ -68,7 +68,7 @@ The reviewed `GET /api/studio/chat` handler does not require the Studio access c
 
 The original downloader followed redirects automatically and checked the final host only after the request had already been made. It also read the complete response with `arrayBuffer()` before enforcing the 12 MiB limit. This created an SSRF-style redirect window and unbounded response-memory exposure if a source returned a redirect or omitted/misreported Content-Length.
 
-**Remediation on this branch:** redirects are now manual and every redirect target is validated as HTTPS `cdn4.telesco.pe` before the next request; credentials and alternate ports are rejected. Response bytes are consumed incrementally with a hard 12 MiB ceiling, including when Content-Length is absent or inaccurate. Regression tests cover off-host redirects and streaming-size enforcement. **State: implemented; awaiting CI run for current head.**
+**Remediation on this branch:** redirects are manual and every redirect target is validated as HTTPS `cdn4.telesco.pe` before the next request; credentials and alternate ports are rejected. Response bytes are consumed incrementally with a hard 12 MiB ceiling, including when Content-Length is absent or inaccurate. Regression tests cover off-host redirects and streaming-size enforcement. **State: implemented; CI run 240 passed on the code head before the subsequent Studio-health-only commits.**
 
 ### SEC-PAY-01 — External payment is disabled
 
@@ -80,14 +80,14 @@ The reviewed Zarinpal request and callback routes fail closed. Keep them disable
 |---|---|---|
 | #34 | Online web + native Android architecture | Open; product proposal; unmerged |
 | #35 | Remove AI subsystem from active runtime; commercial governance | Open Draft; unmerged |
-| #36 | Defense-in-depth security baseline and CI analysis | Open Draft; CI 221 passed; Security analysis pending |
+| #36 | Defense-in-depth security baseline and CI analysis | Open Draft; CI run 240 and Security analysis run 25 passed on head 001a904; later Studio-health commits require fresh CI |
 | #28 | Catalogue import audit | Prior proposal; verify current state before integration |
 
 No PR is authorized to merge or deploy by this register. Compare current heads and changed-file lists immediately before integration. Do not force-push, rewrite, or edit another contributor's branch.
 
 ## 6. Next gates
 
-1. Confirm Security analysis run 17 and Vercel Preview outcome for head `ceab1f5`.
+1. Re-run CI and Security analysis after the Studio health response minimization; verify the new head.
 2. Resolve #34/#35 product and runtime decisions; preserve the online web + native Android target only after owner review.
 3. Confirm hosting topology, trusted proxy behavior, direct-origin blocking, and a per-client/distributed limiter. The current shared global quota is not a public-launch control.
 4. Generate a real lockfile with the project package manager in a controlled checkout; review it, commit it, then use `npm ci`. Do not hand-author a lockfile.
