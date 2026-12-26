@@ -1,7 +1,7 @@
 # Identity, Authentication and Authorization Architecture
 
 **Status:** Implemented web identity foundation; production activation remains configuration- and operations-gated.  
-**Baseline:** `main` at `fecd4c0fe74a2a6805ac77a680ee32c9c0ad53e9`  
+**Baseline:** `main` at `19a913491b1a3bcf38e4d90561c074f2c3bb7f97`  
 **Scope:** Web storefront, customer account, manager workspace and administrator console.
 
 ## 1. Current implementation status
@@ -14,8 +14,9 @@
 | Customer role | Assigned on first successful OIDC sign-in | Customer-only by default |
 | Manager role | Explicit scope-bound role grants | Scope must match an allowed business category |
 | Administrator role | Global role; first grant uses trusted-shell bootstrap | Never self-assigned from a browser/API |
-| Session revocation | Logout, suspension and privilege changes revoke sessions | Verify against the deployed database and hosting topology |
-| Audit | Sensitive identity and role operations write audit events | Retention, export and independent backup policy still require operational approval |
+| Session revocation | Logout, suspension and privilege changes revoke sessions; privileged mutations revalidate the persisted actor session | Verify against the deployed database and hosting topology |
+| Audit | Sensitive identity, role, request-review, inquiry and production transitions write audit events | Retention, export and independent backup policy still require operational approval |
+| Manager operations | Scoped request-line review, inquiry lifecycle and payment-gated production workflows implemented in PR #74 | Route-level HTTP negative tests and live operations validation remain open |
 | MFA / step-up | Not implemented | Release gap |
 | Account recovery | Not implemented | Release gap |
 | Native Android sign-in | Not implemented | Future client; use OIDC Authorization Code + PKCE |
@@ -78,7 +79,7 @@ Required operator controls:
 5. Verify the resulting role binding and audit event.
 6. Remove temporary bootstrap environment values from the shell/deployment context.
 
-Never add a default admin credential, email-based bootstrap, public bootstrap endpoint or self-promotion control.
+Never add a default admin credential, email-based bootstrap, public bootstrap endpoint or self-promotion control. If all prior administrators are suspended/disabled, the operator bootstrap revokes stale admin bindings and audits those revocations before granting a replacement; reactivating an old account does not restore its former global role.
 
 ## 6. Deployment configuration
 
@@ -122,7 +123,7 @@ Before production approval, exercise at least these negative and positive cases:
 - Rate-limit behavior is tested against the real trusted-proxy topology.
 - Every manager workflow transition is tested at the API boundary, including 401, 403, invalid Origin, invalid transition and cross-scope record IDs.
 
-The manager workflow mutation endpoints are being delivered separately; do not treat their route-level security tests as complete until that workstream reports passing evidence.
+Manager workflow mutation endpoints are implemented in PR #74. Database-level tests cover scope isolation, legal/illegal transitions, mixed-scope aggregation and the payment gate. Route-level HTTP tests for 401/403, invalid Origin and cross-scope identifiers remain a follow-up; do not treat database tests as a substitute for those API-boundary tests.
 
 ## 8. Open release gates
 
@@ -132,7 +133,8 @@ The manager workflow mutation endpoints are being delivered separately; do not t
 | MFA / step-up authentication | Not implemented | Provider-supported MFA policy and high-risk action tests |
 | Account recovery | Not implemented | Secure recovery lifecycle, expiry, replay prevention and audit |
 | Android authentication | Not implemented | Native Authorization Code + PKCE and secure credential storage |
-| API resource-level authorization coverage | In progress | Route inventory, negative tests and independent review |
+| API resource-level authorization coverage | In progress | Route inventory, route-level negative tests and independent review |
+| Manager workflow API-boundary tests | Pending | 401/403, invalid-Origin, invalid-transition and cross-scope request tests |
 | Trusted proxy / direct-origin controls | Pending | Hosting topology, spoofed-header tests and ingress restrictions |
 | Backup / restore drill | Pending | Successful restore evidence and RPO/RTO |
 | Browser E2E and RTL/LTR acceptance | Pending | Automated critical journeys and real-device review |
