@@ -34,3 +34,21 @@ A missing or invalid session redirects to /login. An authenticated principal wit
 - Do not use a shared access code as a substitute for individual identity.
 - Do not let a manager cross scope boundaries.
 - Do not deploy the portals as production-ready before OIDC, persistence, revocation and audit integrations are complete.
+
+
+## Database-backed identity state (current implementation)
+
+- OIDC callback remains pending; no browser can create a session by submitting an identity or role.
+- A successful trusted provider callback must resolve an external identity by exact issuer and subject before issuing a local session.
+- The local session cookie contains an opaque random token; SQLite stores only its SHA-256 digest.
+- Server-rendered protected pages resolve the token against active account state, expiry, revocation and live role bindings.
+- Logout revokes the database session and clears the HttpOnly cookie.
+- Role changes and account suspension revoke all active sessions for the affected account.
+- New accounts receive customer-only access. Manager roles require a named division scope. Admin elevation remains unavailable through ordinary role management until a separately reviewed bootstrap and step-up process is implemented.
+
+## Operational readiness
+
+- Configure a persistent writable NEMATISPORT_DB_PATH and include it in encrypted backups.
+- Keep the database outside the public web root and never commit it.
+- Do not use shared passwords, email matching, client-provided role claims or manual session-token injection.
+- Provider callback, account recovery, MFA, protected admin provisioning and API resource-level guards are not yet production-ready.
