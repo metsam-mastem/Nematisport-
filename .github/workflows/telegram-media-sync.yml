@@ -40,7 +40,7 @@ jobs:
       - name: Download and verify Telegram product images
         run: node scripts/sync-telegram-media.mjs
       - name: Upload verified media candidate
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: verified-telegram-media
           path: |
