@@ -1,5 +1,5 @@
-const CACHE_NAME="nematisport-shell-v1";
-const SHELL=["/","/en","/studio","/en/studio","/manifest.webmanifest","/icons/nematisport.svg"];
+const CACHE_NAME="nematisport-shell-v2";
+const SHELL=["/","/en","/manifest.webmanifest","/icons/nematisport.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{

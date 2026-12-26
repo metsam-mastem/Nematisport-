@@ -1,8 +1,7 @@
 # Commercial Foundation — Phase 3
 
-> [!IMPORTANT]
-> **Historical migration record.** This guide describes the supplied archive phase. Its old `cp` commands must not be replayed over `main`: reviewed, newer implementations already exist in the repository. See `COMMERCIAL-MASTER-INDEX.md` for the reconciled state.
+> Historical migration record. Do not replay old archive copy commands over the current branch.
 
-The original phase connected ProductCard to StoreCatalog and StudioShell to the Studio client. The current branch contains later changes; the archive's `ui-primitives.css` is older than the supplied phase4/ALL version.
+The original phase integrated product presentation components into the commercial storefront. The current reviewed implementations in main take precedence. Generic commerce components remain. Consult docs/COMMERCIAL-MASTER-INDEX.md before any UI integration.
 
-**Do not replay archive copy commands.** Confirm current route wiring and tests before further UI work.
+This document is provenance only; it is not an executable installation guide.

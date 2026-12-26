@@ -1,27 +1,16 @@
 # Order Inquiry Data Contract
 
-## Endpoint
-- Method: POST
-- Path: /api/inquiries
-- Content type: application/json
-- Success: 201 Created
-- Validation failure: 422
-- Local storage unavailable: 503
-
-## Inquiry types
-- apparel_custom: custom sports/combat apparel manufacturing
-- print_job: commercial or garment printing
-- wholesale: wholesale product enquiry
-
-## Required fields
-- name: 2–120 characters
-- phone: 8–24 characters
-- type: one of the inquiry types above
-- quantity: integer, 1–100000
-- details: 10–5000 characters
-- email: optional, valid email address
-
 ## Persistence
-Validated inquiries are written to the local SQLite `order_inquiries` table. With the Termux launcher, the database resides at `~/.local/share/nematisport/nematisport.sqlite`.
+Validated enquiries are written to the application-managed SQLite `order_inquiries` table. The database path is supplied by the deployment environment and must resolve to persistent storage.
 
-The API exposes no public read, update or delete operation. A honeypot field and persistent hashed-key rate limit provide basic abuse controls. This MVP targets a single-device workflow; remote multi-user access requires authentication and a separate threat review.
+## Validation
+- Invalid payload: HTTP 422.
+- Storage unavailable: HTTP 503.
+- Details: 10–5000 characters.
+- Email: optional, valid email address.
+- Browser-provided prices and stock are never trusted.
+
+## Operational requirements
+- Keep customer contact data private and out of logs.
+- Apply retention and deletion policies approved for the deployment jurisdiction.
+- Back up persistent records and test restoration.

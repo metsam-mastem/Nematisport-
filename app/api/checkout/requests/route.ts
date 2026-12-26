@@ -24,8 +24,9 @@ export async function POST(request: Request) {
     }
   }
 
-  const clientKey = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-    || request.headers.get("x-real-ip") || "local-device";
+  // Do not derive identity from caller-controlled forwarding headers.
+  // Shared bucket is interim until the hosting proxy contract is verified.
+  const clientKey = "single-instance";
   try {
     if (!consumeRateLimit("cart_checkout_request", clientKey, 5, 15 * 60 * 1000)) {
       return NextResponse.json({ error: "rate_limit_exceeded" }, { status: 429 });
@@ -39,9 +40,11 @@ export async function POST(request: Request) {
     input = await readJsonBody(request) as Input;
   } catch (error) {
     const code = error instanceof Error ? error.message : "invalid_json";
+    const unsupportedType = code === "unsupported_media_type";
+    const tooLarge = code === "request_too_large";
     return NextResponse.json(
-      { error: code === "request_too_large" ? code : "invalid_json" },
-      { status: code === "request_too_large" ? 413 : 400 },
+      { error: unsupportedType ? code : tooLarge ? code : "invalid_json" },
+      { status: unsupportedType ? 415 : tooLarge ? 413 : 400 },
     );
   }
   if (!input || typeof input !== "object" || Array.isArray(input)) {
@@ -83,7 +86,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ request: result }, { status: result.reused ? 200 : 201 });
   } catch (error) {
     const code = error instanceof Error ? error.message : "checkout_request_failed";
-    const known = ["variant_unavailable", "insufficient_stock", "order_total_overflow", "invalid_checkout_input"].includes(code);
+    const known = ["variant_unavailable", "insufficient_stock", "order_total_overflow", "invalid_checkout_input", "idempotency_key_payload_mismatch", "idempotency_key_payload_unverifiable"].includes(code);
     const status = code === "invalid_checkout_input" ? 422 : known ? 409 : 503;
     return NextResponse.json({ error: known ? code : "checkout_request_failed" }, { status });
   }

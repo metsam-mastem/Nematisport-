@@ -1,41 +1,26 @@
-# Nematisport Implementation Plan
+# Implementation Plan — Nematisport
 
-## Architecture boundaries
-- catalog: products, categories, variants, attributes and media
-- pricing: retail prices, wholesale tiers, quotations and order-time snapshots
-- commerce: carts, orders, order items and checkout orchestration
-- apparel: custom garment specifications and production orders
-- printing: service catalogue, print specifications, artwork and print jobs
-- inventory: warehouses, stock items, movements and reservations
-- identity: local operator authentication, roles and permissions
-- payments: provider adapters, payment attempts, verification and reconciliation
-- shipping: shipment records and tracking events
-- operations: administration, audit events and reporting
-- localization: Persian-first content, translations and locale-aware formatting
-- local-runtime: SQLite persistence, PWA shell, Termux runtime and local inference
+## Current implementation baseline
+The repository provides a bilingual storefront, product and collection pages, enquiry submission, SQLite persistence, purchase-request checkout, PWA support and a Node.js application runtime.
 
-## Current implementation
-- [x] Persian-first responsive landing page and English route
-- [x] Product and collection presentation
-- [x] SQLite persistence adapter and schema
-- [x] Local enquiry submission and persistent rate limiting
-- [x] Transactional order creation and stock reservation
-- [x] Local llama.cpp Studio API adapter
-- [x] Termux model/runtime installer scripts
-- [x] PWA manifest and static-asset service worker
-- [ ] Local product administration and verified product/variant import
-- [ ] Local authentication and role-based access
-- [ ] Database backup/restore interface
-- [ ] Native Android APK wrapper
-- [ ] Public payment callback adapter and sandbox verification
-- [ ] End-to-end mobile acceptance and performance verification
+## Implemented foundation
+- Next.js / React / TypeScript application.
+- Persian RTL and English LTR routes.
+- Storefront, product and collection presentation.
+- SQLite data layer for enquiries, catalogue and purchase requests.
+- Web manifest and service worker.
+- CI and reproducible dependency installation.
 
-## Acceptance requirements
-- Persian route defaults to RTL and Vazirmatn.
-- English route uses LTR and Latin typography.
-- Prices and inventory are never inferred from unverified catalogue drafts.
-- Order totals are calculated from server-side SQLite records.
-- Order creation and inventory reservation are atomic.
-- Offline inference sends no prompts to external AI providers.
-- Local database and model weights are excluded from Git.
-- No payment is marked paid without server-side provider verification.
+## Open implementation work
+1. Deployment: select and verify the hosted Node.js profile, persistent storage and ingress policy.
+2. Security: trusted proxy configuration, authenticated administration and server-side RBAC.
+3. Catalogue: verify Telegram mappings, variants, prices, stock and media rights.
+4. Enquiry and quotation: lifecycle, ownership, approval and customer follow-up.
+5. Commerce: atomic stock reservation, expiry, cancellation and release.
+6. Payment: signed callbacks, replay protection, idempotency and reconciliation; remain disabled until proven.
+7. Manufacturing and printing: BOM, work orders, routing, QC and subcontracting.
+8. Reliability: backup/restore drills, observability, E2E and real-device validation.
+9. Native Android: define a separate Kotlin/Jetpack Compose implementation and delivery pipeline.
+10. Commercial release: policies, support, rollback and signed release evidence.
+
+See AGENTS.md, docs/COMMERCIAL-EXECUTION-PLAN.md and docs/REMEDIATION-REGISTER.md for mandatory execution rules.

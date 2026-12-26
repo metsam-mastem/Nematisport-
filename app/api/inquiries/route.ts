@@ -19,8 +19,9 @@ export async function POST(request: Request) {
 
   // Count every accepted-origin attempt before parsing to bound abusive work.
   // Forwarded IP headers are only trustworthy when the deployment proxy overwrites them.
-  const clientKey = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-    || request.headers.get("x-real-ip") || "local-device";
+  // Do not derive identity from caller-controlled forwarding headers.
+  // Shared bucket is interim until the hosting proxy contract is verified.
+  const clientKey = "single-instance";
   try {
     if (!consumeRateLimit("order_inquiry", clientKey, 8, 15 * 60 * 1000)) {
       return NextResponse.json({ error: "rate_limit_exceeded" }, { status: 429 });
@@ -34,9 +35,11 @@ export async function POST(request: Request) {
     payload = await readJsonBody(request);
   } catch (error) {
     const code = error instanceof Error ? error.message : "invalid_json";
+    const unsupportedType = code === "unsupported_media_type";
+    const tooLarge = code === "request_too_large";
     return NextResponse.json(
-      { error: code === "request_too_large" ? code : "invalid_json" },
-      { status: code === "request_too_large" ? 413 : 400 },
+      { error: unsupportedType ? code : tooLarge ? code : "invalid_json" },
+      { status: unsupportedType ? 415 : tooLarge ? 413 : 400 },
     );
   }
 
