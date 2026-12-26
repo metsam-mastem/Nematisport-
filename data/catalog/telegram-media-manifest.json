@@ -5,10 +5,11 @@
     "extractionMethod": "public Telegram embed HTML",
     "extractedAt": "2026-12-24",
     "mediaHost": "cdn4.telesco.pe",
-    "note": "Original Telegram CDN URLs are retained as provenance; verified local copies are stored under public/media/products/telegram and referenced through localAssets.",
-    "binaryMirrorUpdatedAt": "2026-12-24T21:01:09.325Z",
-    "binaryMirrorStatus": "verified",
-    "binaryMirrorCount": 11
+    "note": "Original Telegram CDN URLs are retained as provenance; verified local copies are stored under public/media/products/telegram and referenced through localAssets. A previously mirrored asset is retained only when its source URL, byte length, image signature and SHA-256 still match the manifest.",
+    "binaryMirrorUpdatedAt": "2026-12-26T18:01:33.353Z",
+    "binaryMirrorStatus": "partial",
+    "binaryMirrorCount": 11,
+    "binaryMirrorPreservedCount": 11
   },
   "items": [
     {
