@@ -148,11 +148,17 @@ The following lanes may progress independently where file ownership and prerequi
 | MFG | Manufacturing and print | NOT RUN | Model BOM, work order, routing, prepress, QC and subcontracting after quotation data model is approved | Real process/capacity inputs |
 
 ### Verified in this checkpoint
-- AI runtime removal: PASS for active routes and runtime paths; scripts/check-ai-free.sh is now wired into CI but has not yet executed against the repository checkout.
+- AI runtime removal: PASS for active routes and runtime paths; scripts/check-ai-free.sh executed successfully against the repository checkout in CI run 218 on commit `ce8393b944ef8deac8fb927e884983377fc6f4ef`.
 - Release workflow: feature branch trigger removed; package job restricted to main / v*; manual dispatch on other refs is skipped; release packaging requires npm ci.
 - Vercel preview: commit 9b3b0ee55a96fdc34ef6ea460f78464e5e5b08d4 reached READY. GET smoke checks passed for Persian/English home, store, product detail and checkout. Removed Studio routes returned 404.
-- CI run 191: PASS on commit ae33ff7368798e029917550df65047c03039f4a6; this run predates the new AI-free regression gate.
-- Current PR head after documentation updates: 05c8bdc11fa13f5de7b9efbc077a249a81eb7e46. A preview for this documentation-only head is queued; no CI run is recorded for this exact SHA.
+- CI run 218 (`51889149004`): PASS on commit `ce8393b944ef8deac8fb927e884983377fc6f4ef`; includes successful AI-free regression gate, SQLite backup/restore integration test, tests, typecheck, lint, npm audit and build.
+- At this checkpoint, PR head `ce8393b944ef8deac8fb927e884983377fc6f4ef` has CI run 218 completed successfully and Vercel Preview READY. Follow-up documentation commits must be revalidated by CI.
 
 ### Iteration exit rule
 Do not exit the execution loop merely because code changes are committed. A lane is complete only when its acceptance evidence is attached. If an external dependency prevents safe implementation, record BLOCKED with the exact dependency and continue independent lanes. Final release remains blocked while any release-critical High finding is open.
+
+
+### Dependency reproducibility status
+- CI run 218 passed, but dependency installation used the `npm install` fallback because `package-lock.json` is absent.
+- REL-01 remains NOT RUN. Do not treat the CI result as deterministic dependency-install evidence.
+- Release packaging invokes `npm ci`; with no committed lockfile, release packaging remains blocked by design.
