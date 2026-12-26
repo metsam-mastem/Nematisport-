@@ -5,7 +5,7 @@
 - Baseline branch: main
 - Baseline commit: 0ec86cba593f062e2d9247197722f8c568abbf3e
 - Audit mode: GitHub repository inspection, static source/config review and architecture assessment.
-- Execution tests / penetration tests: NOT RUN.
+- Initial static audit: completed. CI execution evidence added 2026-12-26 (run 187); penetration tests, browser E2E and real-device tests remain NOT RUN.
 - Production readiness: BLOCKED pending remediation evidence.
 
 ## Commission workstreams
@@ -42,3 +42,17 @@ This report records static observations only. It does not claim that tests, buil
 
 ## Required next actions
 Follow docs/COMMERCIAL-EXECUTION-PLAN.md in priority order. Every change must follow AGENTS.md, use a separate branch and PR, include tests and evidence, and remain unmerged until owner approval.
+
+
+## CI evidence update — 2026-12-26
+- Workflow run: `51886911655` (run 187), commit `34f66253169e114e43e2b9fcd54a15db1957f834` — overall PASS.
+- Unit tests: 29 passed, 0 failed.
+- Typecheck: PASS (`tsc --noEmit`).
+- Lint: PASS with 10 warnings and 0 errors; warnings include 8 `<img>` optimization warnings and 2 unused imports in `components/landing.tsx`.
+- Dependency audit: PASS; 0 vulnerabilities reported at the configured high-severity threshold.
+- Production build: PASS; Next.js generated 44 static pages and compiled dynamic commerce routes.
+- SQLite backup/restore integration script: PASS in CI only; no physical Android or hosted restore drill was performed.
+- Dependency install: `npm install` fallback was used because `package-lock.json` is missing. REL-01 remains open.
+- Vercel preview status checks: PASS. No production deployment was authorized.
+- AI removal: branch path/content scans and successful production build support closure of AI-REM-01. Historical branches and policy/audit references remain intentionally preserved.
+- CI is not evidence for penetration testing, Playwright journeys, RBAC completeness, trusted-proxy enforcement, Telegram catalogue verification, payment qualification, legal approval or commercial readiness.
