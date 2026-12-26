@@ -1,6 +1,11 @@
 export interface ManagerSession {
+  iss:string;
+  aud:string;
   sub:string;
-  roleBindings:Array<{role:string;scopeId:string|null}>;
+  sid:string;
+  iat:number;
+  exp:number;
+  roleBindings:Array<{role:"customer"|"manager"|"admin";scopeId:string|null}>;
 }
 export interface ManagerMutationConfig {
   permission:string;
