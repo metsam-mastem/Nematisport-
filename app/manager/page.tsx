@@ -9,7 +9,7 @@ export default async function ManagerPage(){
  const session=await getCurrentIdentitySession();
  if(!session)redirect("/login?next=%2Fmanager");
  if(!authorizeAccess(session,"portal:manager:view"))redirect("/forbidden");
- const scopes=session.roleBindings.filter(b=>b.role==="manager").map(b=>b.scopeId).filter(Boolean);
+ const scopes=session.roleBindings.filter(b=>b.role==="manager").map(b=>b.scopeId).filter((scope):scope is string=>typeof scope==="string"&&scope.length>0);
  if(!scopes.length)return <PortalShell title="محیط مدیریت" subtitle="حساب ادمین سراسری است؛ برای عملیات از مرکز ادمین استفاده کنید." roleLabel="Manager Workspace"><Link href="/admin" className="text-cyan-300">رفتن به مرکز ادمین ←</Link></PortalShell>;
  const requests=listManagerCheckoutRequests(scopes),orders=listManagerOrders(scopes),inquiries=listManagerInquiries(scopes);
  return <PortalShell title="محیط مدیریت" subtitle="فقط داده‌های قلمروهای اختصاص‌یافته به این حساب." roleLabel="Manager Workspace">
