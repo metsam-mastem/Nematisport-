@@ -12,7 +12,7 @@ There is no default administrator, shared password, or browser-based admin self-
    `node scripts/bootstrap-admin.mjs`
 
    The default is a dry-run and makes no changes. To execute, require both the explicit `--confirm` flag and the exact confirmation environment value `NEMATI_BOOTSTRAP_FIRST_ADMIN`.
-5. The script refuses to run if any active global administrator already exists, if the external identity is unknown, or if the account is suspended. It writes an audit event and revokes existing sessions so the new role is loaded on the next sign-in.
+5. The script refuses to run if an active global administrator already exists, if the external identity is unknown, or if the account is suspended. If every previous administrator is suspended/disabled, it revokes stale admin bindings before assigning the replacement, preventing reactivation of an old account from silently restoring global access. It writes audit events and revokes existing sessions so the new role is loaded on the next sign-in.
 6. Remove bootstrap environment values from the shell and deployment environment immediately after use.
 
 Required one-time environment values:
