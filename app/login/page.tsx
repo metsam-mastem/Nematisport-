@@ -1,9 +1,10 @@
 import Link from "next/link";
 import PortalShell from "@/components/portal-shell";
+import {safeReturnPath} from "@/lib/oidc-security.mjs";
 type Props={searchParams:Promise<{error?:string;next?:string;signedOut?:string}>};
 export default async function LoginPage({searchParams}:Props){
  const params=await searchParams,configured=Boolean(process.env.NEMATI_OIDC_ISSUER&&process.env.NEMATI_OIDC_CLIENT_ID&&process.env.NEMATI_OIDC_REDIRECT_URI);
- const next=params.next&&params.next.startsWith("/")&&!params.next.startsWith("//")?params.next:"/account";
+ const next=safeReturnPath(params.next);
  const loginHref="/api/auth/login?next="+encodeURIComponent(next);
  const messages:Record<string,string>={provider_unavailable:"سرویس ورود پیکربندی نشده یا در دسترس نیست.",invalid_state:"درخواست ورود معتبر نیست؛ دوباره تلاش کنید.",expired_state:"مهلت ورود تمام شده است؛ دوباره تلاش کنید.",provider_denied:"ورود توسط ارائه‌دهنده هویت لغو شد.",invalid_callback_origin:"مبدأ بازگشت ورود معتبر نیست.",authentication_failed:"احراز هویت انجام نشد؛ دوباره تلاش کنید."};
  return <PortalShell title="ورود امن" subtitle="ورود یکپارچه با ارائه‌دهنده هویت سازمانی." roleLabel="Nemati Identity">
