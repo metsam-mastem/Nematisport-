@@ -32,7 +32,17 @@ Protect these assets:
 | Contributor/AI agent → repository | Accidental destructive edits, prompt injection in data, secret exposure | Scoped branches, reviewed diffs, no production secrets, explicit approval for deploy/merge/permissions |
 | App → payment provider (future) | Forged callbacks, replay, duplicate settlement | Signature verification, timestamp/replay window, idempotent reconciliation, fail-closed state machine |
 
-## 3. Threat scenarios
+## 3. Current identity and administrative boundary
+
+The reviewed default-branch API search did not identify an implemented administrative API or server-side admin/RBAC system. Product roadmap documents explicitly defer local authentication and role-based access. Therefore:
+
+- Treat the absence of an admin API as an intentional security boundary; do not add customer/order/catalogue administration endpoints until server-side identity and authorization are designed and tested.
+- The Studio endpoint's `STUDIO_ACCESS_CODE` is a shared access gate for a local AI feature, not a user identity, session system, or role model. It must not be reused to authorize administrative actions.
+- The Studio shared secret should be long, random, server-only, rotated after suspected exposure, and never embedded in source, static assets, logs, or deployment artifacts.
+- Public health/status responses should avoid disclosing internal model names, hostnames, environment variables, or infrastructure topology.
+- When admin functionality is introduced, define roles and resource-level permissions first; deny by default; use secure server-managed sessions, CSRF/origin protection, recovery controls, and immutable audit events.
+
+## 4. Threat scenarios
 
 | ID | Scenario | Impact | Minimum mitigation / verification |
 |---|---|---|---|
@@ -49,7 +59,7 @@ Protect these assets:
 | THR-11 | Security headers or cookie settings are weak | XSS/session compromise | Explicit CSP and browser security headers; secure, HttpOnly, SameSite cookies; test production headers |
 | THR-12 | Logs expose personal data or secrets | Privacy breach | Structured security events, data minimization, redaction, access controls, retention limits |
 
-## 4. Security invariants
+## 5. Security invariants
 
 - No administrative write capability without authenticated server-side authorization.
 - No client-supplied price, stock, role, owner, or payment status is trusted.
@@ -61,7 +71,7 @@ Protect these assets:
 - No automated agent may merge, deploy, delete, change permissions, or access production data without explicit authorization.
 - Every critical security control has a negative test and an owner.
 
-## 5. Risk treatment and release blockers
+## 6. Risk treatment and release blockers
 
 The latest reviewed audit identifies these blockers or conditional controls:
 
@@ -78,7 +88,7 @@ The latest reviewed audit identifies these blockers or conditional controls:
 
 Do not mark a row complete based on documentation alone. Attach a commit, test result, deployment evidence, and reviewer.
 
-## 6. Verification plan
+## 7. Verification plan
 
 1. Unit tests for validation, authorization, idempotency, rate limits, and state transitions.
 2. Integration tests for API denial paths, SQLite transactions, backup/restore, and import quarantine.
@@ -87,6 +97,6 @@ Do not mark a row complete based on documentation alone. Attach a commit, test r
 5. Authorized penetration testing of the deployed staging environment before public launch.
 6. Recovery drill proving backup integrity and restore to a clean environment.
 
-## 7. Change governance
+## 8. Change governance
 
 Keep security work on a dedicated branch and PR. Do not rewrite or force-push another contributor's branch. Before touching shared files, compare the current base SHA and open PR diffs. Security findings must include: stable ID, severity, affected component, evidence, exploit preconditions, impact, remediation, test, owner, and residual risk.
