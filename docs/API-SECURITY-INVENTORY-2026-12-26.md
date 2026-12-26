@@ -1,13 +1,13 @@
 # API Security Inventory — 2026-12-26
 
 **Repository:** `metsam-mastem/Nematisport-`  
-**Inspected baseline:** `main` at `02f1b97a29f3f9bf4a1e7a31eebaaa25cb16ee71`  
-**Inventory:** 21 route handlers under `app/api/**/route.ts`  
+**Inspected baseline:** `main` at `8d89fa987bb90fb9e99a973296320f4b719fcd3a`  
+**Inventory:** 22 route handlers under `app/api/**/route.ts` (21 business/security API handlers plus the public readiness probe)  
 **Assessment type:** Static source and test-tree inspection; not a penetration test or production topology verification.
 
 ## 1. Executive result
 
-The repository has 21 API route handlers across seven domains. Identity and access control are implemented for account, manager and administrator surfaces. Public enquiry and checkout-request endpoints remain intentionally public and use a temporary global SQLite rate-limit bucket. Payment endpoints fail closed; the legacy stock-reserving checkout endpoint is disabled.
+The repository has 22 API route handlers across eight route domains: 21 business/security API handlers and one public readiness probe (`/api/health`). Identity and access control are implemented for account, manager and administrator surfaces. Public enquiry and checkout-request endpoints remain intentionally public and use a temporary global SQLite rate-limit bucket. Payment endpoints fail closed; the legacy stock-reserving checkout endpoint is disabled.
 
 **This inventory does not close SEC-03.** Route-level integration coverage for every protected API, live OIDC staging, MFA/recovery and deployed ingress evidence remain outstanding. SEC-02 remains an open release blocker tracked by [issue #83](https://github.com/metsam-mastem/Nematisport-/issues/83).
 
