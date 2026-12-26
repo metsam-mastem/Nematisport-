@@ -1,7 +1,7 @@
 # Identity, Authentication and Authorization Architecture
 
 **Status:** Implemented web identity foundation; production activation remains configuration- and operations-gated.  
-**Baseline:** `main` at `19a913491b1a3bcf38e4d90561c074f2c3bb7f97`  
+**Baseline:** `main` at `9f78e54563025fec16f5ae8bd678549013396eb3`  
 **Scope:** Web storefront, customer account, manager workspace and administrator console.
 
 ## 1. Current implementation status
@@ -123,7 +123,7 @@ Before production approval, exercise at least these negative and positive cases:
 - Rate-limit behavior is tested against the real trusted-proxy topology.
 - Every manager workflow transition is tested at the API boundary, including 401, 403, invalid Origin, invalid transition and cross-scope record IDs.
 
-Manager workflow mutation endpoints are implemented in PR #74. Database-level tests cover scope isolation, legal/illegal transitions, mixed-scope aggregation and the payment gate. Route-level HTTP tests for 401/403, invalid Origin and cross-scope identifiers remain a follow-up; do not treat database tests as a substitute for those API-boundary tests.
+Manager workflow mutation endpoints are implemented in PR #74. Database-level tests cover scope isolation, legal/illegal transitions, mixed-scope aggregation and the payment gate. Shared manager HTTP-boundary tests in `lib/manager-api.test.mjs` exercise the common handler used by all three manager mutation routes, including 401/403, missing or hostile Origin, invalid input and cross-scope database rejection. These are not full Next.js route-adapter integration tests; add route-level tests if route-specific middleware, cookie plumbing or runtime behavior changes. Do not treat shared-handler tests as proof of the complete deployed ingress configuration.
 
 ## 8. Open release gates
 
@@ -134,7 +134,7 @@ Manager workflow mutation endpoints are implemented in PR #74. Database-level te
 | Account recovery | Not implemented | Secure recovery lifecycle, expiry, replay prevention and audit |
 | Android authentication | Not implemented | Native Authorization Code + PKCE and secure credential storage |
 | API resource-level authorization coverage | In progress | Route inventory, route-level negative tests and independent review |
-| Manager workflow API-boundary tests | Pending | 401/403, invalid-Origin, invalid-transition and cross-scope request tests |
+| Shared manager HTTP-boundary tests | Implemented | `lib/manager-api.test.mjs`; Next.js route-adapter and deployed ingress validation remain pending |
 | Trusted proxy / direct-origin controls | Pending | Hosting topology, spoofed-header tests and ingress restrictions |
 | Backup / restore drill | Pending | Successful restore evidence and RPO/RTO |
 | Browser E2E and RTL/LTR acceptance | Pending | Automated critical journeys and real-device review |
