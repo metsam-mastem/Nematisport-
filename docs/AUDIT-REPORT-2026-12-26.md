@@ -56,3 +56,9 @@ Follow docs/COMMERCIAL-EXECUTION-PLAN.md in priority order. Every change must fo
 - Vercel preview status checks: PASS. No production deployment was authorized.
 - AI removal: branch path/content scans and successful production build support closure of AI-REM-01. Historical branches and policy/audit references remain intentionally preserved.
 - CI is not evidence for penetration testing, Playwright journeys, RBAC completeness, trusted-proxy enforcement, Telegram catalogue verification, payment qualification, legal approval or commercial readiness.
+
+## Parallel implementation update — 2026-12-26
+- Added an AI-free runtime regression script and wired it into the npm scripts and CI workflow.
+- Removed stale `llama.cpp` / Qwen installation language from the release artifact manifest.
+- Updated delivery and security audit records to reflect the AI-free runtime and release-trigger remediation.
+- The regression gate has not yet run on the latest branch head; status remains NOT RUN pending CI.
