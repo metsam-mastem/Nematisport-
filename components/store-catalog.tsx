@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useMemo, useState } from "react";
 
 type CatalogItem = {
@@ -48,7 +49,7 @@ export default function StoreCatalog({ items, locale = "fa" }: { items: CatalogI
     </div>
     <div className="catalog-result-count" aria-live="polite">{isFa ? `${filtered.length} مورد از ${items.length} مرجع` : `${filtered.length} of ${items.length} references`}</div>
     {filtered.length ? <div className="catalog-products">{filtered.map((item) => <article className="catalog-product" key={item.code}>
-      <Link href={isFa ? `/products/${item.code}` : `/en/products/${item.code}`} className="catalog-product-image" aria-label={isFa ? `مشاهده محصول ${item.code}` : `View product ${item.code}`}><img src={item.localAssets?.[0]?.path ?? item.images[0]} alt={isFa ? `تصویر محصول ${item.code}` : `Product image ${item.code}`} loading="lazy" decoding="async" /></Link>
+      <Link href={isFa ? `/products/${item.code}` : `/en/products/${item.code}`} className="catalog-product-image" aria-label={isFa ? `مشاهده محصول ${item.code}` : `View product ${item.code}`}><Image src={item.localAssets?.[0]?.path ?? item.images[0]} alt={isFa ? `تصویر محصول ${item.code}` : `Product image ${item.code}`} fill sizes="(max-width: 680px) 50vw, (max-width: 1100px) 33vw, 280px" unoptimized={!item.localAssets?.[0]?.path} /></Link>
       <div className="catalog-product-copy"><span>CODE {item.code} · {item.brand}</span><h2>{isFa ? item.nameFa : item.code === "43" ? "Professional kickboxing set" : item.code === "36" ? "19-piece professional kickboxing shorts" : "Professional kickboxing shorts"}</h2>
         <p>{isFa ? `سایزبندی منبع: ${item.sizes.join("، ")}` : `Source sizes: ${item.sizes.join(", ")}`}</p>
         <p>{isFa ? item.stockStatus === "out_of_stock" ? "اتمام موجودی در پست مبدأ؛ وضعیت روز باید بررسی شود." : "قیمت و موجودی روز نیازمند تأیید است." : item.stockStatus === "out_of_stock" ? "Listed as out of stock in the source post; current status must be checked." : "Current price and stock require confirmation."}</p>
