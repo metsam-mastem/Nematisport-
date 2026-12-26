@@ -179,7 +179,8 @@ Do not exit the execution loop merely because code changes are committed. A lane
 |---|---|---|---|
 | Product runtime / AI-free | PR #35 | CI 258 PASS on latest docs-updated head; standard verify used npm ci; COM-01 code commit passed CI 235 | Active; keep Draft until latest CI and release blockers are reconciled |
 | Commerce integrity | PR #35 | CI 235 PASS; COM-01 RED→GREEN; additive fingerprint migration and mismatch tests | PASS in CI; disposable pre-change DB migration drill still required |
-| Security baseline | PR #36 | CI 255 PASS; Security analysis 32 PASS (CodeQL + dependency audit) | Partial; shared global rate-limit availability risk, trusted proxy, direct-origin blocking, CSP and admin identity remain open |
+| Security baseline | PR #36 | CI 261 PASS; dependency audit PASS; CodeQL analysis on latest head pending | Partial; shared global rate-limit availability risk, trusted proxy, direct-origin blocking and CSP remain open |
+| Identity / RBAC foundation | PR #37 | Dedicated draft branch; CI run 265 exposed literal `\\n` syntax in identity tests; current head has correction pending CI 268 | NOT RUN for latest head; OIDC callback, persistent role store, revocation, MFA and API-level guards remain unimplemented |
 | Catalogue provenance | PR #28 | Prior CI 166 PASS; read-only audit proposal | Review/integration only; no automatic publication; owner must confirm price, stock and media rights |
 | Online/native product architecture | PR #34 | Prior CI 186 PASS | BLOCKED by conflict with AI-free/local-first product direction; do not merge as-is |
 | Dependency reproducibility | PR #35 / release workflow | package-lock.json committed; CI run 251 used npm ci and full verify passed | PASS on PR branch; release still awaits remaining product/security/operations gates |
@@ -191,10 +192,11 @@ Do not exit the execution loop merely because code changes are committed. A lane
 1. Keep PR #35 and PR #36 isolated while both are under review; compare shared paths before integration.
 2. Resolve product architecture: retain AI-free/local-first; reject incompatible PR #34 scope unless a new owner-approved ADR changes the target.
 3. Integrate the security changes selectively after confirming they do not reintroduce Studio runtime paths or weaken the release gate.
-4. Integrate the read-only catalogue audit from PR #28 only after validating path/hash/media handling and preserving manual approval.
-5. Generate a genuine lockfile in a controlled Node 22 environment, prove npm ci, then unblock release packaging.
-6. Run browser/device acceptance and the target-environment restore drill.
-7. Keep payment disabled until provider callback and reconciliation evidence is complete.
+4. Review PR #37 identity/RBAC foundation after its CI is green; keep login disabled until OIDC callback, persistence, revocation, recovery/MFA and API resource guards are complete.
+5. Integrate the read-only catalogue audit from PR #28 only after validating path/hash/media handling and preserving manual approval.
+6. Generate a genuine lockfile in a controlled Node 22 environment, prove npm ci, then unblock release packaging.
+7. Run browser/device acceptance and the target-environment restore drill.
+8. Keep payment disabled until provider callback and reconciliation evidence is complete.
 
 No merge, production deployment, release, or destructive branch cleanup is part of this snapshot.
 
@@ -207,3 +209,5 @@ No merge, production deployment, release, or destructive branch cleanup is part 
 
 - Latest PR #35 documentation head `eeea5cb6538fc012cade0aee5af957f28519d36e`: CI run 258 (`51890811850`) PASS. The main verify job used `npm ci`, then passed AI-free check, SQLite backup/restore test, unit tests, typecheck, lint, npm audit and production build. Lockfile-candidate job also passed without changing the already-committed lockfile.
 - Latest security lane snapshot: PR #36 head `fd2eddf4c058327f1672ba3c1a6da5e60ae82c41`; CI run 255 and Security analysis run 32 PASS. Remaining deployment-specific risks remain open.
+
+- Identity lane review note: PR #37 (`feat(identity): add scoped RBAC core and protected portal entry points`) is intentionally a foundation only. CI run 265 failed because literal backslash-n sequences were inserted in `lib/identity-access.test.mjs` and `lib/identity-access.mjs`; review comments identify both exact locations. The latest PR #37 head has a new CI run queued; do not treat identity as production-ready until that run and the remaining OIDC/session lifecycle gates pass.
