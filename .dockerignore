@@ -1,0 +1,15 @@
+.git
+.github
+.next
+node_modules
+.local-data
+release-artifacts
+coverage
+*.log
+.env
+.env.*
+!.env.example
+Dockerfile*
+docker-compose*
+README*
+docs
