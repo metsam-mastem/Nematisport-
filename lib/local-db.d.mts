@@ -18,6 +18,10 @@ export interface CustomerRequestItem {
   product_name_snapshot: string; sku_snapshot: string | null; size_snapshot: string | null;
   color_snapshot: string | null; scope_id_snapshot: string | null; unit_price_toman: number;
   quantity: number; line_total_toman: number;
+  review_status?: "pending" | "accepted" | "rejected";
+  review_note?: string | null;
+  production_status?: "pending" | "queued" | "in_production" | "quality_check" | "ready" | "dispatched";
+  production_note?: string | null;
 }
 export interface CustomerCheckoutRequest {
   id: string; request_number: string; subtotal_toman: number; status: string;
