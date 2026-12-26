@@ -62,4 +62,4 @@ Android must use a separate public-client registration with Authorization Code +
 
 ## Operational boundary
 
-This workstream adds account-owned order/request/inquiry reads, scope-filtered manager queues, role-aware portal navigation and the access map. Existing guest records remain unowned. Payment, fulfillment, inventory adjustment, manager mutation workflows, account recovery, MFA, Android login and additional business API guards remain separate implementation phases.
+The merged implementation includes account-owned order/request/inquiry reads, scope-filtered manager queues, role-aware portal navigation, the access map, and manager mutations for request-line review, inquiry lifecycle and payment-gated production progress. Existing guest records remain unowned. Payment capture/callback verification, stock reservation, fulfillment execution, account recovery, MFA, Android login and broader resource-level guards for future business APIs remain separate implementation phases. Manager workflow database invariants are tested; route-level HTTP negative tests for 401/403, invalid Origin and cross-scope identifiers remain open.

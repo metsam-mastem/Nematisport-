@@ -1,6 +1,6 @@
 # Manager Workflow Operations
 
-**Status:** Implemented in PR #74; not released until the PR is merged and the payment/hosting gates below are satisfied.
+**Status:** Merged to `main` via PR #74 (`15b64b7`). Repository implementation is present; production activation remains blocked on the payment, hosting, route-level security-test and operational gates below.
 
 ## Purpose
 
@@ -59,7 +59,7 @@ Production transitions require the parent commerce order to have status `paid`. 
 
 ## Verification
 
-The PR adds database-level tests for:
+The merged implementation adds database-level tests for:
 - scope isolation on request review, inquiry updates and production updates;
 - legal and illegal state transitions;
 - scope-local status aggregation for mixed-scope requests;
