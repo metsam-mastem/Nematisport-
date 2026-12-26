@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDownLeft, ArrowLeft, ArrowUpLeft, Check, ChevronLeft, Menu, Package, Printer, Shirt, Sparkles, Truck, X } from "lucide-react";
+import { ArrowDownLeft, ArrowLeft, ArrowUpLeft, Check, ChevronLeft, Menu, Printer, Shirt, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import OrderInquiryForm from "@/components/order-inquiry-form";
 import ImmersiveMotion from "@/components/immersive-motion";
