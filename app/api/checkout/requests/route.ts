@@ -83,7 +83,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ request: result }, { status: result.reused ? 200 : 201 });
   } catch (error) {
     const code = error instanceof Error ? error.message : "checkout_request_failed";
-    const known = ["variant_unavailable", "insufficient_stock", "order_total_overflow", "invalid_checkout_input"].includes(code);
+    const known = ["variant_unavailable", "insufficient_stock", "order_total_overflow", "invalid_checkout_input", "idempotency_key_payload_mismatch", "idempotency_key_payload_unverifiable"].includes(code);
     const status = code === "invalid_checkout_input" ? 422 : known ? 409 : 503;
     return NextResponse.json({ error: known ? code : "checkout_request_failed" }, { status });
   }
