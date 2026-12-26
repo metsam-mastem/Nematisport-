@@ -5,7 +5,7 @@
 - Baseline branch: main
 - Baseline commit: 0ec86cba593f062e2d9247197722f8c568abbf3e
 - Audit mode: GitHub repository inspection, static source/config review and architecture assessment.
-- Initial static audit: completed. CI execution evidence added 2026-12-26 (run 187); penetration tests, browser E2E and real-device tests remain NOT RUN.
+- Initial static audit: completed. CI execution evidence: runs 187 and 218; penetration tests, browser E2E and real-device tests remain NOT RUN.
 - Production readiness: BLOCKED pending remediation evidence.
 
 ## Commission workstreams
@@ -21,7 +21,7 @@
 ## Findings
 1. SEC-02 High — rate limiting trusts forwarded IP headers unless a trusted proxy overwrites them and direct-origin access is blocked.
 2. SEC-03 High — authenticated administration and RBAC are not yet available.
-3. REL-01 High — no tracked package-lock.json was observed; workflows use npm install.
+3. REL-01 High — no tracked package-lock.json was observed; CI uses an explicit npm install fallback, while release packaging requires npm ci and remains blocked.
 4. REL-02 Medium — release workflow branch and manual-dispatch gates are now restricted to approved refs; release packaging requires `npm ci`.
 5. DATA-01 High — Telegram media/posts are provenance inputs, not verified product, price, stock or usage-right evidence.
 6. OPS-01 High — backup/restore scripts exist, but target-device recovery drill is not evidenced.
@@ -61,7 +61,7 @@ Follow docs/COMMERCIAL-EXECUTION-PLAN.md in priority order. Every change must fo
 - Added an AI-free runtime regression script and wired it into the npm scripts and CI workflow.
 - Removed stale `llama.cpp` / Qwen installation language from the release artifact manifest.
 - Updated delivery and security audit records to reflect the AI-free runtime and release-trigger remediation.
-- The regression gate has not yet run on the latest branch head; status remains NOT RUN pending CI.
+- GitHub Actions run 218 (`51889149004`) on latest PR head `ce8393b944ef8deac8fb927e884983377fc6f4ef` completed successfully; the `Verify AI-free active runtime boundary` step passed.
 
 ## Preview smoke-test evidence — 2026-12-26
 - Vercel Preview deployment `dpl_8qhdxQsy1kDYMFVqvTdPjGVzHq92` for commit `9b3b0ee55a96fdc34ef6ea460f78464e5e5b08d4` reached READY.
@@ -70,3 +70,11 @@ Follow docs/COMMERCIAL-EXECUTION-PLAN.md in priority order. Every change must fo
 - Product references correctly communicate unverified current price/stock; no unverified items are presented as active purchasable variants.
 - Checkout was observed empty; no POST, payment, admin authentication, Playwright or device test was executed.
 - The preview commit precedes only documentation-only commits; application source was unchanged afterward. The final PR head still requires CI verification for the newly added AI-free regression gate.
+
+
+## Latest PR-head verification — 2026-12-26
+- Commit: `ce8393b944ef8deac8fb927e884983377fc6f4ef`.
+- GitHub Actions run 218 (`51889149004`): overall success. The `verify` job completed dependency installation, dependency advisory report, AI-free runtime boundary check, SQLite backup/restore integration script, unit tests, typecheck, lint, high-severity dependency audit and production build.
+- CI dependency installation used `npm install` because `package-lock.json` is absent; REL-01 remains open. Release packaging requires `npm ci` and is intentionally blocked until the lockfile is reviewed and committed.
+- Vercel Preview deployment `dpl_BRd9vtU6sGXhQXtmRX1K7Bz4Fxfw` for this exact commit reached READY; Vercel status contexts report success.
+- CI success is not evidence of trusted-proxy enforcement, admin RBAC, verified catalogue provenance, payment qualification, physical restore, Playwright/device acceptance or legal approval.
