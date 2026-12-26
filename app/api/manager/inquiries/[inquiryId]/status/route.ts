@@ -5,6 +5,7 @@ import {readJsonBody} from "@/lib/read-json-body.mjs";
 import {createManagerMutationHandler} from "@/lib/manager-api.mjs";
 export const runtime="nodejs";
 type Context={params:Promise<{inquiryId:string}>};
+type MutationInput={inquiryId:string;status:"in_review"|"quoted"|"accepted"|"rejected"|"completed";note:string|null;scopes:string[];actorId:string};
 const handle=createManagerMutationHandler({
  permission:"inquiries:update:scope",
  idParams:["inquiryId"],
@@ -17,7 +18,7 @@ const handle=createManagerMutationHandler({
  getSession:getCurrentIdentitySession,
  authorizeAccess,
  readJsonBody,
- mutate:({inquiryId,status,note,scopes,actorId})=>updateManagerInquiryStatus(inquiryId,status,note,scopes,actorId),
+ mutate:(input:MutationInput)=>updateManagerInquiryStatus(input.inquiryId,input.status,input.note,input.scopes,input.actorId),
 });
 export async function POST(request:Request,{params}:Context){
  return handle(request,{params});
