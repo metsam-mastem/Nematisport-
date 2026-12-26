@@ -24,8 +24,10 @@ export async function POST(request: Request) {
     }
   }
 
-  const clientKey = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-    || request.headers.get("x-real-ip") || "local-device";
+  // Do not derive identity from caller-controlled forwarding headers.
+  // This SQLite deployment uses a conservative shared bucket until a trusted
+  // edge proxy / distributed rate limiter is explicitly configured.
+  const clientKey = "single-instance";
   try {
     if (!consumeRateLimit("cart_checkout_request", clientKey, 5, 15 * 60 * 1000)) {
       return NextResponse.json({ error: "rate_limit_exceeded" }, { status: 429 });
