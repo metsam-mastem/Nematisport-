@@ -22,7 +22,7 @@
 1. SEC-02 High — rate limiting trusts forwarded IP headers unless a trusted proxy overwrites them and direct-origin access is blocked.
 2. SEC-03 High — authenticated administration and RBAC are not yet available.
 3. REL-01 High — no tracked package-lock.json was observed; workflows use npm install.
-4. REL-02 Medium — release workflow includes a feature-branch trigger.
+4. REL-02 Medium — release workflow had a feature-branch trigger; removed on the cleanup branch, with final CI validation pending.
 5. DATA-01 High — Telegram media/posts are provenance inputs, not verified product, price, stock or usage-right evidence.
 6. OPS-01 High — backup/restore scripts exist, but target-device recovery drill is not evidenced.
 7. PAY-01 High — order reservation, payment callbacks, replay protection and settlement reconciliation are incomplete; payment must remain disabled.
