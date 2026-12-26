@@ -1,11 +1,13 @@
 name: OIDC lockfile candidate
 on:
+  push:
+    branches: [feat/oidc-login-hardening-2026-12-26]
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   generate:
-    if: github.ref == 'refs/heads/feat/oidc-login-hardening-2026-12-26'
+    if: github.actor != 'github-actions[bot]' && github.ref == 'refs/heads/feat/oidc-login-hardening-2026-12-26'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
