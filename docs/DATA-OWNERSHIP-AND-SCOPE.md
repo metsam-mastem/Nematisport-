@@ -52,3 +52,5 @@ A manager sees only line items whose category snapshot matches one of their acti
 - Admin read access is separate from the manager-scoped APIs.
 - APIs return no-store responses for personal and operational records.
 - Owner/scope tests cover cross-account isolation, mixed-cart filtering, idempotency replay and schema migration.
+
+This contract is enforced by server-side SQL filters and covered by automated ownership/scope tests.
