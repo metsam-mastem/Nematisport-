@@ -14,9 +14,14 @@ export interface CheckoutInput {
   idempotencyKey: string; items: CheckoutItemInput[];
 }
 export interface CustomerRequestItem {
+  id?: string;
   product_name_snapshot: string; sku_snapshot: string | null; size_snapshot: string | null;
   color_snapshot: string | null; scope_id_snapshot: string | null; unit_price_toman: number;
   quantity: number; line_total_toman: number;
+  review_status?: "pending" | "accepted" | "rejected";
+  review_note?: string | null;
+  production_status?: "pending" | "queued" | "in_production" | "quality_check" | "ready" | "dispatched";
+  production_note?: string | null;
 }
 export interface CustomerCheckoutRequest {
   id: string; request_number: string; subtotal_toman: number; status: string;
@@ -32,8 +37,8 @@ export interface CustomerInquiry {
 }
 export interface ManagerCheckoutRequest {
   id: string; request_number: string; customer_name: string; phone: string;
-  email: string | null; address: string | null; notes: string | null; status: string;
-  created_at: string; scoped_subtotal_toman: number; items: CustomerRequestItem[];
+  email: string | null; address: string | null; notes: string | null;
+  created_at: string; scope_status: string; scoped_subtotal_toman: number; items: CustomerRequestItem[];
 }
 export interface ManagerOrder {
   id: string; order_number: string; customer_name: string; phone: string;
@@ -43,7 +48,7 @@ export interface ManagerOrder {
 export interface ManagerInquiry {
   id: string; customer_name: string; phone: string; email: string | null;
   inquiry_type: InquiryType; quantity: number; details: string; status: string;
-  scope_id: string; created_at: string;
+  scope_id: string; manager_note: string | null; updated_by: string | null; updated_at: string | null; created_at: string;
 }
 export function getDatabasePath(): string;
 export function openLocalDatabase(filename?: string): DatabaseSync;
@@ -59,3 +64,7 @@ export function listCustomerInquiries(userId:string,filename?:string):CustomerIn
 export function listManagerCheckoutRequests(scopeIds:string[],filename?:string):ManagerCheckoutRequest[];
 export function listManagerOrders(scopeIds:string[],filename?:string):ManagerOrder[];
 export function listManagerInquiries(scopeIds:string[],filename?:string):ManagerInquiry[];
+
+export function updateManagerRequestItemReview(requestId:string,itemId:string,status:"accepted"|"rejected",note:string|null|undefined,scopeIds:string[],actorId:string,filename?:string):{itemId:string;reviewStatus:string;requestStatus:string};
+export function updateManagerInquiryStatus(inquiryId:string,status:"in_review"|"quoted"|"accepted"|"rejected"|"completed",note:string|null|undefined,scopeIds:string[],actorId:string,filename?:string):{inquiryId:string;status:string};
+export function updateManagerProductionStatus(orderId:string,itemId:string,status:"queued"|"in_production"|"quality_check"|"ready"|"dispatched",note:string|null|undefined,scopeIds:string[],actorId:string,filename?:string):{itemId:string;productionStatus:string};
