@@ -25,7 +25,7 @@ for (const item of manifest.items) {
     const absolutePath = resolve(root, relativePath);
     await mkdir(dirname(absolutePath), { recursive: true });
     await writeFile(absolutePath, bytes);
-    localAssets.push({ path: `/${relativePath.slice('public/'.length))}`, sourceUrl, mimeType: format.mimeType, bytes: bytes.length, sha256: sha256(bytes) });
+    localAssets.push({ path: `/${relativePath.slice('public/'.length)}`, sourceUrl, mimeType: format.mimeType, bytes: bytes.length, sha256: sha256(bytes) });
     mirrored += 1;
     console.log(`Mirrored product ${item.code} image ${index + 1}: ${bytes.length} bytes sha256=${sha256(bytes)}`);
   }
