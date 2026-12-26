@@ -7,9 +7,9 @@ import "../styles/design-tokens.css";
 import "./globals.css";
 import "../styles/ui-primitives.css";
 import PwaRegister from "@/components/pwa-register";
+import DocumentLocale from "@/components/document-locale";
+import CartChrome from "@/components/cart-chrome";
 import { CartProvider } from "@/components/cart-provider";
-import CartDrawer from "@/components/cart-drawer";
-import CartButton from "@/components/cart-button";
 
 export const metadata: Metadata = {
   title: { default: "نعمتی اسپرت | تولید پوشاک ورزشی و خدمات چاپ", template: "%s | Nematisport" },
@@ -25,10 +25,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="fa-IR" dir="rtl">
       <body>
         <PwaRegister />
+        <DocumentLocale />
         <CartProvider>
           {children}
-          <CartDrawer />
-          <CartButton />
+          <CartChrome />
         </CartProvider>
       </body>
     </html>
