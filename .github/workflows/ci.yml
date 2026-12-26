@@ -39,3 +39,26 @@ jobs:
       - run: npm run lint
       - run: npm audit --audit-level=high
       - run: npm run build
+
+  lockfile-candidate:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'chore/remove-ai-and-commercial-readiness-2026-12-26'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Generate lockfile candidate without lifecycle scripts
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Verify clean deterministic install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Upload lockfile candidate for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: nematisport-lockfile-candidate-${{ github.sha }}
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 7
