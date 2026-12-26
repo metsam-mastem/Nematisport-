@@ -1,4 +1,5 @@
 import * as oidc from "openid-client";
+import {timingSafeEqual} from "node:crypto";
 import {cookies} from "next/headers";
 import {NextResponse} from "next/server";
 import {SESSION_COOKIE} from "@/lib/identity-access.mjs";
@@ -9,7 +10,7 @@ export const runtime="nodejs";
 const STATE_COOKIE="nemati_oidc_state";
 function sameSecret(a:string,b:string) {
   const left=Buffer.from(a),right=Buffer.from(b);
-  return left.length===right.length&&left.length>0&&oidc.timingSafeEqual(left,right);
+  return left.length===right.length&&left.length>0&&timingSafeEqual(left,right);
 }
 function clearStateCookie(response:NextResponse) {
   response.cookies.set(STATE_COOKIE,"",{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/api/auth/callback",maxAge:0});
