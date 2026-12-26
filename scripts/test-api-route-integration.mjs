@@ -172,6 +172,11 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
     });
     assert.equal(crossOrigin.status, 403);
     assert.deepEqual(await crossOrigin.json(), { error: "invalid_origin" });
+
+    const db = openLocalDatabase(database);
+    const unchanged = db.prepare("SELECT status FROM order_inquiries WHERE id=?").get(fixtures.inquiryId);
+    assert.equal(unchanged.status, "pending", "denied requests must not mutate the inquiry");
+    closeLocalDatabase(database);
   });
 
   await t.test("manager mutation succeeds only for its assigned scope", async () => {
