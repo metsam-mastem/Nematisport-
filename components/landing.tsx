@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowDownLeft, ArrowLeft, ArrowUpLeft, Check, ChevronLeft, Menu, Printer, Shirt, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import OrderInquiryForm from "@/components/order-inquiry-form";
@@ -89,7 +90,7 @@ const productVisuals = [...mediaCatalog.items].sort((a, b) => b.date.localeCompa
   labelFa: item.nameFa,
   labelEn: index === 1 ? "Kickboxing shorts · 19 pieces" : "Professional kickboxing shorts",
   brand: item.brand,
-  image: item.images[0],
+  image: item.localAssets?.[0]?.path ?? item.images[0],
   post: item.post,
   stockStatus: item.stockStatus,
 }));
@@ -131,7 +132,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
         </div>
         <div className="hero-art" aria-label="Nematisport sportswear and print visual presentation">
           <WebGLFabricScene />
-          <div className="hero-image-stack" aria-hidden="true">{mediaCatalog.items.slice(0, 3).map((item, index) => <div className={`hero-image hero-image-${index + 1}`} key={item.code} style={{ backgroundImage: `url("${item.images[0]}")` }} />)}</div>
+          <div className="hero-image-stack" aria-hidden="true">{mediaCatalog.items.slice(0, 3).map((item, index) => <div className={`hero-image hero-image-${index + 1}`} key={item.code} style={{ backgroundImage: `url("${item.localAssets?.[0]?.path ?? item.images[0]}")` }} />)}</div>
           <div className="art-grid" />
           <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
           <div className="art-number">N°01</div>
@@ -173,7 +174,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
           <div className="product-grid">
             {productVisuals.map((product, i) => <article className="product-card" key={product.code}>
               <Link href={isFa ? `/products/${product.code}` : `/en/products/${product.code}`} className={`product-visual product-photo ${product.className}`} aria-label={isFa ? `مشاهده محصول ${product.labelFa}` : `Explore product ${product.code}`}>
-                <img src={product.image} alt={isFa ? product.labelFa : product.labelEn} loading="lazy" decoding="async" />
+                <Image src={product.image} alt={isFa ? product.labelFa : product.labelEn} fill sizes="(max-width: 680px) 50vw, (max-width: 1100px) 25vw, 300px" unoptimized={!product.image.startsWith("/")} />
                 <span className="product-code">NEMATI / #{product.code}</span>
                 <span className="product-brand">{product.brand}</span>
                 <span className="product-number">0{i + 1}</span>
