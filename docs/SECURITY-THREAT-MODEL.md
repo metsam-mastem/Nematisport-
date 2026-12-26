@@ -1,0 +1,92 @@
+# Nematisport Security Threat Model
+
+**Status:** Baseline / living document  
+**Baseline reviewed:** 2026-12-26  
+**Scope:** Repository, web application, data flows, CI/CD, deployment boundary, and authorized human/AI contributors.
+
+This document is a working threat model, not a penetration-test report, certification, or claim that all controls are implemented.
+
+## 1. System and assets
+
+The repository is a Next.js / TypeScript platform for a sportswear and print business. The reviewed default-branch evidence includes storefront and catalogue behavior, enquiry/checkout APIs, SQLite persistence, Telegram-derived catalogue/media inputs, GitHub Actions, and release packaging. Open pull requests describe competing product/runtime directions. Treat those proposed architectures as unmerged until reconciled.
+
+Protect these assets:
+
+1. Customer contact details, enquiries, order requests, and any future account data.
+2. Product catalogue, prices, stock, supplier/source provenance, and media.
+3. Order totals, idempotency records, payment state, and future payment credentials/tokens.
+4. Administrative identities, sessions, permissions, audit events, and approval records.
+5. SQLite databases, WAL files, backups, restore keys, and deployment secrets.
+6. Source code, Git history, release artifacts, CI credentials, signing keys, and deployment configuration.
+7. Availability, integrity, and business continuity.
+
+## 2. Trust boundaries
+
+| Boundary | Untrusted input / risk | Required control |
+|---|---|---|
+| Browser → web/API | Arbitrary JSON, headers, cookies, replay, automation | Schema validation, bounded streaming bodies, rate limits, CSRF/origin controls where applicable, server-side authorization |
+| Internet → reverse proxy → app | Spoofed forwarding headers, direct-origin access | Explicit trusted-proxy model, overwrite forwarded headers, block direct origin access |
+| App → SQLite/filesystem | Injection, path traversal, concurrency, corruption | Parameterized queries, least privilege, constrained paths, transactions, integrity and restore tests |
+| External catalogue/media source → import | False price/stock, malicious files, duplicate or stale records | Quarantine, provenance, type/size checks, hash verification, human approval before publication |
+| GitHub event → Actions | Untrusted PR code, poisoned artifacts, token overreach | Least-privilege token permissions, no secrets in fork PRs, pinned actions, protected release environment |
+| Contributor/AI agent → repository | Accidental destructive edits, prompt injection in data, secret exposure | Scoped branches, reviewed diffs, no production secrets, explicit approval for deploy/merge/permissions |
+| App → payment provider (future) | Forged callbacks, replay, duplicate settlement | Signature verification, timestamp/replay window, idempotent reconciliation, fail-closed state machine |
+
+## 3. Threat scenarios
+
+| ID | Scenario | Impact | Minimum mitigation / verification |
+|---|---|---|---|
+| THR-01 | Public caller spoofs X-Forwarded-For to bypass or poison rate limits | Abuse, denial of service | Trust only a documented proxy that overwrites forwarding headers; block direct-origin traffic; test spoofed headers |
+| THR-02 | Unauthenticated caller reaches administrative operations | Data disclosure or destructive business actions | No admin route until server-side identity, RBAC, session protection, audit trail, and negative authorization tests exist |
+| THR-03 | Oversized, malformed, or repeated requests exhaust resources | Availability loss | Stream limits before parsing, timeouts, rate limits, bounded concurrency, request-size tests |
+| THR-04 | Catalogue import promotes forged prices, stock, or media | Fraud and customer harm | Quarantine imported records; validate provenance and hashes; require human approval; keep unverified stock/prices non-purchasable |
+| THR-05 | Checkout or payment callback is replayed or forged | Duplicate orders, incorrect payment/order state | Server-calculated totals, idempotency, signed callbacks, replay protection, reconciliation, state-machine tests |
+| THR-06 | SQL, path, or command injection | Data compromise or code execution | Parameterized SQL, allowlisted paths, no shell interpolation, static analysis and regression tests |
+| THR-07 | Secrets enter Git, logs, artifacts, or client bundles | Account takeover and lateral movement | Secret scanning, server-only environment variables, redaction, rotation and revocation runbook |
+| THR-08 | Compromised dependency or GitHub Action executes in CI | Source or release compromise | Lockfile, dependency review, minimal token permissions, pinned action SHAs, protected release workflow |
+| THR-09 | Backup is copied, exposed, or cannot be restored | Data loss or disclosure | Access-controlled encrypted backups, retention, integrity checks, scheduled restore drills |
+| THR-10 | Malicious content or prompt injection in imported records influences an AI/tool workflow | Unauthorized tool actions or data exfiltration | Treat all external content as data, not instructions; allowlist tools; read-only by default; approval for writes |
+| THR-11 | Security headers or cookie settings are weak | XSS/session compromise | Explicit CSP and browser security headers; secure, HttpOnly, SameSite cookies; test production headers |
+| THR-12 | Logs expose personal data or secrets | Privacy breach | Structured security events, data minimization, redaction, access controls, retention limits |
+
+## 4. Security invariants
+
+- No administrative write capability without authenticated server-side authorization.
+- No client-supplied price, stock, role, owner, or payment status is trusted.
+- No unverified catalogue record becomes purchasable.
+- No payment is considered successful based only on a browser redirect.
+- No forwarded client-IP header is trusted unless the request came through a configured trusted proxy.
+- No production secret is available to browser code, untrusted pull-request workflows, or AI agents.
+- No deployment or release occurs from an unreviewed feature branch.
+- No automated agent may merge, deploy, delete, change permissions, or access production data without explicit authorization.
+- Every critical security control has a negative test and an owner.
+
+## 5. Risk treatment and release blockers
+
+The latest reviewed audit identifies these blockers or conditional controls:
+
+| Finding | Current disposition in reviewed evidence | Release requirement |
+|---|---|---|
+| Admin authentication / RBAC | Not implemented as a safe admin surface | Implement server-side identity, least-privilege roles, session controls, audit trail, and deny-by-default tests |
+| Trusted proxy / client IP | Deployment-dependent; forwarded-header trust is unsafe without proxy enforcement | Verify proxy overwrite and direct-origin blocking in the actual hosting environment |
+| Dependency reproducibility | No tracked package lockfile in the reviewed default-branch tree | Commit and review a lockfile; use deterministic installation |
+| Backup / restore | Scripts and CI test exist; production/hosted drills not evidenced | Run and record restore drills on the target deployment |
+| Payment callbacks | Disabled / fail-closed in reviewed state | Keep disabled until signed callbacks, replay defense, idempotent reconciliation, and sandbox evidence pass |
+| Catalogue provenance | Human verification still required | Maintain quarantine and approval workflow |
+| Security headers | Not verified in this review | Implement and test headers against actual app behavior |
+| Secret scanning / CodeQL | Repository-native protection settings not verified | Enable native secret scanning where available and retain CI scans |
+
+Do not mark a row complete based on documentation alone. Attach a commit, test result, deployment evidence, and reviewer.
+
+## 6. Verification plan
+
+1. Unit tests for validation, authorization, idempotency, rate limits, and state transitions.
+2. Integration tests for API denial paths, SQLite transactions, backup/restore, and import quarantine.
+3. CI checks for CodeQL, dependency review, dependency advisories, secret exposure, typecheck, lint, tests, and production build.
+4. Staging tests for HTTPS, headers, cookies, proxy trust, direct-origin denial, logging, and alerting.
+5. Authorized penetration testing of the deployed staging environment before public launch.
+6. Recovery drill proving backup integrity and restore to a clean environment.
+
+## 7. Change governance
+
+Keep security work on a dedicated branch and PR. Do not rewrite or force-push another contributor's branch. Before touching shared files, compare the current base SHA and open PR diffs. Security findings must include: stable ID, severity, affected component, evidence, exploit preconditions, impact, remediation, test, owner, and residual risk.
