@@ -68,7 +68,7 @@ jobs:
           NODE
           (cd release-artifacts && sha256sum nematisport-node-runtime.tar.gz sbom.cdx.json source.tar.gz delivery-manifest.json > SHA256SUMS)
       - name: Upload delivery artifact bundle
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: nematisport-web-${{ github.run_number }}
           path: release-artifacts/
