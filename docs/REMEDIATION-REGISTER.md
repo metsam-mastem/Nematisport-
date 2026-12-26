@@ -3,7 +3,7 @@
 | ID | Severity | Finding / gap | Required action | Acceptance evidence | Status |
 |---|---|---|---|---|---|
 | AI-REM-01 | Medium | Embedded AI Studio and local inference created unwanted complexity and security surface | Remove all active AI UI, routes, model setup, prompts, tests and docs | CI run 187 build; branch tree/path scan; 16-file active-runtime scan; Vercel Preview READY; `/studio` and `/en/studio` return 404 | PASS |
-| AI-REG-01 | Medium | Future changes could reintroduce AI runtime dependencies or routes | Enforce `npm run check:ai-free` in CI | Script added; shell syntax and positive/negative fixture tests PASS; actual repository CI execution pending | NOT RUN |
+| AI-REG-01 | Medium | Future changes could reintroduce AI runtime dependencies or routes | Enforce `npm run check:ai-free` in CI | GitHub Actions run 218 on final PR head; step `Verify AI-free active runtime boundary` completed successfully | PASS |
 | SEC-02 | High | Forwarded IP headers may be spoofed | Enforce trusted proxy and block direct-origin bypass | Spoofed-header integration tests | NOT RUN |
 | SEC-03 | High | Admin authentication and RBAC are absent | Implement identity, sessions, roles and server authorization | Permission matrix and abuse tests | NOT RUN |
 | REL-01 | High | No package-lock.json | Generate reviewed lockfile; use npm ci | Clean install in CI | NOT RUN |
@@ -25,7 +25,7 @@
 A finding is closed only when its acceptance evidence is linked and independently reviewed. A code change alone does not close a finding. Do not convert NOT RUN to PASS based on static inspection.
 
 
-## Evidence update — 2026-12-26 / CI run 187
+## Evidence update — 2026-12-26 / CI runs 187 and 218
 - Commit: `34f66253169e114e43e2b9fcd54a15db1957f834`.
 - GitHub Actions CI run 187: PASS; test suite 29/29, TypeScript typecheck PASS, ESLint PASS with 10 warnings (0 errors), `npm audit --audit-level=high` PASS with 0 vulnerabilities, production build PASS.
 - SQLite backup/restore integration script: PASS in CI; this is not a physical-device or hosted restore drill, so OPS-01 remains NOT RUN.
@@ -41,7 +41,7 @@ A finding is closed only when its acceptance evidence is linked and independentl
 - The scan targets active runtime, Termux scripts, PWA assets, package manifest, environment template and release manifest; historical audit/migration records are intentionally excluded.
 - Shell syntax validation and positive/negative fixture tests: PASS in an isolated temporary fixture.
 - Static inspection of 16 high-value runtime/configuration files at commit `373b910cd872c30a2f9319c388da0cd621a71fcb`: no forbidden markers found.
-- The gate is not marked PASS until it completes against the actual repository checkout in CI on the latest PR head.
+- GitHub Actions run 218 (`51889149004`) on commit `ce8393b944ef8deac8fb927e884983377fc6f4ef`: the actual repository CI step `Verify AI-free active runtime boundary` completed successfully. AI-REG-01 is PASS.
 
 - Release workflow hardening: release job now requires `npm ci` and is gated to `main` or version tags (`v*`). This intentionally blocks artifact packaging until REL-01 supplies a committed lockfile.
 - Static active-runtime scan of 16 high-value source/configuration files at commit `373b910cd872c30a2f9319c388da0cd621a71fcb` found no AI integration markers; the new CI regression script still requires execution.
@@ -53,3 +53,11 @@ A finding is closed only when its acceptance evidence is linked and independentl
 - Checkout was observed in the empty-cart state; no POST, payment, authentication or browser interaction was executed.
 - This preview predates documentation-only commits `aaa533851fd57ea4152ad14f4801a601347acefc` and `b61b3c8cea1a841f0045a614c2443c63193991d0`; application source was unchanged after the preview commit.
 - QA-01 remains NOT RUN because these are GET smoke checks, not Playwright E2E or real-device acceptance.
+
+
+## Latest PR-head verification — 2026-12-26
+- Commit: `ce8393b944ef8deac8fb927e884983377fc6f4ef`.
+- GitHub Actions CI run 218 (`51889149004`): completed / success. All 12 listed workflow steps completed successfully, including dependency installation, dependency advisory report, AI-free runtime gate, SQLite backup/restore integration test, unit tests, typecheck, lint, npm audit and production build.
+- Dependency installation explicitly used the `npm install` fallback because `package-lock.json` is absent. REL-01 remains NOT RUN; release packaging uses `npm ci` and therefore remains blocked until a reviewed lockfile is committed.
+- Vercel Preview deployment `dpl_BRd9vtU6sGXhQXtmRX1K7Bz4Fxfw` for the same commit reached READY. GitHub commit status contexts `Vercel` and `Vercel Deployments` both report success.
+- This run does not close SEC-02, SEC-03, DATA-01, OPS-01, PAY-01, QA-01, PROD-01 or LEGAL-01.
