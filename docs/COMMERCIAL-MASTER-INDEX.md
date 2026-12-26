@@ -1,26 +1,22 @@
 # Nematisport Commercial Foundation — Master Index
 
-**Canonical branch:** `main`  
-**Archive import:** 2026-12-25  
+**Canonical branch:** main  
 **Status:** Foundation only; not a production-commerce completion claim.
 
-## Imported package inventory
+## Current package inventory
 | Area | Repository location | Handling |
 |---|---|---|
-| Design tokens and UI primitives | `styles/`, `components/ui/` | Existing main-branch versions preserved |
-| ProductCard and StoreCatalog | `components/` | Existing main-branch versions preserved |
-| Studio shell and client | `components/studio/` | Existing main-branch versions preserved |
-| Checkout presentation | `components/checkout-form.tsx` | Existing main-branch version preserved |
-| Commercial design guidance | `docs/COMMERCIAL-DESIGN-SYSTEM.md` | Existing main-branch document preserved |
-| Phase guides and gap analysis | `docs/APPLY-*.md`, `docs/COMMERCIAL-GAP-ANALYSIS.md` | Archive records; not copy-and-run instructions |
-| Backup/restore | `scripts/`, `docs/OPS-BACKUP-RESTORE.md` | Imported; restore drill still required |
-| Dependency lock guidance | `docs/REL-01-PACKAGE-LOCK.md` | Imported; lockfile itself was not in the archive |
-| CI workflow | `.github/workflows/ci.yml` | Updated to prefer `npm ci` when lockfile exists |
+| Design tokens and UI primitives | styles/, components/ui/ | Shared presentation layer |
+| ProductCard and StoreCatalog | components/ | Catalogue presentation |
+| Checkout presentation | components/checkout-form.tsx | Request-only semantics |
+| Commercial design guidance | docs/COMMERCIAL-DESIGN-SYSTEM.md | UI rules |
+| Phase guides and gap analysis | docs/APPLY-*.md, docs/COMMERCIAL-GAP-ANALYSIS.md | Historical records; not copy-and-run instructions |
+| Backup/restore | scripts/, docs/OPS-BACKUP-RESTORE.md | Restore drill still required |
+| Dependency lock guidance | docs/REL-01-PACKAGE-LOCK.md | Lockfile itself remains open |
+| CI workflow | .github/workflows/ci.yml | Verify current workflow before release |
 
-## Archive reconciliation
-Three archives were supplied: `ALL`, `phase4`, and `phase3`. The `ALL` archive contains the full phase4 file set and additional phase5/phase6 material. The phase3 archive has an older `styles/ui-primitives.css` revision.
-
-Files already present in `main` were not overwritten with archive snapshots because the current versions contain subsequent reviewed changes. The historical phase guides are retained for provenance; do not re-run their old copy commands over the current tree.
+## AI subsystem removal
+AI Studio routes, UI, local inference API, prompt/tool helpers, model installers, model environment variables and AI-specific operating documentation are being removed on the cleanup branch. Historical Git branches and commits remain untouched for provenance and rollback. This index describes the target architecture after the cleanup PR is accepted.
 
 ## Still intentionally not implemented
 - Authenticated admin/RBAC.
@@ -29,7 +25,7 @@ Files already present in `main` were not overwritten with archive snapshots beca
 - Verified Telegram-to-catalogue ingestion.
 
 ## Release gates
-- Commit a real `package-lock.json`; CI fallback is temporary.
+- Commit a real package-lock.json; use npm ci.
 - Execute and record a non-production backup/restore drill.
 - Complete security review of trusted proxy configuration and API boundaries.
 - Keep request-only checkout semantics until the order and inventory lifecycle is implemented and tested.
