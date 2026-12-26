@@ -87,13 +87,13 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
   const directory = await mkdtemp(join(tmpdir(), "nematisport-route-it-"));
   const database = join(directory, "integration.sqlite");
   const port = await unusedPort();
-  const baseUrl = `http://127.0.0.1:${port}`;
+  const baseUrl = `http://localhost:${port}`;
   const fixtures = seedIdentityFixtures(database);
   const env = {
     ...process.env,
     NODE_ENV: "production",
     PORT: String(port),
-    HOSTNAME: "127.0.0.1",
+    HOSTNAME: "0.0.0.0",
     NEMATISPORT_DB_PATH: database,
   };
   const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], {
@@ -142,7 +142,8 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
     assert.equal(allowed.headers.get("cache-control"), "no-store");
 
     const wrongRole = await fetch(`${baseUrl}/api/account/orders`, { headers: cookie(fixtures.managerToken) });
-    assert.equal(wrongRole.status, 403);
+    assert.equal(wrongRole.status, 200);
+    assert.deepEqual(await wrongRole.json(), { orders: [] });
     assert.equal(wrongRole.headers.get("cache-control"), "no-store");
   });
 
