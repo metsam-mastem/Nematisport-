@@ -35,7 +35,7 @@ The current product direction is still under review. PR #34 proposes an online w
 | Branch protection | Legacy protection endpoint unavailable to integration; no rulesets returned | Effective policy cannot be inferred | N/A | Unverified |
 | Backup/restore | Product scripts and CI test exist | CI run 240 backup/restore step passed | Hosted restore drill absent | Partial |
 | Payment callbacks | Zarinpal request/callback endpoints return disabled responses | No signed-callback acceptance evidence | Not verified | Disabled / blocked |
-| Studio public health | Response reduced to configured/accessRequired booleans; provider/model/host/secret state omitted | New unit tests added after CI run 240; latest run pending | Deployed endpoint not independently inspected | Implemented / awaiting CI |
+| Studio public health | Response reduced to configured/accessRequired booleans; provider/model/host/secret state omitted | CI run 255 passed tests, typecheck, lint, audit and build on head fd2eddf | Deployed endpoint not independently inspected | Implemented / CI verified |
 | Telegram media import | Manual validated redirects; 12 MiB streaming ceiling | Regression tests passed in CI run 240 on head 001a904 | External source behavior not independently exercised in production | Implemented / CI verified |
 
 ## 3. Latest verification evidence
@@ -44,9 +44,9 @@ The current product direction is still under review. PR #34 proposes an online w
 - CI run 240 (`51890172074`): **success** on the exact head. Dependency installation, advisory reporting, SQLite backup/restore test, all Node tests, typecheck, lint, npm audit, and production build passed.
 - Security analysis run 25 (`51890172071`): **success** on the exact same head. CodeQL JavaScript/TypeScript analysis and dependency advisory audit both passed.
 - The media-sync fix was corrected after earlier CI failures; run 240 is the accepted passing evidence for the final media-sync implementation.
-- The public Studio health response was minimized to the two UI capability flags; regression tests were added. CI run 247 failed TypeScript on an intermediate malformed route edit; the handler was corrected in commit `5551992`. A fresh CI run is required for the corrected route and later workflow/dependabot commits.
+- The public Studio health response was minimized to the two UI capability flags; regression tests passed in CI run 255. An intermediate malformed route edit failed typecheck in run 247 and was corrected in commit `5551992`.
 - GitHub Actions references in CI and security workflows are now pinned to full commit SHAs. Dependabot weekly npm and GitHub Actions update proposals are configured on this branch but are not active on `main` until merge.
-- No production deployment is claimed. Vercel preview feedback is not proof of deployment or production readiness.
+- Vercel status on head `fd2eddf`: deployment blocked by provider rate limit (`retry in 24 hours`). A separate “No required projects to validate” check passed but is not a deployment. No production deployment is claimed.
 - PR #36 remains open and Draft; no merge is authorized.
 - PR #34 and PR #35 remain open/unmerged. Their product/runtime decisions must be reconciled before integration.
 
@@ -70,7 +70,7 @@ The reviewed `GET /api/studio/chat` handler does not require the Studio access c
 
 The original downloader followed redirects automatically and checked the final host only after the request had already been made. It also read the complete response with `arrayBuffer()` before enforcing the 12 MiB limit. This created an SSRF-style redirect window and unbounded response-memory exposure if a source returned a redirect or omitted/misreported Content-Length.
 
-**Remediation on this branch:** redirects are manual and every redirect target is validated as HTTPS `cdn4.telesco.pe` before the next request; credentials and alternate ports are rejected. Response bytes are consumed incrementally with a hard 12 MiB ceiling, including when Content-Length is absent or inaccurate. Regression tests cover off-host redirects and streaming-size enforcement. **State: implemented; CI run 240 passed on the code head before the subsequent Studio-health-only commits.**
+**Remediation on this branch:** redirects are manual and every redirect target is validated as HTTPS `cdn4.telesco.pe` before the next request; credentials and alternate ports are rejected. Response bytes are consumed incrementally with a hard 12 MiB ceiling, including when Content-Length is absent or inaccurate. Regression tests cover off-host redirects and streaming-size enforcement. **State: implemented; regression tests passed in CI run 255 on head `fd2eddf`.**
 
 ### SEC-SUPPLY-01 — Mutable GitHub Actions references
 
@@ -86,14 +86,14 @@ The reviewed Zarinpal request and callback routes fail closed. Keep them disable
 |---|---|---|
 | #34 | Online web + native Android architecture | Open; product proposal; unmerged |
 | #35 | Remove AI subsystem from active runtime; commercial governance | Open Draft; unmerged |
-| #36 | Defense-in-depth security baseline and CI analysis | Open Draft; CI run 240 and Security analysis run 25 passed on head 001a904; later Studio-health commits require fresh CI |
+| #36 | Defense-in-depth security baseline and CI analysis | Open Draft; CI run 255 and Security analysis run 32 passed on head fd2eddf |
 | #28 | Catalogue import audit | Prior proposal; verify current state before integration |
 
 No PR is authorized to merge or deploy by this register. Compare current heads and changed-file lists immediately before integration. Do not force-push, rewrite, or edit another contributor's branch.
 
 ## 6. Next gates
 
-1. Re-run CI and Security analysis after Studio health minimization, action SHA pinning, and Dependabot configuration; verify the latest head.
+1. Retry Vercel Preview after the provider's 24-hour deployment rate limit clears; independently inspect the deployed headers and public Studio health response.
 2. Resolve #34/#35 product and runtime decisions; preserve the online web + native Android target only after owner review.
 3. Confirm hosting topology, trusted proxy behavior, direct-origin blocking, and a per-client/distributed limiter. The current shared global quota is not a public-launch control.
 4. Generate a real lockfile with the project package manager in a controlled checkout; review it, commit it, then use `npm ci`. Do not hand-author a lockfile.
