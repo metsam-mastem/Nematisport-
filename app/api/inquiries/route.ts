@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   }
 
   const validated = validateOrderInquiry(input);
-  if (!validated.ok) return NextResponse.json({ error: validated.error }, { status: 422 });
+  if (!validated.ok || !validated.value) return NextResponse.json({ error: validated.error ?? "invalid_inquiry" }, { status: 422 });
   const session=await getCurrentIdentitySession();
   if(session&&!authorizeAccess(session,"inquiries:create:self",{ownerId:session.sub}))return NextResponse.json({error:"forbidden"},{status:403});
 
