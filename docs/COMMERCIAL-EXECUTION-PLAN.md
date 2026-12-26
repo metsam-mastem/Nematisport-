@@ -177,9 +177,9 @@ Do not exit the execution loop merely because code changes are committed. A lane
 
 | Lane | Branch / PR | Latest evidence | State / residual dependency |
 |---|---|---|---|
-| Product runtime / AI-free | PR #35 | CI 243 in progress on docs-updated head; code baseline and COM-01 code commit passed CI 235 | Active; keep Draft until latest CI and release blockers are reconciled |
+| Product runtime / AI-free | PR #35 | CI 258 PASS on latest docs-updated head; standard verify used npm ci; COM-01 code commit passed CI 235 | Active; keep Draft until latest CI and release blockers are reconciled |
 | Commerce integrity | PR #35 | CI 235 PASS; COM-01 RED→GREEN; additive fingerprint migration and mismatch tests | PASS in CI; disposable pre-change DB migration drill still required |
-| Security baseline | PR #36 | CI 240 PASS; Security analysis 25 PASS (CodeQL + dependency audit) | Partial; shared global rate-limit availability risk, trusted proxy, direct-origin blocking, CSP and admin identity remain open |
+| Security baseline | PR #36 | CI 255 PASS; Security analysis 32 PASS (CodeQL + dependency audit) | Partial; shared global rate-limit availability risk, trusted proxy, direct-origin blocking, CSP and admin identity remain open |
 | Catalogue provenance | PR #28 | Prior CI 166 PASS; read-only audit proposal | Review/integration only; no automatic publication; owner must confirm price, stock and media rights |
 | Online/native product architecture | PR #34 | Prior CI 186 PASS | BLOCKED by conflict with AI-free/local-first product direction; do not merge as-is |
 | Dependency reproducibility | PR #35 / release workflow | package-lock.json committed; CI run 251 used npm ci and full verify passed | PASS on PR branch; release still awaits remaining product/security/operations gates |
@@ -204,3 +204,6 @@ No merge, production deployment, release, or destructive branch cleanup is part 
 - GitHub Actions run 251 (`51890612908`) executed the normal `npm ci` path and passed tests, typecheck, lint, npm audit and production build.
 - The lockfile candidate job also generated and validated a clean install before committing the file.
 - REL-01 is PASS for this branch. Production release remains blocked by other high-severity findings.
+
+- Latest PR #35 documentation head `eeea5cb6538fc012cade0aee5af957f28519d36e`: CI run 258 (`51890811850`) PASS. The main verify job used `npm ci`, then passed AI-free check, SQLite backup/restore test, unit tests, typecheck, lint, npm audit and production build. Lockfile-candidate job also passed without changing the already-committed lockfile.
+- Latest security lane snapshot: PR #36 head `fd2eddf4c058327f1672ba3c1a6da5e60ae82c41`; CI run 255 and Security analysis run 32 PASS. Remaining deployment-specific risks remain open.
