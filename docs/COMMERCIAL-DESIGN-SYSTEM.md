@@ -18,7 +18,7 @@
 - Persian: Vazirmatn Variable and Estedad Variable.
 - English: Roboto; code: system monospace.
 - Spacing and radius use CSS custom properties in styles/design-tokens.css.
-- Prefer domain-specific reusable layout primitives; do not retain unused workspace-specific shells.
+- Prefer domain-specific reusable layout primitives and remove unused components.
 
 ## Component inventory
 - UI: Button, Card, CardHeader, CardBody, CardFooter, Badge, Input, Textarea.
@@ -29,7 +29,7 @@
 - MUST source price and stock from reviewed catalogue data.
 - MUST keep Telegram references as evidence, not proof of current price or availability.
 - MUST keep checkout as purchase request until inventory reservation and order lifecycle are implemented and tested.
-- MUST NOT add payment claims, live stock, admin controls or production workflow based on presentation components alone.
+- MUST NOT add payment claims, live stock, administrative controls or production workflow based on presentation components alone.
 
 ## Import boundaries
 - Design tokens and primitives are imported by app/layout.tsx.
