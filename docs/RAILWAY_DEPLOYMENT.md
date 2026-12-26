@@ -1,4 +1,6 @@
-# Deployment Profiles — Railway, Vercel and Self-Hosted
+# Deployment Profiles — Hybrid, Railway, Vercel and Self-Hosted
+
+> Current strategy: provisional hybrid/provider-portable. See [Hybrid Deployment Architecture](HYBRID-DEPLOYMENT-ARCHITECTURE.md). This does not imply multiple active production instances; SQLite remains single-instance only.
 
 ## Deployment contract
 

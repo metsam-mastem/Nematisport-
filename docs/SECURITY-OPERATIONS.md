@@ -1,6 +1,7 @@
 # Security Operations
 
 ## Deployment prerequisites
+- Follow the provisional [hybrid deployment architecture](HYBRID-DEPLOYMENT-ARCHITECTURE.md): previews and production runtime have distinct responsibilities; do not assume multiple active production instances.
 - Terminate TLS at a controlled ingress.
 - Verify that the hosting proxy overwrites forwarding headers and that direct-origin access is blocked.
 - Do not trust caller-supplied client-IP headers.
