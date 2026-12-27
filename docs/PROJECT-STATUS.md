@@ -64,23 +64,25 @@ Statuses are restricted to PASS, FAIL, NOT RUN and BLOCKED. "PASS" requires link
 
 ## 4. Dependency-based delivery schedule
 
-Planning estimate only. Start: 2026-12-28. Target finish: 2027-02-11. Calendar: Monday–Friday, excluding 2027-01-01. Estimated effort: 33 working days. Add a 4–7 working-day contingency buffer after the baseline plan. Re-estimate when hosting/provider decisions, owner approvals or implementation evidence change.
+Planning estimate only. Start: 2026-12-28. Baseline finish: 2027-02-24. Calendar: Monday–Friday, excluding 2027-01-01. Dependency-based schedule: 42 working days. Add a 5–9 working-day contingency buffer; the buffered planning window is approximately 2027-03-03 to 2027-03-09. Re-estimate when hosting/provider decisions, owner approvals or implementation evidence change.
 
-| Sequence | Work package | Estimated days | Planned window |
+A three-point PERT estimate for the 13 work packages gives 51.67 expected working days if performed sequentially, with an 80% planning estimate of 54.38 days and a likely range of 48.4–54.9 days. The dependency schedule is shorter because SEC-02 and SEC-03 run in parallel with catalogue/commerce work. These are planning estimates, not measured velocity or a delivery commitment.
+
+| Sequence | Work package | Planned days | Planned window |
 |---:|---|---:|---|
-| 1 | PR #114 review and owner integration decision | 1 | 2026-12-28 |
-| 2 | Project control baseline and evidence dashboard | 1 | 2026-12-29 |
-| 3 | SEC-02 ingress and production topology verification | 2 | 2026-12-30 – 2026-12-31 |
-| 4 | SEC-02 edge/application limiting and regression tests | 3 | 2027-01-04 – 2027-01-06 |
-| 5 | SEC-03 authorization inventory, MFA/recovery and staging | 5 | 2026-12-30 – 2027-01-06 |
-| 6 | Catalogue provenance and approval workflow | 4 | 2026-12-30 – 2027-01-05 |
-| 7 | CRM enquiry and quotation lifecycle | 5 | 2027-01-06 – 2027-01-12 |
-| 8 | Order and inventory reservation state machine | 5 | 2027-01-13 – 2027-01-19 |
-| 9 | Manufacturing and print work-order traceability | 6 | 2027-01-20 – 2027-01-27 |
-| 10 | Payment and fulfilment qualification | 5 | 2027-01-20 – 2027-01-26 |
-| 11 | Analytics and observability expansion | 4 | 2027-01-28 – 2027-02-02 |
-| 12 | E2E, restore, accessibility, performance and legal acceptance | 5 | 2027-02-03 – 2027-02-09 |
-| 13 | Commercial release gate and rollback rehearsal | 2 | 2027-02-10 – 2027-02-11 |
+| 1 | PR #114 review and owner integration decision | 2 | 2026-12-28 – 2026-12-29 |
+| 2 | Project control baseline and evidence dashboard | 2 | 2026-12-30 – 2026-12-31 |
+| 3 | SEC-02 ingress and production topology verification | 3 | 2027-01-04 – 2027-01-06 |
+| 4 | SEC-02 edge/application limiting and regression tests | 4 | 2027-01-07 – 2027-01-12 |
+| 5 | SEC-03 authorization inventory, MFA/recovery and OIDC staging | 6 | 2027-01-04 – 2027-01-11 |
+| 6 | Catalogue provenance and approval workflow | 5 | 2027-01-04 – 2027-01-08 |
+| 7 | CRM enquiry and quotation lifecycle | 6 | 2027-01-11 – 2027-01-18 |
+| 8 | Order and inventory reservation state machine | 6 | 2027-01-19 – 2027-01-26 |
+| 9 | Manufacturing and print work-order traceability | 7 | 2027-01-27 – 2027-02-04 |
+| 10 | Payment and fulfilment qualification | 6 | 2027-01-27 – 2027-02-03 |
+| 11 | Analytics and observability expansion | 5 | 2027-02-05 – 2027-02-11 |
+| 12 | E2E, restore, accessibility, performance and legal acceptance | 6 | 2027-02-12 – 2027-02-19 |
+| 13 | Commercial release gate and rollback rehearsal | 3 | 2027-02-22 – 2027-02-24 |
 
 Critical path: PR #114 decision → project control → catalogue approval → CRM/quotation → order/inventory state machine → manufacturing/print traceability → analytics/observability → E2E/restore/legal acceptance → release gate.
 
@@ -88,7 +90,7 @@ Critical path: PR #114 decision → project control → catalogue approval → C
 
 1. Close the PR #114 review/integration decision; keep main unchanged until approval.
 2. Keep SEC-02 open until actual production ingress and origin path are selected and evidenced.
-3. Build the catalogue review/provenance lifecycle before importing unverified source posts or publishing purchasable items.
+3. Complete PR #117's read-only catalogue review queue, then implement persistent provenance and seller-approval workflow before importing unverified source posts or publishing purchasable items.
 4. Implement quotation workflow before enabling full order reservation.
 5. Implement reservation and order transitions before payment integration.
 6. Implement manufacturing/print traceability before claiming production lead-time or defect KPIs.
