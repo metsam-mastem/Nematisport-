@@ -1,0 +1,27 @@
+<Window x:Class="Nematisport.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nematisport" Height="360" Width="560"
+        WindowStartupLocation="CenterScreen" Background="#F8FAFC">
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Nematisport" FontSize="28" FontWeight="SemiBold" Foreground="#0F172A"/>
+            <TextBlock Text="اتصال امن به سرور" Margin="0,6,0,20" Foreground="#475569"/>
+        </StackPanel>
+        <StackPanel Grid.Row="1">
+            <TextBlock Text="آدرس سرور" Margin="0,0,0,6" Foreground="#334155"/>
+            <TextBox x:Name="ServerUrl" Height="38" Padding="9" Text="https://"/>
+        </StackPanel>
+        <Button Grid.Row="2" x:Name="CheckButton" Content="بررسی اتصال" Height="40"
+                Margin="0,16,0,12" Background="#2563EB" Foreground="White"
+                BorderThickness="0" Click="CheckButton_Click"/>
+        <TextBlock Grid.Row="3" x:Name="StatusText" Text="آدرس سرور را وارد کنید."
+                   TextWrapping="Wrap" Foreground="#334155" VerticalAlignment="Top"/>
+    </Grid>
+</Window>

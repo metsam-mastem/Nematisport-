@@ -1,7 +1,7 @@
 # Release Engineering — Nematisport
 
 **Document ID:** NMS-REL-ENG-001  
-**Status:** Implementation baseline; platform client packages remain separate workstreams.
+**Status:** Web/server release path exists; Android and Windows native build pipelines are configured. All published client packages remain unsigned until signing credentials are configured.
 
 ## 1. Release contract
 
@@ -14,11 +14,11 @@ Required evidence states: PASS, FAIL, NOT RUN, BLOCKED. A missing run or provide
 | Target | Artifact | Build path | Current status |
 |---|---|---|---|
 | Web runtime | Standalone Node.js archive | Next.js output tracing | IMPLEMENTED in existing release workflow |
-| Server installation | Complete source + Docker + Compose + install/update/backup scripts | Server installation bundle | IMPLEMENTED in repository; release artifact publication pending |
+| Server installation | Complete source + Docker + Compose + install/update/backup scripts | Server installation bundle | Included in tagged release workflow; actual VPS installation remains NOT RUN |
 | Source | Immutable source archive | Git archive | IMPLEMENTED in existing release workflow |
 | SBOM | CycloneDX JSON | npm SBOM | IMPLEMENTED in existing release workflow |
-| Android | Signed APK (and optional AAB) | Native Android client build | NOT RUN; native client implementation/signing required |
-| Windows | Signed EXE/MSI installer | Desktop client build | NOT RUN; desktop client implementation/signing required |
+| Android | APK + AAB | Kotlin / Jetpack Compose / Gradle | Build configured; unsigned artifacts; signing and device verification pending |
+| Windows | Self-contained EXE bundle (ZIP) | .NET 8 WPF / win-x64 | Build configured; unsigned artifacts; Authenticode and MSI pending |
 
 ## 3. Server package design
 
@@ -32,9 +32,7 @@ TLS ingress, DNS, firewall policy, production secrets and off-host backup destin
 
 APK and EXE are client distributions, not alternate formats of the server bundle. They must use the same versioned API and must not contain server credentials or database files.
 
-The current target architecture specifies a native Kotlin/Jetpack Compose Android client. A desktop shell (for example Tauri) is a separate architecture decision and must be validated against authentication, deep links, file uploads, notifications, update strategy and code-signing requirements before being treated as a supported installer.
-
-A WebView that points to a hosted URL is a network-dependent client shell; it is not an offline application and does not replace the server runtime.
+The Android client uses Kotlin/Jetpack Compose; the Windows client uses .NET 8 WPF. Both connect to the same remote API and do not embed a webview or server runtime. Platform builds are independent and are versioned from the same release tag.
 
 ## 5. Release acceptance
 
@@ -45,5 +43,6 @@ A WebView that points to a hosted URL is a network-dependent client shell; it is
 - SHA-256 checksums verify every published artifact.
 - SBOM and delivery manifest match the release commit.
 - Backup and restore evidence is recorded for the target persistence mode.
-- APK/EXE are marked NOT RUN until real platform builds and signing evidence exist.
+- Android APK/AAB and Windows EXE build jobs pass on the release commit; unsigned status is explicit until protected signing is configured.
+- Physical-device installation, Windows clean-machine installation and authenticated workflow tests are separate acceptance gates.
 - Production deployment is recorded separately from artifact publication.

@@ -1,0 +1,61 @@
+name: Native client CI
+on:
+  pull_request:
+    paths:
+      - "clients/**"
+      - "docs/NATIVE-CLIENT-*.md"
+      - ".github/workflows/native-client-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "clients/**"
+      - "docs/NATIVE-CLIENT-*.md"
+      - ".github/workflows/native-client-ci.yml"
+permissions:
+  contents: read
+concurrency:
+  group: native-client-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Run Android unit tests and assemble debug APK
+        run: |
+          gradle -p clients/android testDebugUnitTest assembleDebug
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: nematisport-android-debug-${{ github.run_number }}
+          path: clients/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Run Windows client tests
+        run: dotnet test clients/windows/Nematisport.Windows.Tests/Nematisport.Windows.Tests.csproj --configuration Release
+      - name: Publish self-contained Windows executable
+        run: dotnet publish clients/windows/Nematisport.Windows/Nematisport.Windows.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output clients/windows/publish
+      - name: Upload Windows build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: nematisport-windows-ci-${{ github.run_number }}
+          path: clients/windows/publish/
+          if-no-files-found: error
+          retention-days: 30
