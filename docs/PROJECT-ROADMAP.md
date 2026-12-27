@@ -12,7 +12,7 @@ Build a Persian-first bilingual commerce and operations platform for sports/comb
 1. Platform stabilization: reproducible dependencies, clean CI, release controls and source governance.
 2. Hosted web delivery: managed ingress, TLS, persistent storage, observability and rollback.
 3. Catalogue integrity: provenance, variant validation, price policy, stock source and media rights.
-4. Customer operations: enquiries, quotation, assignment, follow-up and approvals.
+4. Customer operations: enquiries, quotation, assignment, follow-up and approvals.\n4A. AI receptionist: domain-specific intake, approved knowledge retrieval, consent-aware conversations, ticket routing and management reporting.
 5. Commerce integrity: reservation, expiry, cancellation, release and immutable order snapshots.
 6. Identity and administration: secure sessions, role provisioning, server-side authorization and audit.
 7. Manufacturing and print: BOM, work orders, routing, prepress, QC and subcontracting.
