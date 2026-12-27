@@ -7,6 +7,5 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Nematisport</AssemblyName>
     <RootNamespace>Nematisport.Windows</RootNamespace>
-    <Version>0.1.0</Version>
   </PropertyGroup>
 </Project>
