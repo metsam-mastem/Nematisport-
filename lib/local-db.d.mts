@@ -53,7 +53,7 @@ export interface ManagerInquiry {
 export function getDatabasePath(): string;
 export function openLocalDatabase(filename?: string): DatabaseSync;
 export function closeLocalDatabase(filename?: string): void;
-export function saveOrderInquiry(value: InquiryInput, filename?: string, customerUserId?: string | null): {id:string;created_at:string};
+export function saveOrderInquiry(value: InquiryInput, filename?: string, customerUserId?: string | null, aiConversationId?: string | null, aiConsent?: boolean): {id:string;created_at:string};
 export function listActiveProducts(filename?: string): Array<Record<string, unknown>>;
 export function consumeRateLimit(scope:string,key:string,limit:number,windowMs:number,filename?:string):boolean;
 export function createCommerceOrder(input:CheckoutInput,filename?:string,customerUserId?:string|null):{id:string;order_number:string;total_toman:number;status:string;reused:boolean};
