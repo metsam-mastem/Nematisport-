@@ -100,7 +100,7 @@ Acceptance: KPI values reconcile to authoritative records on deterministic fixtu
 ### WS-12 — AI receptionist and customer operations
 - Deliver a Nematisport-domain receptionist for sportswear, combat apparel, custom production, printing, wholesale, quotation discovery and customer support.
 - Ground business claims only in approved, provenance-tracked knowledge and authoritative catalogue/order records; never invent price, stock, capacity or delivery commitments.
-- Provide admin-only knowledge import, source review, publication, version/provenance metadata and retrieval evaluation.
+- Provide admin-only knowledge import, source review, publication, hash/provenance metadata and retrieval evaluation.
 - Persist consent-aware conversations and create traceable support tickets with controlled status transitions.
 - Provide role-protected management metrics and ticket queues; keep private conversation data out of public APIs.
 - Keep model provider credentials server-side and provider-portable; no production provider is selected by this workstream.
