@@ -1,7 +1,7 @@
 # Commercial Execution Plan — Nematisport
 
 **Document ID:** NMS-PLAN-001  
-**Version:** 1.1.0  
+**Version:** 1.2.0  
 **Status:** Active execution baseline; changes require PR review.
 
 ## 1. Commercial outcome
@@ -10,7 +10,7 @@ Deliver a reliable, secure and operationally complete bilingual platform for spo
 The initial commercial release may operate as an enquiry-and-quotation platform with payments disabled. It must not simulate capabilities that are not implemented or verified.
 
 ## 2. Scope
-Included: storefront, bilingual UX, catalogue, customer enquiries, quotation workflow, order lifecycle, inventory, administration, production/print operations, payment integration when qualified, delivery, audit, backup/restore, CI/CD and a separately delivered native Android application.
+Included: storefront, bilingual UX, catalogue, customer enquiries, quotation workflow, order lifecycle, inventory, administration, production/print operations, payment integration when qualified, delivery, analytics, operational monitoring, audit, backup/restore, CI/CD and a separately delivered native Android application.
 
 ## 3. Execution workstreams and gates
 
@@ -86,7 +86,18 @@ Acceptance: communication preferences are enforced; every case has owner, status
 - Complete security, performance, accessibility and browser/device tests.
 Acceptance: restore evidence meets approved RPO/RTO; no open critical/high blocker; rollback is rehearsed.
 
-### WS-10 — Commercial release
+### WS-10 — Analytics, reporting and observability
+- Implement a server-side metrics layer over authoritative commerce, catalogue, enquiry, production, identity and audit records; do not calculate business KPIs from browser state or demo fixtures.
+- Define versioned KPI contracts: gross confirmed sales, paid-order value, purchase-request volume, enquiry-to-quotation conversion, quotation acceptance, average order value, cancellation/refund rate, stock availability, low-stock exposure, production lead time, on-time fulfilment, defect/rework rate and service response time.
+- Keep requested/pending purchase values separate from paid revenue; exclude unverified prices, historical imports and unpaid requests from revenue.
+- Provide role-scoped dashboards: owner/admin global; sales and customer support limited to assigned/authorized customer and enquiry scope; production limited to production scope; finance limited to payment/settlement data; audit read-only.
+- Add time-window filters, comparisons, drill-down to source records, exportable CSV/PDF reports and scheduled report generation only after authorization, retention and delivery controls are defined.
+- Add operational telemetry for API availability/latency/error rate, database readiness/size/backup age, queue/backlog, payment callback failures, authentication anomalies and resource consumption.
+- Separate technical health signals from business KPIs. Define alert thresholds, severity, deduplication, escalation owner and acknowledgement history; do not expose secrets or unnecessary personal data in logs.
+- Record metric definition, source tables, timezone, currency, aggregation window, freshness timestamp and calculation version with each report.
+Acceptance: KPI values reconcile to authoritative records on deterministic fixtures; role-boundary tests prove no cross-scope leakage; time-window and currency semantics are documented; dashboards have empty/error/stale states; telemetry and alerts are exercised in a non-production environment.
+
+### WS-11 — Commercial release
 - Approve legal pages, privacy, terms, returns, shipping and data retention.
 - Verify domain, TLS, email/contact and customer support process.
 - Confirm real product, price, capacity and delivery data.
@@ -94,7 +105,7 @@ Acceptance: restore evidence meets approved RPO/RTO; no open critical/high block
 Acceptance: all release gates signed by accountable owner; release artifacts and rollback evidence are available.
 
 ## 4. Release blockers
-SEC-02, SEC-03, DATA-01, OPS-01, PAY-01, QA-01, PROD-01 and LEGAL-01 remain subject to the evidence recorded in docs/REMEDIATION-REGISTER.md. A green build alone is not commercial readiness.
+SEC-02, SEC-03, DATA-01, OPS-01, PAY-01, QA-01, PROD-01 and LEGAL-01 remain subject to the evidence recorded in docs/REMEDIATION-REGISTER.md. Analytics must not report pending purchase requests as paid revenue. A green build alone is not commercial readiness.
 
 ## 5. Execution control
-Every task requires a branch, acceptance criteria, risk classification, focused tests, full CI evidence and a closure decision. Do not merge a PR with unresolved conflicts, failed or pending required checks, or an unreviewed security/data-integrity risk.
+Every task requires a branch, acceptance criteria, risk classification, focused tests, full CI evidence and a closure decision. Do not merge a PR with unresolved conflicts, failed or pending required checks, or an unreviewed security/data-integrity risk. Material implementation and operational changes must update the relevant domain document and remediation evidence.
