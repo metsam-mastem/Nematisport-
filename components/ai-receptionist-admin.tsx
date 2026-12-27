@@ -16,8 +16,8 @@ export default function AiReceptionistAdmin(){
    if(responses.some(r=>!r.ok))throw new Error("دریافت اطلاعات مدیریتی ناموفق بود.");
    const [k,t,m]=await Promise.all(responses.map(r=>r.json()));setSources(k.sources??[]);setTickets(t.tickets??[]);setMetrics(m);
   }catch(e){setError(e instanceof Error?e.message:"خطا در دریافت اطلاعات");}finally{setBusy(false);}
- }
- useEffect(()=>{void refresh();},[]);
+ },[]);
+ useEffect(()=>{void refresh();},[refresh]);
  async function importKnowledge(event:FormEvent){
   event.preventDefault();setBusy(true);setError("");setStatus("");
   try{
