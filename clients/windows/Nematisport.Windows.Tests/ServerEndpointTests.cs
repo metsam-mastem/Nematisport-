@@ -1,4 +1,5 @@
 using Nematisport.Windows;
+using Xunit;
 
 namespace Nematisport.Windows.Tests;
 
