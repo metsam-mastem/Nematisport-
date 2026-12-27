@@ -48,6 +48,8 @@ export const up = (pgm) => {
     CONSTRAINT ai_agent_feedback_conversation_fk FOREIGN KEY(conversation_id) REFERENCES ai_conversations(id) ON DELETE CASCADE,
     CONSTRAINT ai_agent_feedback_message_fk FOREIGN KEY(message_id) REFERENCES ai_messages(id) ON DELETE SET NULL
   )`);
+  pgm.sql("ALTER TABLE order_inquiries ADD COLUMN ai_conversation_id TEXT");
+  pgm.sql("CREATE INDEX order_inquiries_ai_conversation_idx ON order_inquiries(ai_conversation_id)");
   pgm.sql("CREATE INDEX ai_knowledge_sources_status_idx ON ai_knowledge_sources(status, category, updated_at)");
   pgm.sql("CREATE INDEX ai_knowledge_chunks_source_idx ON ai_knowledge_chunks(source_id, ordinal)");
   pgm.sql("CREATE INDEX ai_conversations_owner_idx ON ai_conversations(customer_user_id, updated_at)");
