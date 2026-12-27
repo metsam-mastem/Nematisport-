@@ -1,10 +1,10 @@
 # Project Status and Execution Control — Nematisport
 
 **Document ID:** NMS-STATUS-001  
-**Version:** 1.6.0  
+**Version:** 1.7.0  
 **As of:** 2026-12-27  
 **Control issue:** https://github.com/metsam-mastem/Nematisport-/issues/115  
-**Baseline:** main @ 8bf445431af42808cf674ac5ce4e0de05fc528f6
+**Baseline:** main @ 6948ef6ce7adb5f867b11824561661efecd0653d
 
 ## 1. Status summary
 
@@ -52,7 +52,7 @@ This is the remediation-register closure ratio only. It is not overall product c
 
 PR #118 is merged and adds a pure evaluator, type declarations, ten acceptance tests and a catalogue approval contract. It does not persist approval decisions, add privileged approval APIs, mutate product data or publish products. Catalogue provenance and approval are therefore not complete.
 
-### PostgreSQL runtime integration
+### PostgreSQL schema and runtime integration
 
 | Item | Status | Evidence |
 |---|---|---|
@@ -60,10 +60,12 @@ PR #118 is merged and adds a pure evaluator, type declarations, ten acceptance t
 | PR #128 — process-scoped pool lifecycle | PASS | CI 52153043450 and Security 52153043493 PASS |
 | PR #129 — actual pg.Pool runtime | PASS | CI 52153582651 and Security 52153582499 PASS |
 | PostgreSQL 15 service integration | PASS | Run 52153582482: actual connection, transaction commit, forced rollback, pool stats; output confirms PostgreSQL major 15, one idle connection and zero waiters |
-| PostgreSQL schema migrations | NOT RUN | No schema migration file exists yet |
-| Business repository cutover | NOT RUN | All existing routes still use SQLite |
+| PR #131 — initial PostgreSQL schema | PASS | MERGED as `6948ef6ce7adb5f867b11824561661efecd0653d`; CI 52154607250 PASS; Security 52154607196 PASS; PostgreSQL integration 52154607205 PASS |
+| Schema up/down/idempotent reapply | PASS | PostgreSQL integration 52154607205: 10 tables, schema absent after down, successful reapply |
+| Schema constraints/types | PASS | PostgreSQL integration 52154607205: BIGINT money, TIMESTAMPTZ, JSONB, FK, unique, amount, quantity and line-position checks |
+| Business repository cutover | NOT RUN | Storefront and all operational routes still use SQLite |
 
-PR #129 is merged. The actual PostgreSQL driver and runtime now connect successfully in an ephemeral CI service only. No hosted database, provider credentials or production persistence switch exists.
+PR #129 and PR #131 are merged. The actual PostgreSQL driver/runtime and the initial ten-table schema are verified against an ephemeral PostgreSQL 15 CI service. No hosted database, provider credentials, production data import or production persistence switch exists.
 
 ### Active database transaction implementation
 
@@ -101,7 +103,7 @@ Statuses are restricted to PASS, FAIL, NOT RUN and BLOCKED. PASS requires linked
 
 | ID | Workstream | Status | Exit condition |
 |---|---|---|---|
-| WS-00 | Repository stabilization and PR reconciliation | PASS | PRs #114, #116, #117, #118, #119, #122, #124, #125, #127, #128 and #129 integrated with successful CI/security evidence |
+| WS-00 | Repository stabilization and PR reconciliation | PASS | PRs #114, #116, #117, #118, #119, #122, #124, #125, #127, #128, #129 and #131 integrated with successful CI/security evidence |
 | WS-01 | Hosting topology, ingress, durable storage and recovery | BLOCKED | Select production runtime; verify ingress, origin isolation, hosted PostgreSQL, backup and restore |
 | WS-02 | Catalogue provenance and approval | NOT RUN | Persist provenance and append-only approvals; enforce admin authorization; verify publish gate end to end |
 | WS-03 | Identity, MFA/recovery and scoped authorization | BLOCKED | Complete API authorization inventory, MFA/recovery policy and live OIDC staging |
@@ -138,9 +140,10 @@ Critical path: repository baseline → ingress/persistence and catalogue approva
 
 ## 5. Next execution queue
 
-1. Add the initial versioned PostgreSQL schema migration for the ten current tables, constraints, indexes and explicit line positions; validate up/down/reapply in PostgreSQL 15 CI.
-2. Add schema contract tests for FK actions, unique idempotency keys, money/quantity constraints, JSONB validity and item ordering.
-3. Implement the first async repository contract for catalogue read paths; retain SQLite as active application persistence until parity evidence passes.
+1. Complete static schema parity review against every SQLite initializer/additive migration and correct any source/target drift.
+2. Implement an asynchronous PostgreSQL catalogue read repository and compare its output with the existing SQLite projection on identical fixtures.
+3. Add a strict, explicit persistence-mode selector: PostgreSQL mode must fail closed on missing configuration/connection; SQLite remains the default until an approved staging cutover.
+4. Add deterministic SQLite export and staging import only after repository contracts and data reconciliation checks exist.
 4. Select and verify production ingress and origin isolation before changing client-IP trust or distributed rate limiting.
 5. Establish hosted PostgreSQL and migration/rollback conventions before adding authoritative multi-user approval, inventory and order records.
 6. Persist catalogue provenance and append-only approval decisions; expose only server-authorized approval and publication operations.
@@ -195,5 +198,6 @@ Do not trust X-Forwarded-For, Forwarded or X-Real-IP until a selected ingress au
 - PostgreSQL driver and migration dependencies: https://github.com/metsam-mastem/Nematisport-/pull/127
 - PostgreSQL pool lifecycle: https://github.com/metsam-mastem/Nematisport-/pull/128
 - PostgreSQL runtime integration: https://github.com/metsam-mastem/Nematisport-/pull/129
+- Initial PostgreSQL schema: https://github.com/metsam-mastem/Nematisport-/pull/131
 - PostgreSQL decision: docs/adr/ADR-DB-0001-postgresql-driver-and-migration-strategy.md
 - Persistence migration inventory: docs/PERSISTENCE-MIGRATION-INVENTORY.md
