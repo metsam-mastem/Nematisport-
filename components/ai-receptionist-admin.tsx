@@ -3,10 +3,10 @@ import {FormEvent,useCallback,useEffect,useState} from "react";
 import {Database,FilePlus2,MessageCircle,RefreshCw,TicketCheck} from "lucide-react";
 type Source={id:string;title:string;category:string;status:string;sha256:string};
 type TicketItem={id:string;ticket_number:string;customer_name:string;contact:string;subject:string;description:string;category:string;priority:string;status:string};
-type Metrics={conversations:number;messages:number;tickets:number;openTickets:number;knowledgeSources:number;approvedKnowledgeSources:number};
+type Metrics={conversations:number;messages:number;tickets:number;enquiries:number;openTickets:number;knowledgeSources:number;approvedKnowledgeSources:number};
 export default function AiReceptionistAdmin(){
  const [sources,setSources]=useState<Source[]>([]),[tickets,setTickets]=useState<TicketItem[]>([]);
- const [metrics,setMetrics]=useState<Metrics>({conversations:0,messages:0,tickets:0,openTickets:0,knowledgeSources:0,approvedKnowledgeSources:0});
+ const [metrics,setMetrics]=useState<Metrics>({conversations:0,messages:0,tickets:0,enquiries:0,openTickets:0,knowledgeSources:0,approvedKnowledgeSources:0});
  const [title,setTitle]=useState(""),[category,setCategory]=useState("services"),[content,setContent]=useState("");
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[status,setStatus]=useState("");
  const refresh=useCallback(async()=>{
@@ -45,11 +45,11 @@ export default function AiReceptionistAdmin(){
  return <div className="space-y-6 text-white">
   <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">مدیریت دستیار هوشمند</h2><p className="mt-1 text-sm text-neutral-400">پایگاه دانش، کنترل منابع و درخواست‌های پشتیبانی نعمتی</p></div><button onClick={()=>void refresh()} disabled={busy} className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm"><RefreshCw size={15}/> به‌روزرسانی</button></div>
   {error&&<p className="rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}{status&&<p className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-sm text-emerald-100">{status}</p>}
-  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
    <div className="rounded-xl border border-white/10 bg-white/[.035] p-4"><MessageCircle className="mb-3 text-sky-300"/><span className="block text-xs text-neutral-400">مکالمات</span><strong className="text-2xl">{metrics.conversations}</strong></div>
    <div className="rounded-xl border border-white/10 bg-white/[.035] p-4"><Database className="mb-3 text-cyan-300"/><span className="block text-xs text-neutral-400">منابع دانش تأییدشده</span><strong className="text-2xl">{metrics.approvedKnowledgeSources}</strong></div>
    <div className="rounded-xl border border-white/10 bg-white/[.035] p-4"><FilePlus2 className="mb-3 text-amber-300"/><span className="block text-xs text-neutral-400">در انتظار بررسی</span><strong className="text-2xl">{sources.filter(x=>x.status==="pending_review").length}</strong></div>
-   <div className="rounded-xl border border-white/10 bg-white/[.035] p-4"><TicketCheck className="mb-3 text-emerald-300"/><span className="block text-xs text-neutral-400">تیکت‌های باز</span><strong className="text-2xl">{metrics.openTickets}</strong></div>
+   <div className="rounded-xl border border-white/10 bg-white/[.035] p-4"><FilePlus2 className="mb-3 text-violet-300"/><span className="block text-xs text-neutral-400">درخواست‌های ثبت‌شده</span><strong className="text-2xl">{metrics.enquiries}</strong></div><div className="rounded-xl border border-white/10 bg-white/[.035] p-4"><TicketCheck className="mb-3 text-emerald-300"/><span className="block text-xs text-neutral-400">تیکت‌های باز</span><strong className="text-2xl">{metrics.openTickets}</strong></div>
   </div>
   <section className="rounded-2xl border border-white/10 bg-white/[.025] p-4 sm:p-5"><h3 className="font-bold">ورود منبع دانش</h3><p className="mt-1 text-xs leading-6 text-neutral-400">فایل متنی یا محتوای استخراج‌شده را وارد کن. هر منبع ابتدا در صف بررسی قرار می‌گیرد و تا تأیید مدیر در پاسخ‌های ایجنت استفاده نمی‌شود.</p>
    <form onSubmit={importKnowledge} className="mt-4 grid gap-3">
