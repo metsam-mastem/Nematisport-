@@ -15,6 +15,8 @@
 | PROD-01 | High | Manufacturing/print work orders not fully traceable | Implement BOM, routing, QC and subcontracting | Apparel and print traceability tests | NOT RUN |
 | LEGAL-01 | High | Jurisdiction-specific customer policies need approval | Approve privacy, terms, returns, shipping and retention | Owner/legal approval | NOT RUN |
 
+| AI-01 | Medium | Domain-specific AI receptionist, knowledge governance and support reporting are not yet qualified in production | Complete CI, provider configuration, source approval controls, privacy/retention review, route authorization and customer-flow verification | Exact-head CI evidence, approved model configuration, retrieval evaluation, privacy review and staging acceptance | NOT RUN |
+
 ## Severity definitions
 - Critical: immediate compromise, irreversible data loss or direct financial harm.
 - High: release-blocking security, data-integrity or commercial workflow failure.

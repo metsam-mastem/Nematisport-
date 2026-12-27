@@ -97,6 +97,15 @@ Acceptance: restore evidence meets approved RPO/RTO; no open critical/high block
 - Record metric definition, source tables, timezone, currency, aggregation window, freshness timestamp and calculation version with each report.
 Acceptance: KPI values reconcile to authoritative records on deterministic fixtures; role-boundary tests prove no cross-scope leakage; time-window and currency semantics are documented; dashboards have empty/error/stale states; telemetry and alerts are exercised in a non-production environment.
 
+### WS-12 — AI receptionist and customer operations
+- Deliver a Nematisport-domain receptionist for sportswear, combat apparel, custom production, printing, wholesale, quotation discovery and customer support.
+- Ground business claims only in approved, provenance-tracked knowledge and authoritative catalogue/order records; never invent price, stock, capacity or delivery commitments.
+- Provide admin-only knowledge import, source review, publication, hash/provenance metadata and retrieval evaluation.
+- Persist consent-aware conversations and create traceable support tickets with controlled status transitions.
+- Provide role-protected management metrics and ticket queues; keep private conversation data out of public APIs.
+- Keep model provider credentials server-side and provider-portable; no production provider is selected by this workstream.
+Acceptance: Persian/English critical flows pass; imported content remains pending until approved; prompt-injection content cannot override system policy; ticket transitions and authorization tests pass; SQLite/PostgreSQL schema parity passes; exact-head CI and privacy review are evidenced. Production activation additionally requires approved privacy/retention policy and configured model endpoint.
+
 ### WS-11 — Commercial release
 - Approve legal pages, privacy, terms, returns, shipping and data retention.
 - Verify domain, TLS, email/contact and customer support process.

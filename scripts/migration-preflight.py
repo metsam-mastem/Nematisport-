@@ -14,10 +14,12 @@ EXPECTED_TABLES = (
     "order_inquiries", "products", "product_variants", "commerce_orders",
     "commerce_order_items", "payment_transactions", "rate_limits", "audit_events",
     "cart_checkout_requests", "cart_checkout_request_items",
+    "ai_knowledge_sources", "ai_knowledge_chunks", "ai_conversations", "ai_messages",
+    "ai_tickets", "ai_ticket_events", "ai_agent_feedback",
 )
 
 REQUIRED_COLUMNS = {
-    "order_inquiries": ("id", "customer_name", "phone", "inquiry_type", "quantity", "details", "status", "created_at"),
+    "order_inquiries": ("id", "customer_name", "phone", "inquiry_type", "quantity", "details", "ai_consent_recorded", "status", "created_at"),
     "products": ("id", "slug", "name_fa", "name_en", "category", "status", "created_at"),
     "product_variants": ("id", "product_id", "sku", "price_toman", "stock_quantity", "is_active"),
     "commerce_orders": ("id", "order_number", "idempotency_key", "customer_name", "phone", "subtotal_toman", "shipping_toman", "total_toman", "status", "created_at"),
@@ -27,14 +29,21 @@ REQUIRED_COLUMNS = {
     "audit_events": ("id", "event_type", "entity_type", "entity_id", "payload_json", "created_at"),
     "cart_checkout_requests": ("id", "request_number", "idempotency_key", "customer_name", "phone", "subtotal_toman", "status", "created_at"),
     "cart_checkout_request_items": ("id", "request_id", "product_name_snapshot", "review_status", "unit_price_toman", "quantity", "line_total_toman", "created_at"),
+    "ai_knowledge_sources": ("id", "title", "category", "content", "sha256", "status", "uploaded_by", "created_at", "updated_at"),
+    "ai_knowledge_chunks": ("id", "source_id", "ordinal", "content", "start_offset", "end_offset"),
+    "ai_conversations": ("id", "language", "status", "intent", "consent_recorded", "created_at", "updated_at"),
+    "ai_messages": ("id", "conversation_id", "role", "content", "source_ids_json", "created_at"),
+    "ai_tickets": ("id", "ticket_number", "customer_name", "contact", "subject", "description", "category", "priority", "status", "consent_recorded", "created_at", "updated_at"),
+    "ai_ticket_events": ("id", "ticket_id", "event_type", "created_at"),
+    "ai_agent_feedback": ("id", "conversation_id", "rating", "created_at"),
 }
 
 BIGINT_COLUMNS = {
     "price_toman", "subtotal_toman", "shipping_toman", "total_toman",
     "unit_price_toman", "line_total_toman", "amount_toman", "reset_at",
 }
-INTEGER_COLUMNS = {"quantity", "stock_quantity", "count"}
-BOOLEAN_COLUMNS = {"is_active"}
+INTEGER_COLUMNS = {"quantity", "stock_quantity", "count", "ordinal", "start_offset", "end_offset", "consent_recorded"}
+BOOLEAN_COLUMNS = {"is_active", "ai_consent_recorded"}
 TIMESTAMP_COLUMNS = {
     "created_at", "updated_at", "production_updated_at", "reviewed_at", "verified_at",
 }

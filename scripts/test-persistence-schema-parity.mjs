@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { closeLocalDatabase, openLocalDatabase } from "../lib/local-db.mjs";
+import { initializeAiReceptionistSchema } from "../lib/ai-receptionist/store.mjs";
 import { closePostgresPool, getPostgresPool } from "../lib/postgres-runtime.mjs";
 import { compareSchemaInventories } from "../lib/persistence-schema-parity.mjs";
 
@@ -131,6 +132,7 @@ async function postgresInventory(client, source) {
 
 try {
   const sqlite = openLocalDatabase(sqlitePath);
+  initializeAiReceptionistSchema(sqlite);
   const source = sqliteInventory(sqlite);
   const target = await postgresInventory(pool, source);
   for (const table of source.tables) {
