@@ -1,0 +1,47 @@
+openapi: 3.1.0
+info:
+  title: Nematisport Native Client API
+  version: 0.1.0
+  description: >
+    Initial contract for native clients. Only the public readiness endpoint is
+    currently implemented. Authenticated operations are intentionally omitted
+    until native OIDC public-client and bearer-token support is implemented.
+servers:
+  - url: https://{host}
+    variables:
+      host:
+        default: shop.example.com
+paths:
+  /api/health:
+    get:
+      operationId: getReadiness
+      summary: Check application and database readiness
+      security: []
+      responses:
+        "200":
+          description: Application can query its configured database.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    const: ok
+        "503":
+          description: Application or database is unavailable.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    const: unavailable
+components:
+  securitySchemes:
+    NativeBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Reserved for a future server-validated native access-token flow; not currently enabled.
