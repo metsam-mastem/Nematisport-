@@ -98,10 +98,12 @@ jobs:
       - name: Test and build Android release packages
         run: |
           set -euo pipefail
-          gradle -p clients/android testDebugUnitTest assembleRelease bundleRelease
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ "$VERSION" == "$GITHUB_REF_NAME" ]]; then VERSION="0.2.0-ci.${GITHUB_RUN_NUMBER}"; fi
+          gradle -p clients/android -PclientVersion="$VERSION" -PclientVersionCode="$GITHUB_RUN_NUMBER" testDebugUnitTest assembleRelease bundleRelease
           mkdir -p release-artifacts
-          cp clients/android/app/build/outputs/apk/release/*.apk release-artifacts/
-          cp clients/android/app/build/outputs/bundle/release/*.aab release-artifacts/
+          cp clients/android/app/build/outputs/apk/release/*.apk "release-artifacts/nematisport-android-${VERSION}-unsigned.apk"
+          cp clients/android/app/build/outputs/bundle/release/*.aab "release-artifacts/nematisport-android-${VERSION}-unsigned.aab"
           (cd release-artifacts && sha256sum *.apk *.aab > SHA256SUMS)
       - name: Upload Android release packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -129,9 +131,11 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force release-artifacts | Out-Null
-          Compress-Archive -Path clients/windows/publish/* -DestinationPath release-artifacts/nematisport-windows-x64.zip
-          Get-FileHash release-artifacts/nematisport-windows-x64.zip -Algorithm SHA256 |
-            ForEach-Object { "$($_.Hash.ToLower())  nematisport-windows-x64.zip" } |
+          $version = if ($env:GITHUB_REF_NAME -like 'v*') { $env:GITHUB_REF_NAME.Substring(1) } else { "0.2.0-ci.$env:GITHUB_RUN_NUMBER" }
+          $archive = "release-artifacts/nematisport-windows-$version-win-x64.zip"
+          Compress-Archive -Path clients/windows/publish/* -DestinationPath $archive
+          Get-FileHash $archive -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $([System.IO.Path]::GetFileName($archive))" } |
             Set-Content release-artifacts/SHA256SUMS
       - name: Upload Windows release package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
