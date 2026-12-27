@@ -82,15 +82,16 @@ Schema migration status is PASS in CI only. No live SQLite records have been imp
 
 Official references: https://neon.com/docs/introduction/plans ; https://supabase.com/pricing ; https://supabase.com/docs/guides/platform/manage-your-usage/compute ; https://docs.railway.com/pricing/plans ; https://docs.railway.com/volumes/backups ; https://www.hetzner.com/European-cloud/ . No provider is selected. Free tiers are development/staging candidates only until their backup, pause, availability and recovery limits are acceptable.
 
-## 2A. AI receptionist implementation branch — 2026-12-28
+## 2A. AI receptionist implementation — 2026-12-28
 
-- Branch: `feat/nematisport-ai-receptionist-v1`
-- Scope: domain-specific public chat, repository-derived knowledge seed, admin knowledge approval, consent-aware conversations, support tickets, ticket status history and admin metrics.
-- Persistence: seven additive AI tables are included in SQLite initialization and a versioned PostgreSQL migration; no provider selection or production database cutover is performed.
-- Model runtime: provider-neutral OpenAI-compatible endpoint adapter; live generation remains BLOCKED until deployment secrets and a verified model endpoint are configured.
-- Knowledge import: TXT/MD/CSV/JSON/HTML text files and pasted content; PDF/DOCX extraction and URL crawling are NOT RUN.
-- Verification: focused implementation tests are present; exact-head GitHub Actions, typecheck, lint, build, route integration, PostgreSQL migration and parity results remain NOT RUN pending PR checks.
-- Production readiness: NOT RUN. The admin report is an operational count snapshot, not a revenue or conversion report.
+- Branch: `feat/nematisport-ai-receptionist-v1-final`
+- Integration: PR #151 merged into `main`; merge commit `bedd9d7804bf7b4bce0f22f7fb66e3dd3dd038aa`.
+- Scope: Nematisport-specific public chat, repository-derived knowledge seed, admin knowledge approval, consent-aware conversations, existing order-enquiry integration, support tickets, ticket status history, recent conversation reporting and operational metrics.
+- Persistence: seven additive AI tables, order-enquiry conversation linkage and consent metadata; SQLite initialization and PostgreSQL migration are aligned.
+- Model runtime: provider-neutral OpenAI-compatible adapter. Production generation remains BLOCKED until the server-side endpoint, model, API key and visitor secret are configured.
+- Knowledge import: TXT, MD, CSV, JSON and HTML text files plus pasted content. PDF/DOCX extraction and URL crawling are NOT RUN.
+- Exact-head and post-merge verification: PASS — unit tests, typecheck, lint, dependency audit, Next.js build, protected route integration, PostgreSQL migration/rollback, schema parity, migration preflight, Docker Compose validation, Docker image build, container readiness smoke test, CodeQL and release packaging.
+- Production readiness: NOT RUN. Privacy/retention approval, real-source curation, Persian model evaluation and staging acceptance remain required.
 
 ## 3. Workstream status
 
