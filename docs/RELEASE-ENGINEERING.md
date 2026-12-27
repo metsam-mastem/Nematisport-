@@ -14,7 +14,7 @@ Required evidence states: PASS, FAIL, NOT RUN, BLOCKED. A missing run or provide
 | Target | Artifact | Build path | Current status |
 |---|---|---|---|
 | Web runtime | Standalone Node.js archive | Next.js output tracing | IMPLEMENTED in existing release workflow |
-| Server installation | Complete source + Docker + Compose + install/update/backup scripts | Server installation bundle | IMPLEMENTED in repository; release artifact publication pending |
+| Server installation | Complete source + Docker + Compose + install/update/backup scripts | Server installation bundle | Included in tagged release workflow; actual VPS installation remains NOT RUN |
 | Source | Immutable source archive | Git archive | IMPLEMENTED in existing release workflow |
 | SBOM | CycloneDX JSON | npm SBOM | IMPLEMENTED in existing release workflow |
 | Android | APK + AAB | Kotlin / Jetpack Compose / Gradle | Build configured; unsigned artifacts; signing and device verification pending |
@@ -32,9 +32,7 @@ TLS ingress, DNS, firewall policy, production secrets and off-host backup destin
 
 APK and EXE are client distributions, not alternate formats of the server bundle. They must use the same versioned API and must not contain server credentials or database files.
 
-The current target architecture specifies a native Kotlin/Jetpack Compose Android client. A desktop shell (for example Tauri) is a separate architecture decision and must be validated against authentication, deep links, file uploads, notifications, update strategy and code-signing requirements before being treated as a supported installer.
-
-The Android client uses Kotlin/Jetpack Compose; the Windows client uses .NET 8 WPF. Both connect to the same remote API and do not embed a webview or server runtime.
+The Android client uses Kotlin/Jetpack Compose; the Windows client uses .NET 8 WPF. Both connect to the same remote API and do not embed a webview or server runtime. Platform builds are independent and are versioned from the same release tag.
 
 ## 5. Release acceptance
 
