@@ -8,12 +8,12 @@ import { useState } from "react";
 import OrderInquiryForm from "@/components/order-inquiry-form";
 import ImmersiveMotion from "@/components/immersive-motion";
 import WebGLFabricScene from "@/components/webgl-fabric-scene";
+import mediaCatalog from "@/data/catalog/telegram-media-manifest.json";
 
 const HighPolyFabricMesh = dynamic(() => import("@/components/high-poly-fabric-mesh"), {
   ssr: false,
   loading: () => null,
 });
-import mediaCatalog from "@/data/catalog/telegram-media-manifest.json";
 
 type Locale = "fa" | "en";
 
