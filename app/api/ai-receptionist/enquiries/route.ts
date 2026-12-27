@@ -29,7 +29,7 @@ export async function POST(request:Request){
   if(!validated.ok||!validated.value)return NextResponse.json({error:validated.error??"invalid_inquiry"},{status:422});
   const session=await getCurrentIdentitySession();
   if(session&&!authorizeAccess(session,"inquiries:create:self",{ownerId:session.sub}))return NextResponse.json({error:"forbidden"},{status:403});
-  const saved=saveOrderInquiry(validated.value,undefined,session?.sub??null,conversationId);
+  const saved=saveOrderInquiry(validated.value,undefined,session?.sub??null,conversationId,true);
   return NextResponse.json({accepted:true,inquiryId:saved.id,createdAt:saved.created_at},{status:201,headers:{"Cache-Control":"no-store"}});
  }catch{return NextResponse.json({error:"enquiry_creation_failed"},{status:503});}
 }
