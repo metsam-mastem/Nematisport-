@@ -1,5 +1,5 @@
 "use client";
-import {FormEvent,useEffect,useState} from "react";
+import {FormEvent,useCallback,useEffect,useState} from "react";
 import {Database,FilePlus2,MessageCircle,RefreshCw,TicketCheck} from "lucide-react";
 type Source={id:string;title:string;category:string;status:string;sha256:string};
 type TicketItem={id:string;ticket_number:string;customer_name:string;contact:string;subject:string;description:string;category:string;priority:string;status:string};
@@ -9,7 +9,7 @@ export default function AiReceptionistAdmin(){
  const [metrics,setMetrics]=useState<Metrics>({conversations:0,messages:0,tickets:0,openTickets:0,knowledgeSources:0,approvedKnowledgeSources:0});
  const [title,setTitle]=useState(""),[category,setCategory]=useState("services"),[content,setContent]=useState("");
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[status,setStatus]=useState("");
- async function refresh(){
+ const refresh=useCallback(async()=>{
   setBusy(true);setError("");
   try{
    const responses=await Promise.all(["/api/admin/ai-receptionist/knowledge","/api/admin/ai-receptionist/tickets","/api/admin/ai-receptionist/metrics"].map(url=>fetch(url,{cache:"no-store"})));
