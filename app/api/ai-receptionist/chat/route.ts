@@ -20,6 +20,7 @@ export async function POST(request:Request){
  if(!secret||secret.length<32)return NextResponse.json({error:"ai_receptionist_not_configured"},{status:503});
  let token=cookieValue(request.headers.get("cookie"),VISITOR_COOKIE),visitorHash=verifyVisitorToken(token??"",secret);
  if(!visitorHash){token=issueVisitorToken(secret);visitorHash=verifyVisitorToken(token,secret);}
+ if(!token||!visitorHash)return NextResponse.json({error:"ai_receptionist_not_configured"},{status:503});
  const db=openLocalDatabase();initializeAiReceptionistSchema(db);
  let activeConversationId:string|null=null;
  try{
@@ -29,7 +30,7 @@ export async function POST(request:Request){
    conversation=getConversation(db,input.conversationId,visitorHash!);
    if(!conversation)return withVisitorCookie(NextResponse.json({error:"conversation_not_found"},{status:404}),token!);
   }else{
-   if(input.consent!==true)return withVisitorCookie(NextResponse.json({error:"conversation_consent_required"},{status:428}),token);
+   if(input.consent!==true)return withVisitorCookie(NextResponse.json({error:"conversation_consent_required"},{status:428}),token!);
    conversation=createConversation(db,{visitorKeyHash:visitorHash!,customerUserId:session?.sub??null,language:input.language==="en"?"en":"fa",consent:true});
   }
   activeConversationId=conversation.id;
