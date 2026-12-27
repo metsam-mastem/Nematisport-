@@ -156,6 +156,9 @@ jobs:
           gh run download "$GITHUB_RUN_ID" --name "nematisport-web-${GITHUB_RUN_NUMBER}" --dir release-artifacts/web
           gh run download "$GITHUB_RUN_ID" --name "nematisport-android-${GITHUB_RUN_NUMBER}" --dir release-artifacts/android
           gh run download "$GITHUB_RUN_ID" --name "nematisport-windows-${GITHUB_RUN_NUMBER}" --dir release-artifacts/windows
+          mv release-artifacts/web/SHA256SUMS release-artifacts/web/web-SHA256SUMS
+          mv release-artifacts/android/SHA256SUMS release-artifacts/android/android-SHA256SUMS
+          mv release-artifacts/windows/SHA256SUMS release-artifacts/windows/windows-SHA256SUMS
       - name: Generate combined release manifest and checksums
         run: |
           set -euo pipefail
