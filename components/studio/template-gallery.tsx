@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { ArrowLeft, Check, Layers3, Search, Sparkles } from "lucide-react";
 
 type TemplateCategory = "apparel" | "print" | "motion";
@@ -14,6 +15,8 @@ type TemplatePreset = {
   workflow: string[];
   preview: string;
 };
+
+const HighPolyFabricMesh = dynamic(() => import("@/components/high-poly-fabric-mesh"), { ssr: false, loading: () => null });
 
 const presets: TemplatePreset[] = [
   {
@@ -133,6 +136,7 @@ export default function VisualTemplateGallery() {
           <div className="ns-inspector-heading"><span>PREVIEW / 01</span><span className="ns-inspector-status">قالب انتخاب‌شده</span></div>
           <div className={`ns-inspector-art ns-preview-${selected.preview}`}>
             <span className="ns-inspector-art-label">{selected.subtitle}</span>
+            {selected.preview === "mesh" && <HighPolyFabricMesh />}
             <span className="ns-inspector-art-shape ns-inspector-shape-a" />
             <span className="ns-inspector-art-shape ns-inspector-shape-b" />
             <span className="ns-inspector-art-shape ns-inspector-shape-c" />
