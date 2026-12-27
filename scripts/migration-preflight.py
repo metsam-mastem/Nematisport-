@@ -19,7 +19,7 @@ EXPECTED_TABLES = (
 )
 
 REQUIRED_COLUMNS = {
-    "order_inquiries": ("id", "customer_name", "phone", "inquiry_type", "quantity", "details", "status", "created_at"),
+    "order_inquiries": ("id", "customer_name", "phone", "inquiry_type", "quantity", "details", "ai_consent_recorded", "status", "created_at"),
     "products": ("id", "slug", "name_fa", "name_en", "category", "status", "created_at"),
     "product_variants": ("id", "product_id", "sku", "price_toman", "stock_quantity", "is_active"),
     "commerce_orders": ("id", "order_number", "idempotency_key", "customer_name", "phone", "subtotal_toman", "shipping_toman", "total_toman", "status", "created_at"),
