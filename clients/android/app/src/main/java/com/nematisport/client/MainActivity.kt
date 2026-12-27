@@ -14,10 +14,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -35,6 +37,7 @@ private fun ServerConnectionScreen() {
     var endpoint by remember { mutableStateOf("https://") }
     var status by remember { mutableStateOf("آدرس سرور را وارد کنید.") }
     var checking by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val client = remember {
         OkHttpClient.Builder()
             .connectTimeout(8, TimeUnit.SECONDS)
@@ -66,7 +69,7 @@ private fun ServerConnectionScreen() {
                         checking = true
                         status = "در حال بررسی اتصال..."
                         // Network operation runs off the UI thread.
-                        kotlinx.coroutines.GlobalScope.launchSafely {
+                        scope.launch {
                             val result = withContext(Dispatchers.IO) {
                                 runCatching {
                                     val request = Request.Builder().url("$base/api/health").get().build()
@@ -92,8 +95,4 @@ private fun ServerConnectionScreen() {
             )
         }
     }
-}
-
-private fun kotlinx.coroutines.CoroutineScope.launchSafely(block: suspend () -> Unit) {
-    launch(block = block)
 }
