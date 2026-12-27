@@ -43,7 +43,7 @@ BIGINT_COLUMNS = {
     "unit_price_toman", "line_total_toman", "amount_toman", "reset_at",
 }
 INTEGER_COLUMNS = {"quantity", "stock_quantity", "count", "ordinal", "start_offset", "end_offset", "consent_recorded"}
-BOOLEAN_COLUMNS = {"is_active"}
+BOOLEAN_COLUMNS = {"is_active", "ai_consent_recorded"}
 TIMESTAMP_COLUMNS = {
     "created_at", "updated_at", "production_updated_at", "reviewed_at", "verified_at",
 }
