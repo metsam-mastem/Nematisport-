@@ -6,7 +6,7 @@
 ## Component map
 | Area | Source | Responsibility |
 |---|---|---|
-| Design tokens | styles/design-tokens.css | Color, typography, spacing and motion tokens |
+| Design tokens | styles/design-tokens.css | Color, typography, spacing and motion tokens |\n| Visual template gallery | app/studio/templates, components/studio/template-gallery.tsx | Searchable presets, category filters, preview and workflow inspection |\n| 3D presentation | components/high-poly-fabric-mesh.tsx, lib/fabric-mesh.mjs | Lazy WebGL2 high-density fabric mesh; decorative preview only |
 | UI primitives | styles/ui-primitives.css | Buttons, cards, badges and form controls |
 | Storefront | app/, components/ | Public catalogue and product presentation |
 | Commerce | app/api/, lib/ | Enquiries, purchase requests and transactional persistence |
