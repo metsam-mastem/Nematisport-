@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test \"lib/*.test.mjs\" \"lib/**/*.test.mjs\"",
     "test:route-integration": "node --test scripts/test-api-route-integration.mjs",
-    "db:migrate": "node-pg-migrate"
+    "db:migrate": "node-pg-migrate",
+    "test:postgres": "node scripts/test-postgres-runtime.mjs"
   },
   "dependencies": {
     "@fontsource-variable/estedad": "^5.3.1",
