@@ -42,6 +42,10 @@ jobs:
           set -euo pipefail
           npm sbom --sbom-format cyclonedx > release-artifacts/sbom.cdx.json
           git archive --format=tar.gz --output release-artifacts/source.tar.gz HEAD
+          mkdir -p release-artifacts/server-install
+          git archive HEAD | tar -x -C release-artifacts/server-install
+          tar -czf release-artifacts/nematisport-server-install.tar.gz -C release-artifacts/server-install .
+          sha256sum release-artifacts/nematisport-server-install.tar.gz > release-artifacts/nematisport-server-install.tar.gz.sha256
           node <<'NODE'
           const fs = require('node:fs');
           const { execFileSync } = require('node:child_process');
@@ -59,6 +63,7 @@ jobs:
             artifacts: [
               { path: 'nematisport-node-runtime.tar.gz', mediaType: 'application/gzip', purpose: 'Standalone Node.js web application runtime' },
               { path: 'source.tar.gz', mediaType: 'application/gzip', purpose: 'Reproducible source snapshot' },
+              { path: 'nematisport-server-install.tar.gz', mediaType: 'application/gzip', purpose: 'Complete server installation bundle with Docker, Compose and installer scripts' },
               { path: 'sbom.cdx.json', mediaType: 'application/vnd.cyclonedx+json', purpose: 'CycloneDX software bill of materials' }
             ],
             deployment: { profile: 'hosted-web', nativeAndroidApplication: 'NOT BUILT' },
@@ -66,7 +71,7 @@ jobs:
           };
           fs.writeFileSync('release-artifacts/delivery-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
           NODE
-          (cd release-artifacts && sha256sum nematisport-node-runtime.tar.gz sbom.cdx.json source.tar.gz delivery-manifest.json > SHA256SUMS)
+          (cd release-artifacts && sha256sum nematisport-node-runtime.tar.gz nematisport-server-install.tar.gz sbom.cdx.json source.tar.gz delivery-manifest.json > SHA256SUMS)
       - name: Upload delivery artifact bundle
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
