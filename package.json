@@ -15,7 +15,9 @@
     "test:postgres-schema": "node scripts/test-postgres-schema.mjs",
     "test:postgres-schema-parity": "node scripts/test-persistence-schema-parity.mjs",
     "db:snapshot-audit": "python3 scripts/snapshot-audit.py",
-    "db:migration-preflight": "python3 scripts/migration-preflight.py"
+    "db:migration-preflight": "python3 scripts/migration-preflight.py",
+    "db:migration-import": "node scripts/postgres-migration-import.mjs",
+    "test:postgres-migration-import": "node scripts/test-postgres-migration-import.mjs"
   },
   "dependencies": {
     "@fontsource-variable/estedad": "^5.3.1",
