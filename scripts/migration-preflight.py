@@ -214,7 +214,7 @@ def preflight(snapshot_path: Path, manifest_path: Path) -> dict[str, Any]:
                 "primary_key_columns": pk_columns,
             }
 
-        for table_name, rule in LINE_POSITION_RULES.items()
+        for table_name, rule in LINE_POSITION_RULES.items():
             if table_name not in actual_tables:
                 continue
             quoted = quote_identifier(table_name)
