@@ -57,6 +57,16 @@ The runtime remains provider-neutral. The first local evaluation candidate is `q
 Selection gate: evaluate Qwen3.5 4B and at least one hosted alternative on the same Persian/English Nematisport test set. Measure grounded-answer accuracy, unsupported commercial-claim rate, refusal/escalation correctness, Persian quality, p50/p95 latency, peak memory and cost per 1,000 conversations. Do not select a production model based only on parameter count or vendor benchmark tables.
 
 Local development example:
+
+```dotenv
+NEMATISPORT_AI_CHAT_COMPLETIONS_URL=http://127.0.0.1:11434/v1/chat/completions
+NEMATISPORT_AI_API_KEY=ollama-local
+NEMATISPORT_AI_MODEL=qwen3.5:4b
+NEMATISPORT_AI_VISITOR_SECRET=<generate-a-random-secret-with-at-least-32-characters>
+```
+
+Generate the visitor secret with `openssl rand -base64 48`. The local placeholder key is only for a local Ollama endpoint that ignores bearer authentication; use a real secret for hosted providers.
+
 ```bash
 ollama run qwen3.5:4b
 ```
