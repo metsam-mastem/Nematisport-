@@ -52,8 +52,8 @@ function sqliteInventory(db) {
 }
 
 function postgresType(columnName, sqliteType) {
+  if (columnName === "reset_at" || columnName.endsWith("_toman")) return "bigint";
   if (columnName.endsWith("_at")) return "timestamp with time zone";
-  if (columnName.endsWith("_toman") || columnName === "reset_at") return "bigint";
   if (columnName === "payload_json") return "jsonb";
   if (columnName === "is_active") return "boolean";
   if (sqliteType === "INTEGER") return "integer";
@@ -75,7 +75,7 @@ async function postgresInventory(client, source) {
        JOIN information_schema.key_column_usage kcu
          ON tc.constraint_schema=kcu.constraint_schema AND tc.constraint_name=kcu.constraint_name AND tc.table_name=kcu.table_name
        JOIN information_schema.constraint_column_usage ccu
-         ON tc.constraint_schema=ccu.constraint_schema AND tc.constraint_name=ccu.constraint_name AND tc.table_name=ccu.table_name
+         ON tc.constraint_schema=ccu.constraint_schema AND tc.constraint_name=ccu.constraint_name
        JOIN information_schema.referential_constraints rc
          ON tc.constraint_schema=rc.constraint_schema AND tc.constraint_name=rc.constraint_name
        WHERE tc.constraint_schema='public' AND tc.constraint_type='FOREIGN KEY'
