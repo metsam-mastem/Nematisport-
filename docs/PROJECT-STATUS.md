@@ -1,10 +1,10 @@
 # Project Status and Execution Control — Nematisport
 
 **Document ID:** NMS-STATUS-001  
-**Version:** 1.3.0  
+**Version:** 1.5.0  
 **As of:** 2026-12-27  
 **Control issue:** https://github.com/metsam-mastem/Nematisport-/issues/115  
-**Baseline:** main @ 00a24858241fa1de453dcf83c6f70c0ea7805842
+**Baseline:** main @ 91b0573bd2dc8f3f282ad323eb35832c1f2d3ef9
 
 ## 1. Status summary
 
@@ -35,6 +35,9 @@ This is the remediation-register closure ratio only. It is not overall product c
 | #116 | Project status and execution tracking | MERGED; CI run 52148968289 PASS; security run 52148968156 PASS; commit 6af7d70c7654bcce5ac4cb367ef40f47916212e7 |
 | #114 | Read-only commerce analytics dashboard | MERGED; CI run 52148249565 PASS; security run 52148249613 PASS; commit bdecefb19ae698d436fa929c79e3a844e5108632 |
 | #118 | Evidence-based catalogue approval evaluator | MERGED; CI run 52150106767 PASS including production image and container smoke; security run 52150106836 PASS; commit 264d7879bb112be9999f550cf8a357cc9ccfe3bc |
+| #122 | PostgreSQL migration architecture and SQLite inventory | MERGED; CI run 52151182900 PASS; security run 52151182837 PASS; commit 25bcb3d6a36efc152e49a562672f888aee8dbd68 |
+| #124 | PostgreSQL runtime configuration contract | MERGED; CI run 52151577184 PASS including Docker image and production container/database smoke; security run 52151577185 PASS; commit 0704f178ef522df3b8c7a615321d37d88cc44f46 |
+| #125 | PostgreSQL transaction lifecycle helper | MERGED; CI run 52151957836 PASS including Docker image and production container/database smoke; security run 52151957948 PASS; commit 91b0573bd2dc8f3f282ad323eb35832c1f2d3ef9 |
 | #119 | Project status refresh after verified integrations | MERGED; CI run 52150446000 PASS; security run 52150445961 PASS; commit 00a24858241fa1de453dcf83c6f70c0ea7805842 |
 
 ### Active change
@@ -49,11 +52,32 @@ This is the remediation-register closure ratio only. It is not overall product c
 
 PR #118 is merged and adds a pure evaluator, type declarations, ten acceptance tests and a catalogue approval contract. It does not persist approval decisions, add privileged approval APIs, mutate product data or publish products. Catalogue provenance and approval are therefore not complete.
 
+### Active database transaction implementation
+
+| Item | Status | Evidence |
+|---|---|---|
+| PR #125 test-only RED | PASS as TDD evidence | CI run 52151866892 failed at test import because the transaction helper module was absent; expected RED state |
+| PR #125 full CI | PASS | CI run 52151957836: tests, typecheck, lint, dependency audit, build, protected-route integration, Docker image build and production container/database smoke all passed |
+| PR #125 Security | PASS | Security run 52151957948: dependency advisory audit and CodeQL passed |
+
 ### Current database migration decision
 
 - ADR-DB-0001 selects `pg` + `node-pg-migrate`, direct parameterized SQL, bounded process-local connection pools and a separate migration job; this is an implementation decision, not a provider selection: `docs/adr/ADR-DB-0001-postgresql-driver-and-migration-strategy.md`.
 - `docs/PERSISTENCE-MIGRATION-INVENTORY.md` maps the ten SQLite tables, constraints, indexes, type conversions and migration risks. Static source inventory is PASS; live database inventory and data migration remain NOT RUN.
+- PR #124 added `lib/postgres-config.mjs` and 12 tests: strict PostgreSQL URL/TLS/production-credential validation and bounded pool/timeouts. It does not create a connection or add the `pg` dependency.
+- PR #125 added `lib/postgres-transaction.mjs` and eight tests: same-client transaction boundaries, rollback, failure aggregation and release. It is not yet connected to a live PostgreSQL pool.
 - Official references reviewed: node-postgres pooling and transaction contracts; node-pg-migrate advisory lock/dry-run/transaction behavior; PostgreSQL constraint validation and concurrent index build guidance.
+
+### Provider cost research (2026-12-27)
+
+| Candidate | Published entry profile | Operational trade-off |
+|---|---|---|
+| Neon | Free: 1 GB database, 100 CU-hours/month, 5 GB egress; paid Launch is usage-based | Suitable for isolated staging/CI; Free scale-to-zero and limited restore history do not establish production recovery readiness |
+| Supabase | Free: 500 MB and inactivity pause; Pro database-only baseline $25/month with daily backups retained 7 days and $10 compute credits | Convenient managed service; paid tier needed for non-pausing and routine backups |
+| Railway | Hobby base $5/month plus CPU/RAM/storage usage; scheduled default database backups and PITR are Pro/Enterprise features | Convenient co-location with app; calculate metered use and backup tier |
+| Hetzner VPS | EU shared-vCPU options; exact price depends on region, IPv4 and size | Potentially lowest steady-state cost, but PostgreSQL operations, backups, restore, monitoring and upgrades are self-managed |
+
+Official references: https://neon.com/docs/introduction/plans ; https://supabase.com/pricing ; https://supabase.com/docs/guides/platform/manage-your-usage/compute ; https://docs.railway.com/pricing/plans ; https://docs.railway.com/volumes/backups ; https://www.hetzner.com/European-cloud/ . No provider is selected. Free tiers are development/staging candidates only until their backup, pause, availability and recovery limits are acceptable.
 
 ## 3. Workstream status
 
@@ -61,7 +85,7 @@ Statuses are restricted to PASS, FAIL, NOT RUN and BLOCKED. PASS requires linked
 
 | ID | Workstream | Status | Exit condition |
 |---|---|---|---|
-| WS-00 | Repository stabilization and PR reconciliation | PASS | PRs #114, #116, #117, #118 and #119 integrated with successful CI/security evidence |
+| WS-00 | Repository stabilization and PR reconciliation | PASS | PRs #114, #116, #117, #118, #119, #122, #124 and #125 integrated with successful CI/security evidence |
 | WS-01 | Hosting topology, ingress, durable storage and recovery | BLOCKED | Select production runtime; verify ingress, origin isolation, hosted PostgreSQL, backup and restore |
 | WS-02 | Catalogue provenance and approval | NOT RUN | Persist provenance and append-only approvals; enforce admin authorization; verify publish gate end to end |
 | WS-03 | Identity, MFA/recovery and scoped authorization | BLOCKED | Complete API authorization inventory, MFA/recovery policy and live OIDC staging |
@@ -98,7 +122,7 @@ Critical path: repository baseline → ingress/persistence and catalogue approva
 
 ## 5. Next execution queue
 
-1. Implement the PostgreSQL driver/migration foundation under issue #120, then add real PostgreSQL CI integration tests.
+1. Add the pinned `pg` driver and stable `node-pg-migrate` dependencies with a reproducible lockfile; add PostgreSQL service CI and real repository integration tests.
 2. Select and verify production ingress and origin isolation before changing client-IP trust or distributed rate limiting.
 3. Establish hosted PostgreSQL and migration/rollback conventions before adding authoritative multi-user approval, inventory and order records.
 4. Persist catalogue provenance and append-only approval decisions; expose only server-authorized approval and publication operations.
@@ -147,5 +171,8 @@ Do not trust X-Forwarded-For, Forwarded or X-Real-IP until a selected ingress au
 - Catalogue review integration: https://github.com/metsam-mastem/Nematisport-/pull/117
 - Catalogue approval gate: https://github.com/metsam-mastem/Nematisport-/pull/118
 - Project status refresh: https://github.com/metsam-mastem/Nematisport-/pull/119
+- PostgreSQL migration architecture: https://github.com/metsam-mastem/Nematisport-/pull/122
+- PostgreSQL runtime config: https://github.com/metsam-mastem/Nematisport-/pull/124
+- PostgreSQL transaction helper: https://github.com/metsam-mastem/Nematisport-/pull/125
 - PostgreSQL decision: docs/adr/ADR-DB-0001-postgresql-driver-and-migration-strategy.md
 - Persistence migration inventory: docs/PERSISTENCE-MIGRATION-INVENTORY.md
