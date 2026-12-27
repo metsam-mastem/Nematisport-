@@ -12,6 +12,7 @@ import "../styles/visual-template-gallery.css";
 import PwaRegister from "@/components/pwa-register";
 import DocumentLocale from "@/components/document-locale";
 import CartChrome from "@/components/cart-chrome";
+import AiReceptionistWidget from "@/components/ai-receptionist-widget";
 import { CartProvider } from "@/components/cart-provider";
 
 export const metadata: Metadata = {
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <CartProvider>
           {children}
           <CartChrome />
+          <AiReceptionistWidget />
         </CartProvider>
       </body>
     </html>
