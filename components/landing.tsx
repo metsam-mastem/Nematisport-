@@ -2,11 +2,17 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { ArrowDownLeft, ArrowLeft, ArrowUpLeft, Check, ChevronLeft, Menu, Printer, Shirt, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import OrderInquiryForm from "@/components/order-inquiry-form";
 import ImmersiveMotion from "@/components/immersive-motion";
 import WebGLFabricScene from "@/components/webgl-fabric-scene";
+
+const HighPolyFabricMesh = dynamic(() => import("@/components/high-poly-fabric-mesh"), {
+  ssr: false,
+  loading: () => null,
+});
 import mediaCatalog from "@/data/catalog/telegram-media-manifest.json";
 
 type Locale = "fa" | "en";
@@ -131,7 +137,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
           <div className="hero-meta"><span><i /> {isFa ? "پاسخ‌گویی به سفارش‌های سازمانی" : "B2B & custom enquiries"}</span><span>{isFa ? "ایران / سفارش آنلاین" : "Iran / Online orders"}</span></div>
         </div>
         <div className="hero-art" aria-label="Nematisport sportswear and print visual presentation">
-          <WebGLFabricScene />
+          <WebGLFabricScene />\n          <HighPolyFabricMesh />
           <div className="hero-image-stack" aria-hidden="true">{mediaCatalog.items.slice(0, 3).map((item, index) => <div className={`hero-image hero-image-${index + 1}`} key={item.code} style={{ backgroundImage: `url("${item.localAssets?.[0]?.path ?? item.images[0]}")` }} />)}</div>
           <div className="art-grid" />
           <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
