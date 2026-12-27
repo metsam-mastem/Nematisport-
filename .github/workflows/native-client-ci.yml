@@ -33,6 +33,13 @@ jobs:
       - name: Run Android unit tests and assemble debug APK
         run: |
           gradle -p clients/android testDebugUnitTest assembleDebug
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: nematisport-android-debug-${{ github.run_number }}
+          path: clients/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
   windows:
     runs-on: windows-2022
     timeout-minutes: 30
