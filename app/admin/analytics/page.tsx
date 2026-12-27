@@ -56,7 +56,7 @@ export default async function AdminAnalyticsPage() {
       <MetricCard label="محصولات فعال" value={number(data.catalogue.productsActive)} detail={"از "+number(data.catalogue.productsTotal)+" محصول"}/>
       <MetricCard label="تنوع فعال کالا" value={number(data.catalogue.variantsActive)} detail={"از "+number(data.catalogue.variantsTotal)+" تنوع ثبت‌شده"}/>
       <MetricCard label="تنوع فعال بدون موجودی" value={number(data.catalogue.activeVariantsOutOfStock)} detail="نیازمند بازبینی موجودی"/>
-      <MetricCard label="رویدادهای ممیزی" value={number(data.audit.events)} detail={data.audit.latestAt?new Date(data.audit.latestAt).toLocaleString("fa-IR"):"بدون رویداد در بازه"}/>
+      <MetricCard label="رویدادهای ممیزی" value={number(data.audit.events)} detail={data.audit.latestAt?new Date(String(data.audit.latestAt)).toLocaleString("fa-IR"):"بدون رویداد در بازه"}/>
     </section>
     <section className="grid gap-3 lg:grid-cols-2">
       <StatusList title="وضعیت سفارش‌ها" items={data.orders.byStatus}/>
