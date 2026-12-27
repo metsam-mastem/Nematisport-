@@ -6,6 +6,7 @@ import "@fontsource/roboto/500.css";
 import "../styles/design-tokens.css";
 import "./globals.css";
 import "../styles/ui-primitives.css";
+import "../styles/storefront-editorial.css";
 import PwaRegister from "@/components/pwa-register";
 import DocumentLocale from "@/components/document-locale";
 import CartChrome from "@/components/cart-chrome";
