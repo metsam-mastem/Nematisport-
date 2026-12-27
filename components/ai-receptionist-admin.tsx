@@ -2,7 +2,8 @@
 import {FormEvent,useCallback,useEffect,useState} from "react";
 import {Database,FilePlus2,MessageCircle,RefreshCw,TicketCheck} from "lucide-react";
 type Source={id:string;title:string;category:string;status:string;sha256:string};
-type TicketItem={id:string;ticket_number:string;customer_name:string;contact:string;subject:string;description:string;category:string;priority:string;status:string};\ntype Conversation={id:string;language:string;status:string;intent:string;created_at:string;updated_at:string;last_message:string|null;enquiry_count:number;ticket_count:number};
+type TicketItem={id:string;ticket_number:string;customer_name:string;contact:string;subject:string;description:string;category:string;priority:string;status:string};
+type Conversation={id:string;language:string;status:string;intent:string;created_at:string;updated_at:string;last_message:string|null;enquiry_count:number;ticket_count:number};
 type Metrics={conversations:number;messages:number;tickets:number;enquiries:number;openTickets:number;knowledgeSources:number;approvedKnowledgeSources:number};
 export default function AiReceptionistAdmin(){
  const [sources,setSources]=useState<Source[]>([]),[tickets,setTickets]=useState<TicketItem[]>([]),[conversations,setConversations]=useState<Conversation[]>([]);
