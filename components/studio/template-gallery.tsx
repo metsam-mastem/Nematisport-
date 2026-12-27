@@ -147,7 +147,7 @@ export default function VisualTemplateGallery() {
             <h3>مراحل آماده‌سازی</h3>
             {selected.workflow.map((step, index) => <div key={step}><span>0{index + 1}</span>{step}</div>)}
           </div>
-          <button type="button" className="ns-template-select" onClick={() => setQuery("")}>قالب انتخاب شده است <Check size={16} /></button>
+          <div className="ns-template-select" role="status">قالب انتخاب شده است <Check size={16} /></div>
           <a className="ns-template-back" href="/">بازگشت به وب‌سایت <ArrowLeft size={15} /></a>
         </aside>
       </section>
