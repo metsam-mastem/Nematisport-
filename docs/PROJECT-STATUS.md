@@ -129,14 +129,14 @@ Critical path: repository baseline → ingress/persistence and catalogue approva
 2. Build read-only SQLite snapshot export, data validation and deterministic rowid-to-line_position mapping.
 3. Add restartable PostgreSQL import/backfill with staged batches, quarantine, row-count/key/FK/hash reconciliation.
 4. Migrate one read domain at a time; keep SQLite active until parity and rollback evidence pass.
-4. Select and verify production ingress and origin isolation before changing client-IP trust or distributed rate limiting.
-5. Establish hosted PostgreSQL and migration/rollback conventions before adding authoritative multi-user approval, inventory and order records.
-6. Persist catalogue provenance and append-only approval decisions; expose only server-authorized approval and publication operations.
-7. Implement CRM and versioned quotation lifecycle before full order reservation.
-8. Implement transactional reservation, expiry, cancellation and release before enabling payments.
-9. Implement BOM, work orders, routing and QC before claiming production lead-time or defect KPIs.
-10. Expand analytics only when authoritative source data, retention rules and role scopes exist.
-11. Complete restore, E2E, accessibility, performance, privacy/legal review and rollback rehearsal before commercial release.
+5. Select and verify production ingress and origin isolation before changing client-IP trust or distributed rate limiting.
+6. Select a production database provider only after comparing total cost, backup, restore, RPO/RTO, connection limits and regional/legal requirements.
+7. Persist catalogue provenance and append-only approval decisions; expose only server-authorized approval and publication operations.
+8. Implement CRM and versioned quotation lifecycle before full order reservation.
+9. Implement transactional reservation, expiry, cancellation and release before enabling payments.
+10. Implement BOM, work orders, routing and QC before claiming production lead-time or defect KPIs.
+11. Expand analytics only when authoritative source data, retention rules and role scopes exist.
+12. Complete restore, E2E, accessibility, performance, privacy/legal review and rollback rehearsal before commercial release.
 
 ## 6. Research and reusable engineering patterns
 
