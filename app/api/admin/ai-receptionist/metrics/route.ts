@@ -11,6 +11,7 @@ export async function GET(){
  conversations:count("SELECT COUNT(*) AS count FROM ai_conversations"),
  messages:count("SELECT COUNT(*) AS count FROM ai_messages"),
  tickets:count("SELECT COUNT(*) AS count FROM ai_tickets"),
+ enquiries:count("SELECT COUNT(*) AS count FROM order_inquiries"),
  openTickets:count("SELECT COUNT(*) AS count FROM ai_tickets WHERE status NOT IN ('resolved','closed')"),
  knowledgeSources:count("SELECT COUNT(*) AS count FROM ai_knowledge_sources"),
  approvedKnowledgeSources:count("SELECT COUNT(*) AS count FROM ai_knowledge_sources WHERE status='approved'"),
