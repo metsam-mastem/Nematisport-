@@ -12,7 +12,8 @@
     "test:route-integration": "node --test scripts/test-api-route-integration.mjs",
     "db:migrate": "node-pg-migrate",
     "test:postgres": "node scripts/test-postgres-runtime.mjs",
-    "test:postgres-schema": "node scripts/test-postgres-schema.mjs"
+    "test:postgres-schema": "node scripts/test-postgres-schema.mjs",
+    "test:postgres-schema-parity": "node scripts/test-persistence-schema-parity.mjs"
   },
   "dependencies": {
     "@fontsource-variable/estedad": "^5.3.1",
