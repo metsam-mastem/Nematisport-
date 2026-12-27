@@ -19,3 +19,9 @@ release-artifacts/
 **/bin/
 **/obj/
 clients/windows/publish/
+
+# Native signing material (never commit)
+*.jks
+*.keystore
+*.p12
+*.pfx
