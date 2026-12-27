@@ -2,19 +2,19 @@
 import {FormEvent,useCallback,useEffect,useState} from "react";
 import {Database,FilePlus2,MessageCircle,RefreshCw,TicketCheck} from "lucide-react";
 type Source={id:string;title:string;category:string;status:string;sha256:string};
-type TicketItem={id:string;ticket_number:string;customer_name:string;contact:string;subject:string;description:string;category:string;priority:string;status:string};
+type TicketItem={id:string;ticket_number:string;customer_name:string;contact:string;subject:string;description:string;category:string;priority:string;status:string};\ntype Conversation={id:string;language:string;status:string;intent:string;created_at:string;updated_at:string;last_message:string|null;enquiry_count:number;ticket_count:number};
 type Metrics={conversations:number;messages:number;tickets:number;enquiries:number;openTickets:number;knowledgeSources:number;approvedKnowledgeSources:number};
 export default function AiReceptionistAdmin(){
- const [sources,setSources]=useState<Source[]>([]),[tickets,setTickets]=useState<TicketItem[]>([]);
+ const [sources,setSources]=useState<Source[]>([]),[tickets,setTickets]=useState<TicketItem[]>([]),[conversations,setConversations]=useState<Conversation[]>([]);
  const [metrics,setMetrics]=useState<Metrics>({conversations:0,messages:0,tickets:0,enquiries:0,openTickets:0,knowledgeSources:0,approvedKnowledgeSources:0});
  const [title,setTitle]=useState(""),[category,setCategory]=useState("services"),[content,setContent]=useState("");
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[status,setStatus]=useState("");
  const refresh=useCallback(async()=>{
   setBusy(true);setError("");
   try{
-   const responses=await Promise.all(["/api/admin/ai-receptionist/knowledge","/api/admin/ai-receptionist/tickets","/api/admin/ai-receptionist/metrics"].map(url=>fetch(url,{cache:"no-store"})));
+   const responses=await Promise.all(["/api/admin/ai-receptionist/knowledge","/api/admin/ai-receptionist/tickets","/api/admin/ai-receptionist/metrics","/api/admin/ai-receptionist/conversations"].map(url=>fetch(url,{cache:"no-store"})));
    if(responses.some(r=>!r.ok))throw new Error("دریافت اطلاعات مدیریتی ناموفق بود.");
-   const [k,t,m]=await Promise.all(responses.map(r=>r.json()));setSources(k.sources??[]);setTickets(t.tickets??[]);setMetrics(m);
+   const [k,t,m,c]=await Promise.all(responses.map(r=>r.json()));setSources(k.sources??[]);setTickets(t.tickets??[]);setMetrics(m);setConversations(c.conversations??[]);
   }catch(e){setError(e instanceof Error?e.message:"خطا در دریافت اطلاعات");}finally{setBusy(false);}
  },[]);
  useEffect(()=>{void refresh();},[refresh]);
@@ -51,6 +51,7 @@ export default function AiReceptionistAdmin(){
    <div className="rounded-xl border border-white/10 bg-white/[.035] p-4"><FilePlus2 className="mb-3 text-amber-300"/><span className="block text-xs text-neutral-400">در انتظار بررسی</span><strong className="text-2xl">{sources.filter(x=>x.status==="pending_review").length}</strong></div>
    <div className="rounded-xl border border-white/10 bg-white/[.035] p-4"><FilePlus2 className="mb-3 text-violet-300"/><span className="block text-xs text-neutral-400">درخواست‌های ثبت‌شده</span><strong className="text-2xl">{metrics.enquiries}</strong></div><div className="rounded-xl border border-white/10 bg-white/[.035] p-4"><TicketCheck className="mb-3 text-emerald-300"/><span className="block text-xs text-neutral-400">تیکت‌های باز</span><strong className="text-2xl">{metrics.openTickets}</strong></div>
   </div>
+  <section className="rounded-2xl border border-white/10 bg-white/[.025] p-4 sm:p-5"><h3 className="font-bold">مکالمات اخیر بازدیدکنندگان</h3><div className="mt-3 space-y-2">{conversations.map(c=><article key={c.id} className="rounded-xl border border-white/10 p-3"><div className="flex flex-wrap justify-between gap-2"><strong className="text-xs">{c.intent} · {c.status}</strong><span className="text-xs text-neutral-500">{c.language==="fa"?"فارسی":"English"} · {new Date(c.updated_at).toLocaleString("fa-IR")}</span></div><p className="mt-2 text-sm leading-6 text-neutral-300">{c.last_message??"بدون پیام"}</p><p className="mt-2 text-xs text-neutral-500">درخواست سفارش: {c.enquiry_count} · تیکت: {c.ticket_count}</p></article>)}{!conversations.length&&<p className="text-sm text-neutral-500">مکالمه‌ای ثبت نشده است.</p>}</div></section>
   <section className="rounded-2xl border border-white/10 bg-white/[.025] p-4 sm:p-5"><h3 className="font-bold">ورود منبع دانش</h3><p className="mt-1 text-xs leading-6 text-neutral-400">فایل متنی یا محتوای استخراج‌شده را وارد کن. هر منبع ابتدا در صف بررسی قرار می‌گیرد و تا تأیید مدیر در پاسخ‌های ایجنت استفاده نمی‌شود.</p>
    <form onSubmit={importKnowledge} className="mt-4 grid gap-3">
     <input required minLength={2} maxLength={180} value={title} onChange={e=>setTitle(e.target.value)} placeholder="عنوان منبع دانش" className="rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 text-sm"/>
