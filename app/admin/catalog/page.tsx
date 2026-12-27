@@ -30,7 +30,6 @@ const issueLabels:Record<string,string> = {
   duplicate_product_code:"کد محصول تکراری است",
   products_missing:"رکورد محصولی در بسته وجود ندارد",
   extraction_date_invalid:"تاریخ استخراج نامعتبر است",
-  media_mirror_unverified:"وضعیت آینه رسانه تأیید نشده",
 };
 const stockLabels:Record<string,string> = {
   in_stock:"موجود در منبع؛ موجودی روز تأیید نشده",
