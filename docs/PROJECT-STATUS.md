@@ -32,13 +32,16 @@ This percentage measures only the closure ratio of the remediation register. It 
 | Item | Status | Evidence |
 |---|---|---|
 | PR #114 analytics implementation | BLOCKED pending owner integration decision | https://github.com/metsam-mastem/Nematisport-/pull/114 |
-| PR #114 CI run 454 | PASS | npm ci, backup/restore tests, unit tests, typecheck, lint, high-severity audit, build, route integration, Compose validation, Docker build and container health smoke test |
-| PR #114 Security run 199 | PASS | Dependency advisory audit and CodeQL |
+| PR #114 CI run 459 (head `bf7c3fc`) | PASS | 141/141 unit tests; typecheck, lint, high-severity audit, build, protected-route integration, Compose validation, Docker build and production-container health smoke test |
+| PR #114 Security run 202 | PASS | Dependency advisory audit and CodeQL |
+| PR #114 push CI run 458 | PASS | Same head and full CI suite |
 | PR #114 Vercel deployment check | PASS | Preview only; not production evidence |
+| PR #116 project-control PR | BLOCKED pending owner integration decision | CI run 455 and Security run 200 passed on its current head; PR remains unmerged |
+| PR #117 catalogue-review PR | BLOCKED pending CI | Read-only review queue implementation committed; initial TDD RED confirmed missing module; latest head CI is running |
 | SEC-02 issue #83 | BLOCKED | Reopened because the previous closed state had no acceptance evidence and contradicted current architecture/runbooks |
 | Project control issue #115 | PASS | https://github.com/metsam-mastem/Nematisport-/issues/115 |
 
-PR #114 is not merged. Its CI/security checks passed on head `54299546c82653354fba1d392b91e3c96dd9f3a5`; the preview deployment does not qualify production topology or persistence.
+PR #114 is not merged. Its latest CI/security checks passed on head `bf7c3fc97372fec03aa6895d062442febd367049`. The regression test first failed on the test-only commit, then passed after filtering production states by `COALESCE(production_updated_at, created_at)`. The preview deployment does not qualify production topology or persistence.
 
 ## 3. Workstream board
 
