@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-java@ddc8d8c0b9a8b8b2f3c1b0e1e2c3d4f5a6b7c8d9
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
