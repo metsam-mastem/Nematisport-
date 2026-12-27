@@ -27,7 +27,7 @@ export async function POST(request:Request){
   const session=await getCurrentIdentitySession();let conversation:{id:string}|null=null;
   if(typeof input.conversationId==="string"&&input.conversationId.length<=80){
    conversation=getConversation(db,input.conversationId,visitorHash!);
-   if(!conversation)return withVisitorCookie(NextResponse.json({error:"conversation_not_found"},{status:404}),token);
+   if(!conversation)return withVisitorCookie(NextResponse.json({error:"conversation_not_found"},{status:404}),token!);
   }else{
    if(input.consent!==true)return withVisitorCookie(NextResponse.json({error:"conversation_consent_required"},{status:428}),token);
    conversation=createConversation(db,{visitorKeyHash:visitorHash!,customerUserId:session?.sub??null,language:input.language==="en"?"en":"fa",consent:true});
