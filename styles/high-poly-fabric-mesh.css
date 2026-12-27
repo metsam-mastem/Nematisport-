@@ -1,0 +1,14 @@
+/* Progressive high-density mesh layer. Decorative only; semantic product content remains in HTML. */
+.high-poly-fabric-mesh {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: .94;
+}
+.high-poly-fabric-mesh[data-fallback="true"] {
+  display: none;
+}
