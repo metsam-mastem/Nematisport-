@@ -12,8 +12,6 @@ on:
       - "scripts/test-postgres-runtime.mjs"
       - "scripts/postgres-migration-import.mjs"
       - "scripts/test-postgres-migration-import.mjs"
-      - "scripts/postgres-migration-import.mjs"
-      - "scripts/test-postgres-migration-import.mjs"
       - "scripts/test-postgres-schema.mjs"
       - "scripts/test-persistence-schema-parity.mjs"
       - "app/store/**"
@@ -31,6 +29,8 @@ on:
       - "lib/store-persistence.*"
       - "lib/persistence-schema-parity.*"
       - "scripts/test-postgres-runtime.mjs"
+      - "scripts/postgres-migration-import.mjs"
+      - "scripts/test-postgres-migration-import.mjs"
       - "scripts/test-postgres-schema.mjs"
       - "scripts/test-persistence-schema-parity.mjs"
       - "app/store/**"
@@ -91,5 +91,7 @@ jobs:
           npm run test:postgres-schema -- absent
           npm run db:migrate -- up
           npm run test:postgres-schema
-      - name: Verify checkpointed PostgreSQL rehearsal import\n        run: npm run test:postgres-migration-import\n      - name: Run PostgreSQL runtime and transaction integration
+      - name: Verify checkpointed PostgreSQL rehearsal import
+        run: npm run test:postgres-migration-import
+      - name: Run PostgreSQL runtime and transaction integration
         run: npm run test:postgres
