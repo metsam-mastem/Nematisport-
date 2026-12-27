@@ -204,10 +204,11 @@ try {
         "ai_messages_conversation_idx",
         "ai_tickets_queue_idx",
         "ai_tickets_owner_idx",
-        "ai_ticket_events_ticket_idx"
+        "ai_ticket_events_ticket_idx",
+        "order_inquiries_ai_conversation_idx"
       ]]
     );
-    assert.equal(indexNames.rows.length, 14);
+    assert.equal(indexNames.rows.length, 15);
     const rateLimitPrimaryKey = await pool.query(
       "SELECT contype FROM pg_constraint WHERE conrelid='rate_limits'::regclass AND conname='rate_limits_pkey'"
     );
