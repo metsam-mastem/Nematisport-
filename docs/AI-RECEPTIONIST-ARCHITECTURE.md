@@ -48,6 +48,20 @@ The chat API returns `503 ai_provider_not_configured` until the model endpoint, 
 
 For a local OpenAI-compatible inference service, use a loopback URL only in local development. In hosted deployments, use a private HTTPS endpoint reachable from the application runtime. Do not commit credentials or paste them into source control.
 
+## 3A. Lightweight model selection
+
+The runtime remains provider-neutral. The first local evaluation candidate is `qwen3.5:4b` through Ollama's OpenAI-compatible endpoint. The published Ollama model page lists the 4B variant at approximately 3.3–4.0 GB with a 256K context window and lists tool capability at the family level. Those family-level claims are not a substitute for testing the 4B quantization on Nematisport's Persian customer-service tasks.
+
+`ibnsina-3b` is a Persian-first 3B model with Apache-2.0 weights, but its own project README explicitly warns that it is not built for advice or knowledge-question answering. It is therefore not selected as the receptionist's primary answer model. It may be evaluated separately for Persian rewriting or summarization only.
+
+Selection gate: evaluate Qwen3.5 4B and at least one hosted alternative on the same Persian/English Nematisport test set. Measure grounded-answer accuracy, unsupported commercial-claim rate, refusal/escalation correctness, Persian quality, p50/p95 latency, peak memory and cost per 1,000 conversations. Do not select a production model based only on parameter count or vendor benchmark tables.
+
+Local development example:
+```bash
+ollama run qwen3.5:4b
+```
+Then configure the server-side OpenAI-compatible endpoint and model identifier. The model must be loaded on the machine that runs the inference service, not in the visitor's browser.
+
 ## 4. Knowledge lifecycle
 
 1. Admin imports a text-based source or pastes approved content.
