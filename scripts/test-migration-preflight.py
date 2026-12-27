@@ -185,7 +185,7 @@ class MigrationPreflightTests(unittest.TestCase):
     def test_rejects_nul_inside_jsonb_string(self):
         self.connection.execute(
             "UPDATE audit_events SET payload_json=?",
-            (r'{"source":"\\u0000"}',)
+            (r'{"source":"\u0000"}',)
         )
         self.connection.commit()
         result, report = self.run_preflight()
