@@ -1,10 +1,10 @@
 # Project Status and Execution Control — Nematisport
 
 **Document ID:** NMS-STATUS-001  
-**Version:** 1.1.0  
+**Version:** 1.2.0  
 **As of:** 2026-12-27  
 **Control issue:** https://github.com/metsam-mastem/Nematisport-/issues/115  
-**Baseline:** main @ bdecefb19ae698d436fa929c79e3a844e5108632
+**Baseline:** main @ 264d7879bb112be9999f550cf8a357cc9ccfe3bc
 
 ## 1. Status summary
 
@@ -34,19 +34,20 @@ This is the remediation-register closure ratio only. It is not overall product c
 | #117 | Protected read-only catalogue source review | MERGED; CI run 52149126795 PASS; security run 52149126924 PASS; commit aa2d6366170097a74183d8f474225f4aa6c2edca |
 | #116 | Project status and execution tracking | MERGED; CI run 52148968289 PASS; security run 52148968156 PASS; commit 6af7d70c7654bcce5ac4cb367ef40f47916212e7 |
 | #114 | Read-only commerce analytics dashboard | MERGED; CI run 52148249565 PASS; security run 52148249613 PASS; commit bdecefb19ae698d436fa929c79e3a844e5108632 |
+| #118 | Evidence-based catalogue approval evaluator | MERGED; CI run 52150106767 PASS including production image and container smoke; security run 52150106836 PASS; commit 264d7879bb112be9999f550cf8a357cc9ccfe3bc |
 
 ### Active change
 
 | Item | Status | Evidence |
 |---|---|---|
-| PR #118 — catalogue approval evaluator | OPEN / DRAFT; CI in progress at document revision | https://github.com/metsam-mastem/Nematisport-/pull/118 |
+| PR #119 — project status refresh | OPEN / DRAFT; documentation-only refresh after integrations | https://github.com/metsam-mastem/Nematisport-/pull/119 |
 | PR #118 test-only RED | PASS as TDD evidence | CI run 52149946599 failed at test execution because the evaluator module was absent; this was the intended RED state |
-| PR #118 latest test/type/lint/audit/build | PASS | CI run 52150106767: tests, typecheck, lint, dependency audit, build and protected-route integration passed; Docker image build and container smoke were still running at last check |
+| PR #118 full CI | PASS | CI run 52150106767: tests, typecheck, lint, dependency audit, build, protected-route integration, Docker image build and production container/database smoke all passed |
 | PR #118 security | PASS | Security run 52150106836: dependency audit and CodeQL passed |
 | SEC-02 issue #83 | BLOCKED | Trusted production ingress, origin isolation and distributed client rate limiting are not verified |
 | Project control issue #115 | PASS | https://github.com/metsam-mastem/Nematisport-/issues/115 |
 
-PR #118 adds a pure evaluator, type declarations, ten acceptance tests and a catalogue approval contract. It does not persist approval decisions, add privileged approval APIs, mutate product data or publish products. Catalogue provenance and approval are therefore not complete.
+PR #118 is merged and adds a pure evaluator, type declarations, ten acceptance tests and a catalogue approval contract. It does not persist approval decisions, add privileged approval APIs, mutate product data or publish products. Catalogue provenance and approval are therefore not complete.
 
 ## 3. Workstream status
 
@@ -54,7 +55,7 @@ Statuses are restricted to PASS, FAIL, NOT RUN and BLOCKED. PASS requires linked
 
 | ID | Workstream | Status | Exit condition |
 |---|---|---|---|
-| WS-00 | Repository stabilization and PR reconciliation | BLOCKED | PR #118 gates complete; all intended changes integrated and main CI green |
+| WS-00 | Repository stabilization and PR reconciliation | BLOCKED | PR #119 documentation refresh integrated and post-merge main CI green |
 | WS-01 | Hosting topology, ingress, durable storage and recovery | BLOCKED | Select production runtime; verify ingress, origin isolation, hosted PostgreSQL, backup and restore |
 | WS-02 | Catalogue provenance and approval | NOT RUN | Persist provenance and append-only approvals; enforce admin authorization; verify publish gate end to end |
 | WS-03 | Identity, MFA/recovery and scoped authorization | BLOCKED | Complete API authorization inventory, MFA/recovery policy and live OIDC staging |
@@ -73,7 +74,7 @@ Planning estimate only. Start: 2026-12-28. Baseline finish: 2027-02-24. Dependen
 
 | Sequence | Work package | Planned days | Planned window |
 |---:|---|---:|---|
-| 1 | Repository reconciliation and PR #118 verification | 2 | 2026-12-28 – 2026-12-29 |
+| 1 | Repository reconciliation and PR #119 status refresh | 2 | 2026-12-28 – 2026-12-29 |
 | 2 | Project control and evidence baseline | 2 | 2026-12-30 – 2026-12-31 |
 | 3 | SEC-02 ingress and production topology verification | 3 | 2027-01-04 – 2027-01-06 |
 | 4 | SEC-02 edge/application limiting and regression tests | 4 | 2027-01-07 – 2027-01-12 |
@@ -91,7 +92,7 @@ Critical path: repository baseline → ingress/persistence and catalogue approva
 
 ## 5. Next execution queue
 
-1. Complete PR #118 CI, security and review; integrate only after all required gates pass.
+1. Complete PR #119 documentation CI and verify post-merge main CI.
 2. Select and verify production ingress and origin isolation before changing client-IP trust or distributed rate limiting.
 3. Establish hosted PostgreSQL and migration/rollback conventions before adding authoritative multi-user approval, inventory and order records.
 4. Persist catalogue provenance and append-only approval decisions; expose only server-authorized approval and publication operations.
@@ -139,3 +140,4 @@ Do not trust X-Forwarded-For, Forwarded or X-Real-IP until a selected ingress au
 - Analytics integration: https://github.com/metsam-mastem/Nematisport-/pull/114
 - Catalogue review integration: https://github.com/metsam-mastem/Nematisport-/pull/117
 - Catalogue approval gate: https://github.com/metsam-mastem/Nematisport-/pull/118
+- Project status refresh: https://github.com/metsam-mastem/Nematisport-/pull/119
