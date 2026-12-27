@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {getCurrentIdentitySession} from "@/lib/identity-server";
-import {canEnterPortal} from "@/lib/identity-access.mjs";
+import {canEnterPortal,authorizeAccess} from "@/lib/identity-access.mjs";
 type Props={title:string;subtitle:string;roleLabel:string;children:ReactNode};
 export default async function PortalShell({title,subtitle,roleLabel,children}:Props){
  const session=await getCurrentIdentitySession();
@@ -9,6 +9,7 @@ export default async function PortalShell({title,subtitle,roleLabel,children}:Pr
   ...(session?[{href:"/account",label:"حساب کاربری"}]:[]),
   ...(canEnterPortal(session,"manager")?[{href:"/manager",label:"مدیریت"}]:[]),
   ...(canEnterPortal(session,"admin")?[{href:"/admin",label:"ادمین"}]:[]),
+  ...(authorizeAccess(session,"catalog:read:any")?[{href:"/admin/catalog",label:"بازبینی کاتالوگ"}]:[]),
   ...(!session?[{href:"/login",label:"ورود امن"}]:[])
  ];
  return <main className="min-h-screen bg-neutral-950 px-4 py-8 text-white sm:px-8"><div className="mx-auto max-w-6xl">
