@@ -3,6 +3,11 @@
 ## Product objective
 Build a Persian-first bilingual commerce and operations platform for sports/combat apparel manufacturing, custom production and commercial printing.
 
+## Project control
+- Live execution index: [GitHub issue #115](https://github.com/metsam-mastem/Nematisport-/issues/115).
+- Evidence-based status and progress: [docs/PROJECT-STATUS.md](PROJECT-STATUS.md).
+- Current remediation closure is tracked separately from overall product completion; do not infer product completion from a single percentage.
+
 ## Delivery sequence
 1. Platform stabilization: reproducible dependencies, clean CI, release controls and source governance.
 2. Hosted web delivery: managed ingress, TLS, persistent storage, observability and rollback.
