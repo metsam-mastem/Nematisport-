@@ -60,6 +60,8 @@ export const up = (pgm) => {
 };
 
 export const down = (pgm) => {
+  pgm.sql("DROP INDEX order_inquiries_ai_conversation_idx");
+  pgm.sql("ALTER TABLE order_inquiries DROP COLUMN ai_conversation_id");
   pgm.sql("DROP TABLE ai_agent_feedback");
   pgm.sql("DROP TABLE ai_ticket_events");
   pgm.sql("DROP TABLE ai_tickets");
