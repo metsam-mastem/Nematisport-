@@ -21,6 +21,7 @@ export async function POST(request:Request){
  let token=cookieValue(request.headers.get("cookie"),VISITOR_COOKIE),visitorHash=verifyVisitorToken(token,secret);
  if(!visitorHash){token=issueVisitorToken(secret);visitorHash=verifyVisitorToken(token,secret);}
  const db=openLocalDatabase();initializeAiReceptionistSchema(db);
+ let activeConversationId:string|null=null;
  try{
   if(!consumeRateLimit("ai_receptionist_chat",visitorHash,24,900000))return withVisitorCookie(NextResponse.json({error:"rate_limit_exceeded"},{status:429}),token);
   const session=await getCurrentIdentitySession();let conversation;
@@ -41,6 +42,6 @@ export async function POST(request:Request){
  }catch(error){
   const code=error instanceof Error?error.message:"ai_receptionist_unavailable";
   const status=code==="ai_provider_not_configured"?503:code.startsWith("ai_provider_http_")?502:503;
-  return withVisitorCookie(NextResponse.json({error:code==="ai_provider_not_configured"?code:"ai_receptionist_unavailable"},{status,headers:{"Cache-Control":"no-store"}}),token);
+  return withVisitorCookie(NextResponse.json({error:code==="ai_provider_not_configured"?code:"ai_receptionist_unavailable",conversationId:activeConversationId},{status,headers:{"Cache-Control":"no-store"}}),token);
  }
 }
