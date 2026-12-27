@@ -187,3 +187,40 @@ Do not trust X-Forwarded-For, Forwarded or X-Real-IP until a selected ingress au
 - Migration schema test: scripts/test-postgres-schema.mjs
 - PostgreSQL decision: docs/adr/ADR-DB-0001-postgresql-driver-and-migration-strategy.md
 - Persistence migration inventory: docs/PERSISTENCE-MIGRATION-INVENTORY.md
+
+
+## 9. Database migration execution update — 2026-12-27
+
+The following changes were integrated after the baseline above. Their CI evidence is repository/ephemeral-environment evidence only; it does not establish a production database migration or production deployment.
+
+| PR | Change | Exact-head evidence | Merge commit |
+|---|---|---|---|
+| #136 | SQLite/PostgreSQL schema parity contract | CI 52165233916 PASS (including production Docker image and container/database-readiness smoke); PostgreSQL 15 integration 52165233911 PASS; Security 52165233924 PASS | f6feafaac958a479e0046a7a2fbe1c6a60b2317e |
+| #137 | Read-only SQLite snapshot audit and manifest | CI 52166175873 PASS; PostgreSQL integration 52166175919 PASS; Security 52166176027 PASS | cb6a223c8aa3b4e872bf47a4aceae3bf664c845e |
+| #138 | Read-only migration data preflight | CI 52166866099 PASS, including snapshot/preflight tests, typecheck, lint, dependency audit, Next build, protected-route integration, Compose validation, Docker image build and production-container smoke; PostgreSQL integration 52166866021 PASS; Security 52166865981 PASS | 33568587c058da5a9a8530d582383a4088c3f6ed |
+
+### Updated database migration state
+
+- PostgreSQL target schema and migration lifecycle: PASS in ephemeral PostgreSQL 15 CI.
+- SQLite/PostgreSQL schema parity: PASS in ephemeral PostgreSQL 15 CI.
+- Snapshot audit implementation: PASS in CI; no live production SQLite snapshot has been generated or inspected.
+- Migration data preflight implementation: PASS in CI; no production snapshot has been preflighted.
+- Restartable import/backfill, staged batches, durable checkpoints, quarantine and reconciliation: NOT RUN; next implementation work package.
+- Production PostgreSQL provider/database and credentials: NOT RUN; no provider selected.
+- Production data export/import, dual-write, read cutover and rollback rehearsal: NOT RUN.
+- SQLite remains the active persistence mode and default selector. No production persistence switch has occurred.
+
+### Deployment constraint
+
+Vercel preview deployment attempts for PRs #136–#138 encountered the provider's api-deployments-free-per-day limit (more than 100 deployments/day). This is a provider quota constraint, not a failing repository CI or Docker build. Vercel remains preview-only; production topology is NOT RUN.
+
+### Next execution order
+
+1. Implement a rehearsal-only PostgreSQL import engine using a verified immutable snapshot, dependency-ordered tables, bounded batches and durable per-table checkpoints.
+2. Add idempotent resume behavior bound to the exact snapshot SHA-256; reject a changed source fingerprint for an existing run.
+3. Record constraint/data rejects in a privacy-preserving quarantine ledger without raw PII; distinguish data errors from transient infrastructure failures.
+4. Reconcile source/target row counts, primary-key coverage, foreign keys, line-position continuity, monetary aggregates and canonical row hashes.
+5. Run the engine only against disposable PostgreSQL CI services until owner-approved staging credentials and a verified source snapshot exist.
+6. Keep read-domain shadow comparison and production cutover as separate gated changes.
+
+Research references: SQLite Online Backup API (https://www.sqlite.org/backup.html), PostgreSQL COPY (https://www.postgresql.org/docs/current/sql-copy.html), PostgreSQL transaction/savepoint behavior (https://www.postgresql.org/docs/current/tutorial-transactions.html), pgloader rejected-row handling (https://github.com/dimitri/pgloader), and the inspected checkpointed migration pattern (https://github.com/scout-off/scout-off-backend/blob/main/docs/postgres-migration.md). These are design references, not copied implementations.
