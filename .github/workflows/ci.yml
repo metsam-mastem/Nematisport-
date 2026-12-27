@@ -29,6 +29,8 @@ jobs:
         run: python3 scripts/test-backup-restore.py
       - name: Test SQLite snapshot audit
         run: python3 scripts/test-snapshot-audit.py
+      - name: Test PostgreSQL migration data preflight
+        run: python3 scripts/test-migration-preflight.py
       - run: npm run test
       - run: npm run typecheck
       - run: npm run lint
