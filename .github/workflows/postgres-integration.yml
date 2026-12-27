@@ -6,7 +6,11 @@ on:
       - "migrations/**"
       - "lib/postgres-*.mjs"
       - "lib/postgres-*.d.mts"
+      - "lib/store-persistence.*"
       - "scripts/test-postgres-runtime.mjs"
+      - "scripts/test-postgres-schema.mjs"
+      - "app/store/**"
+      - "app/en/store/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/postgres-integration.yml"
@@ -14,9 +18,14 @@ on:
     branches:
       - main
     paths:
+      - "migrations/**"
       - "lib/postgres-*.mjs"
       - "lib/postgres-*.d.mts"
+      - "lib/store-persistence.*"
       - "scripts/test-postgres-runtime.mjs"
+      - "scripts/test-postgres-schema.mjs"
+      - "app/store/**"
+      - "app/en/store/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/postgres-integration.yml"
