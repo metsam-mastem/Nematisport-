@@ -9,8 +9,8 @@ class ServerEndpointTest {
         assertEquals("https://shop.example.com", ServerEndpoint.normalize(" https://shop.example.com/ "))
     }
 
-    @Test fun permitsHttpOnlyForLoopbackDevelopment() {
-        assertEquals("http://localhost:3000", ServerEndpoint.normalize("http://localhost:3000"))
+    @Test fun requiresHttpsForAllAndroidServerEndpoints() {
+        assertNull(ServerEndpoint.normalize("http://localhost:3000"))
         assertNull(ServerEndpoint.normalize("http://shop.example.com"))
     }
 
