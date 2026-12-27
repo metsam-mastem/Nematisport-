@@ -1,7 +1,7 @@
 # Persistence Inventory and SQLite-to-PostgreSQL Mapping
 
 **Document ID:** NMS-DATA-MAP-001  
-**Status:** Source inventory; target migration not implemented  
+**Status:** Static source inventory and initial PostgreSQL target migration implemented; production data migration not implemented  
 **Baseline:** SQLite schema in lib/local-db.mjs  
 **Related:** ADR-DB-0001, issues #120 and #121
 
@@ -68,11 +68,13 @@ The migration must explicitly recreate and validate every required constraint. D
 - Hash the source snapshot and retain it encrypted with restricted access.
 
 ### Phase B — PostgreSQL foundation
-- Create least-privilege app and migration roles.
-- Apply versioned schema migrations to an empty PostgreSQL database.
-- Add a dedicated line_position to both order and checkout request item tables.
-- Add explicit check/unique/foreign-key constraints and indexes.
-- Run schema drift and migration ordering checks.
+- [x] Add versioned initial migration for all ten source tables.
+- [x] Preserve text identifiers, Toman BIGINT values, TIMESTAMPTZ timestamps, BOOLEAN activation, JSONB audit payload and BIGINT epoch-millisecond reset values.
+- [x] Add dedicated non-negative line_position columns to order and checkout request items with per-parent uniqueness.
+- [x] Recreate declared unique keys, foreign keys, check constraints and seven query indexes.
+- [x] Verify migration up, idempotent up, down, schema absence, reapply and schema assertions against ephemeral PostgreSQL 15 in CI.
+- [ ] Create separate least-privilege app and migration roles for the selected hosted provider.
+- [ ] Verify schema drift against a real read-only SQLite snapshot.
 
 ### Phase C — Backfill
 - Export tables in dependency order: products → variants; inquiries; orders → order items; payment transactions; checkout requests → request items; rate limits; audit events.
@@ -108,8 +110,14 @@ The migration must explicitly recreate and validate every required constraint. D
 ## 7. Current status
 
 - Source schema inventory: PASS (static source inspection only).
+- Initial PostgreSQL target migration: PASS (10 tables; ephemeral PostgreSQL 15 CI only).
+- Migration lifecycle: PASS (up, idempotent up, down, absence assertion and reapply).
+- Schema acceptance: PASS (type mapping, FK, unique SKU, amount arithmetic, quantity, line position and JSONB validation).
 - Live deployed SQLite schema and production row inventory: NOT RUN.
-- PostgreSQL provider/database provisioning: NOT RUN.
-- PostgreSQL schema migrations: NOT RUN.
-- Data export/import and reconciliation: NOT RUN.
-- Production cutover: BLOCKED pending provider, credential, backup and staging evidence.
+- PostgreSQL provider/database provisioning and least-privilege hosted roles: NOT RUN.
+- Async business repositories and application read/write cutover: NOT RUN.
+- Data export/import, row/hash reconciliation and restartable checkpoints: NOT RUN.
+- Backup/restore with measured RPO/RTO: NOT RUN.
+- Production cutover: BLOCKED pending provider, credentials, backup, staging parity and explicit cutover evidence.
+
+CI evidence: PR #131 merged as `6948ef6ce7adb5f867b11824561661efecd0653d`; CI `52154607250` PASS, Security `52154607196` PASS, PostgreSQL integration `52154607205` PASS. Integration output: `schemaTables=10`, `schema=absent_after_down`, `linePosition/typeMapping/FK/uniqueSku/orderTotal/itemQuantity/itemPosition/jsonb/migrationHistory=PASS`.
