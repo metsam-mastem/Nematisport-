@@ -1,7 +1,16 @@
 :root {
-  --ns-ink:#0f1720; --ns-ink-soft:#1e293b;
-  --ns-paper:#f7f4ee; --ns-paper-elevated:#fffcf7; --ns-white:#fff;
-  --ns-lime:#e8c547; --ns-turquoise:#0d9488; --ns-lapis:#1e3a5f;
+  /* Persian visual palette: ink, paper, saffron, turquoise, lapis and pomegranate. */
+  --ns-persian-ink:#0f1720;
+  --ns-persian-paper:#f7f4ee;
+  --ns-persian-saffron:#e8c547;
+  --ns-persian-turquoise:#0d9488;
+  --ns-persian-lapis:#1e3a5f;
+  --ns-persian-pomegranate:#a61b38;
+  --ns-persian-gradient:linear-gradient(128deg,var(--ns-persian-lapis),var(--ns-persian-turquoise) 58%,var(--ns-persian-saffron));
+
+  --ns-ink:var(--ns-persian-ink); --ns-ink-soft:#1e293b;
+  --ns-paper:var(--ns-persian-paper); --ns-paper-elevated:#fffcf7; --ns-white:#fff;
+  --ns-lime:var(--ns-persian-saffron); --ns-turquoise:var(--ns-persian-turquoise); --ns-lapis:var(--ns-persian-lapis);
   --ns-pomegranate:#c2410c; --ns-rose:#e11d48;
   --ns-surface-1:#f7f4ee; --ns-surface-2:#efebe3; --ns-surface-3:#e5e0d6;
   --ns-surface-dark:#0f1720; --ns-surface-dark-elevated:#1e293b;

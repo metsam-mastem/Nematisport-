@@ -110,7 +110,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
           <span className="brand-name">NEMATI<span>SPORT</span><small>APPAREL / PRINT</small></span>
         </Link>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {t.nav.map((item, i) => <Link key={item} href={["#apparel", isFa ? "/collections" : "/en/collections", "#printing", "#custom", isFa ? "/portfolio" : "/en/portfolio", "#about"][i]} onClick={() => setMenuOpen(false)}>{item}</Link>)}
+          {t.nav.map((item, i) => <Link key={item} href={["#apparel", isFa ? "/collections" : "/en/collections", "#printing", isFa ? "/studio" : "#custom", isFa ? "/portfolio" : "/en/portfolio", "#about"][i]} onClick={() => setMenuOpen(false)}>{item}</Link>)}
         </nav>
         <div className="header-actions">
           <Link className="language" href={isFa ? "/en" : "/"}>{isFa ? "EN" : "FA"} <span>↗</span></Link>
@@ -126,7 +126,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
           <p>{t.heroText}</p>
           <div className="hero-actions">
             <Link className="button button-lime" href={isFa ? "/store" : "/en/store"}>{t.ctaPrimary}<ArrowLeft size={17} /></Link>
-            <a className="button button-outline" href="#custom">{t.ctaSecondary}<ArrowDownLeft size={16} /></a>
+            <Link className="button button-outline" href={isFa ? "/studio" : "#custom"}>{t.ctaSecondary}<ArrowDownLeft size={16} /></Link>
           </div>
           <div className="hero-meta"><span><i /> {isFa ? "پاسخ‌گویی به سفارش‌های سازمانی" : "B2B & custom enquiries"}</span><span>{isFa ? "ایران / سفارش آنلاین" : "Iran / Online orders"}</span></div>
         </div>
