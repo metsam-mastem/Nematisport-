@@ -20,7 +20,8 @@ class MigrationPreflightTests(unittest.TestCase):
         self.source = self.root / "source.sqlite"
         node = (
             "import {openLocalDatabase,closeLocalDatabase} from './lib/local-db.mjs';"
-            "const p=process.argv[1];openLocalDatabase(p);closeLocalDatabase(p);"
+            "const {initializeAiReceptionistSchema}=await import('./lib/ai-receptionist/store.mjs');"
+            "const p=process.argv[1];initializeAiReceptionistSchema(openLocalDatabase(p));closeLocalDatabase(p);"
         )
         created = subprocess.run(
             ["node", "--input-type=module", "-e", node, str(self.source)],
