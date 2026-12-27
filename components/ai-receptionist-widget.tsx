@@ -6,7 +6,9 @@ export default function AiReceptionistWidget(){
  const [open,setOpen]=useState(false),[consent,setConsent]=useState(false),[conversationId,setConversationId]=useState<string|null>(null);
  const [messages,setMessages]=useState<Message[]>([{role:"assistant",content:"سلام. من دستیار تخصصی نعمتی اسپرت هستم. برای پوشاک ورزشی و رزمی، تولید سفارشی، خدمات چاپ، سفارش عمده و پیگیری درخواست‌ها راهنمایی‌ات می‌کنم. چه نیازی داری؟"}]);
  const [draft,setDraft]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[ticketOpen,setTicketOpen]=useState(false),[ticketResult,setTicketResult]=useState("");
- const [ticket,setTicket]=useState({customerName:"",contact:"",subject:"",description:"",category:"general"});\n const [enquiryOpen,setEnquiryOpen]=useState(false);\n const [enquiry,setEnquiry]=useState({name:"",phone:"",email:"",type:"apparel_custom",quantity:"1",details:""});
+ const [ticket,setTicket]=useState({customerName:"",contact:"",subject:"",description:"",category:"general"});
+ const [enquiryOpen,setEnquiryOpen]=useState(false);
+ const [enquiry,setEnquiry]=useState({name:"",phone:"",email:"",type:"apparel_custom",quantity:"1",details:""});
  async function sendMessage(event:FormEvent){
   event.preventDefault();const message=draft.trim();if(!message||busy)return;
   if(!consent){setError("برای ذخیره مکالمه و ادامه گفت‌وگو، ابتدا رضایت خود را تأیید کن.");return;}
