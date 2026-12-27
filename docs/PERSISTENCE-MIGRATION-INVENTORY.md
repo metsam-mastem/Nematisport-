@@ -1,7 +1,7 @@
 # Persistence Inventory and SQLite-to-PostgreSQL Mapping
 
 **Document ID:** NMS-DATA-MAP-001  
-**Status:** Source inventory; target migration not implemented  
+**Status:** Source inventory; PostgreSQL target schema, schema parity, snapshot audit and data preflight implemented; data import not implemented  
 **Baseline:** SQLite schema in lib/local-db.mjs  
 **Related:** ADR-DB-0001, issues #120 and #121
 
@@ -110,6 +110,9 @@ The migration must explicitly recreate and validate every required constraint. D
 - Source schema inventory: PASS (static source inspection only).
 - Live deployed SQLite schema and production row inventory: NOT RUN.
 - PostgreSQL provider/database provisioning: NOT RUN.
-- PostgreSQL schema migrations: NOT RUN.
-- Data export/import and reconciliation: NOT RUN.
-- Production cutover: BLOCKED pending provider, credential, backup and staging evidence.
+- PostgreSQL target schema and migration lifecycle: PASS in ephemeral PostgreSQL 15 CI; no production provider is connected.
+- SQLite/PostgreSQL schema parity: PASS in ephemeral PostgreSQL 15 CI.
+- Snapshot audit and migration preflight: PASS in CI against disposable fixtures; live production snapshot inspection remains NOT RUN.
+- Restartable import/backfill, checkpoints, quarantine and reconciliation: NOT RUN.
+- Production data export/import: NOT RUN.
+- Production cutover: BLOCKED pending provider, credentials, verified live snapshot, backup/restore and staging evidence.
