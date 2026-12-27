@@ -35,7 +35,7 @@ export default function AiReceptionistWidget(){
   event.preventDefault();if(!consent){setError("برای ثبت درخواست باید رضایت خود را تأیید کنی.");return;}
   setBusy(true);setError("");setTicketResult("");
   try{
-   const response=await fetch("/api/ai-receptionist/enquiries",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...enquiry,quantity:Number(enquiry.quantity),conversationId,consent:true})});
+   const response=await fetch("/api/ai-receptionist/enquiries",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({customer_name:enquiry.name,phone:enquiry.phone,email:enquiry.email,inquiry_type:enquiry.type,quantity:Number(enquiry.quantity),details:enquiry.details,conversationId,consent:true})});
    const data=await response.json();if(!response.ok)throw new Error(data.error??"enquiry_failed");
    setTicketResult("درخواست مشاوره/سفارش با شناسه "+data.inquiryId+" ثبت شد و برای بررسی به واحد مربوط ارجاع شد.");
    setEnquiry({name:"",phone:"",email:"",type:"apparel_custom",quantity:"1",details:""});
