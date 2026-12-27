@@ -17,7 +17,7 @@ The Android and Windows clients are separate native applications. They do not em
 ## 2. Network boundary
 
 - Both clients communicate only with the public HTTPS API.
-- HTTP is permitted only for loopback development endpoints.
+- Android requires HTTPS for all server endpoints. Windows permits HTTP only for loopback development endpoints.
 - The API base URL is user-configurable; the clients do not ship with a production domain assumption.
 - The first vertical slice checks `GET /api/health`.
 - Client requests use bounded timeouts and do not log credentials or response bodies.
