@@ -31,47 +31,33 @@ This is the remediation-register closure ratio only. It is not overall product c
 
 | PR | Change | Integration evidence |
 |---|---|---|
-| #117 | Protected read-only catalogue source review | MERGED; CI run 52149126795 PASS; security run 52149126924 PASS; commit aa2d6366170097a74183d8f474225f4aa6c2edca |
-| #116 | Project status and execution tracking | MERGED; CI run 52148968289 PASS; security run 52148968156 PASS; commit 6af7d70c7654bcce5ac4cb367ef40f47916212e7 |
-| #114 | Read-only commerce analytics dashboard | MERGED; CI run 52148249565 PASS; security run 52148249613 PASS; commit bdecefb19ae698d436fa929c79e3a844e5108632 |
-| #118 | Evidence-based catalogue approval evaluator | MERGED; CI run 52150106767 PASS including production image and container smoke; security run 52150106836 PASS; commit 264d7879bb112be9999f550cf8a357cc9ccfe3bc |
-| #122 | PostgreSQL migration architecture and SQLite inventory | MERGED; CI run 52151182900 PASS; security run 52151182837 PASS; commit 25bcb3d6a36efc152e49a562672f888aee8dbd68 |
-| #124 | PostgreSQL runtime configuration contract | MERGED; CI run 52151577184 PASS including Docker image and production container/database smoke; security run 52151577185 PASS; commit 0704f178ef522df3b8c7a615321d37d88cc44f46 |
-| #125 | PostgreSQL transaction lifecycle helper | MERGED; CI run 52151957836 PASS including Docker image and production container/database smoke; security run 52151957948 PASS; commit 91b0573bd2dc8f3f282ad323eb35832c1f2d3ef9 |
-| #119 | Project status refresh after verified integrations | MERGED; CI run 52150446000 PASS; security run 52150445961 PASS; commit 00a24858241fa1de453dcf83c6f70c0ea7805842 |
+| #114 | Read-only commerce analytics dashboard | MERGED; CI 52148249565 PASS; Security 52148249613 PASS; commit bdecefb19ae698d436fa929c79e3a844e5108632 |
+| #116 | Project status and execution tracking | MERGED; CI 52148968289 PASS; Security 52148968156 PASS; commit 6af7d70c7654bcce5ac4cb367ef40f47916212e7 |
+| #117 | Protected read-only catalogue source review | MERGED; CI 52149126795 PASS; Security 52149126924 PASS; commit aa2d6366170097a74183d8f474225f4aa6c2edca |
+| #118 | Evidence-based catalogue approval evaluator | MERGED; CI 52150106767 PASS; Security 52150106836 PASS; commit 264d7879bb112be9999f550cf8a357cc9ccfe3bc |
+| #119 | Project status refresh after verified integrations | MERGED; CI 52150446000 PASS; Security 52150445961 PASS; commit 00a24858241fa1de453dcf83c6f70c0ea7805842 |
+| #122 | PostgreSQL migration architecture and SQLite inventory | MERGED; CI 52151182900 PASS; Security 52151182837 PASS; commit 25bcb3d6a36efc152e49a562672f888aee8dbd68 |
+| #124 | PostgreSQL runtime configuration contract | MERGED; CI 52151577184 PASS; Security 52151577185 PASS; commit 0704f178ef522df3b8c7a615321d37d88cc44f46 |
+| #125 | PostgreSQL transaction lifecycle helper | MERGED; CI 52151957836 PASS; Security 52151957948 PASS; commit 91b0573bd2dc8f3f282ad323eb35832c1f2d3ef9 |
+| #127 | PostgreSQL driver and migration dependencies | MERGED; CI 52152950508 PASS; Security 52152950512 PASS; commit ef1d2fd82019f6f2217497f78969043775c6ffbd |
+| #128 | PostgreSQL pool lifecycle and metrics | MERGED; CI 52153043450 PASS; Security 52153043493 PASS; commit b59a6d57568c2e51470cff531cffee33d284f0ed |
+| #129 | Real PostgreSQL runtime and integration checks | MERGED; CI 52153582651 PASS; Security 52153582499 PASS; PostgreSQL 15 integration 52153582482 PASS; commit 8bf445431af42808cf674ac5ce4e0de05fc528f6 |
+| #130 | Project status refresh after PostgreSQL runtime integration | MERGED; CI 52153945619 PASS; Security 52153945612 PASS; commit 4f227d7d32cef6c5fe5ab51d9865ade453cf45f8 |
+| #131 | Initial PostgreSQL schema migration | MERGED; CI 52154607250 PASS; Security 52154607196 PASS; PostgreSQL 15 migration lifecycle 52154607205 PASS; commit 6948ef6ce7adb5f867b11824561661efecd0653d |
 
-### Active change
+### Current blockers
 
-| Item | Status | Evidence |
-|---|---|---|
-| PR #118 test-only RED | PASS as TDD evidence | CI run 52149946599 failed at test execution because the evaluator module was absent; this was the intended RED state |
-| PR #118 full CI | PASS | CI run 52150106767: tests, typecheck, lint, dependency audit, build, protected-route integration, Docker image build and production container/database smoke all passed |
-| PR #118 security | PASS | Security run 52150106836: dependency audit and CodeQL passed |
-| SEC-02 issue #83 | BLOCKED | Trusted production ingress, origin isolation and distributed client rate limiting are not verified |
-| Project control issue #115 | PASS | https://github.com/metsam-mastem/Nematisport-/issues/115 |
-
-PR #118 is merged and adds a pure evaluator, type declarations, ten acceptance tests and a catalogue approval contract. It does not persist approval decisions, add privileged approval APIs, mutate product data or publish products. Catalogue provenance and approval are therefore not complete.
+- SEC-02 issue #83: BLOCKED — trusted production ingress, origin isolation and distributed client rate limiting are not verified.
+- Project control issue #115: PASS — execution index and evidence log are active.
+- PostgreSQL production provider/database: NOT RUN — no provider selected or provisioned.
+- SQLite data export/import: NOT RUN — no live database snapshot inspected or moved.
+- Business repository cutover: NOT RUN — all customer/admin routes still use SQLite.
 
 ### PostgreSQL runtime and schema integration
 
-| Item | Status | Evidence |
-|---|---|---|
-| PR #127 — pinned driver/migration dependencies | PASS | CI 52152950508 and Security 52152950512 PASS; package-lock generated and audited |
-| PR #128 — process-scoped pool lifecycle | PASS | CI 52153043450 and Security 52153043493 PASS |
-| PR #129 — actual pg.Pool runtime | PASS | CI 52153582651 and Security 52153582499 PASS |
-| PostgreSQL 15 service integration | PASS | Run 52153582482: actual connection, transaction commit, forced rollback, pool stats; output confirms PostgreSQL major 15, one idle connection and zero waiters |
-| PostgreSQL schema migrations | PASS in ephemeral CI | PR #131 creates all ten target tables; up/idempotent up/down/absence/reapply and constraints pass in PostgreSQL 15 CI; no production DB migration performed |
-| Business repository cutover | NOT RUN | All existing routes still use SQLite |
+PRs #127–#131 establish the PostgreSQL runtime and an empty-target schema. The ephemeral PostgreSQL 15 workflow verifies real connection, transaction commit/rollback, pool metrics, ten tables, type mappings, unique/idempotency constraints, foreign-key delete actions, indexes, JSONB validation, migration up/idempotent up/down/absence/reapply.
 
-PR #129 and #131 are merged. The actual PostgreSQL driver, runtime and ten-table target schema now connect and migrate successfully in an ephemeral CI service only. No hosted database, provider credentials, live SQLite import or production persistence switch exists.
-
-### Active database transaction implementation
-
-| Item | Status | Evidence |
-|---|---|---|
-| PR #125 test-only RED | PASS as TDD evidence | CI run 52151866892 failed at test import because the transaction helper module was absent; expected RED state |
-| PR #125 full CI | PASS | CI run 52151957836: tests, typecheck, lint, dependency audit, build, protected-route integration, Docker image build and production container/database smoke all passed |
-| PR #125 Security | PASS | Security run 52151957948: dependency advisory audit and CodeQL passed |
+Schema migration status is PASS in CI only. No live SQLite records have been imported; no customer or admin route has been switched; no production provider or credential has been selected.
 
 ### Current database migration decision
 
