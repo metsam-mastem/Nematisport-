@@ -1,10 +1,10 @@
 # Project Status and Execution Control — Nematisport
 
 **Document ID:** NMS-STATUS-001  
-**Version:** 1.4.0  
+**Version:** 1.5.0  
 **As of:** 2026-12-27  
 **Control issue:** https://github.com/metsam-mastem/Nematisport-/issues/115  
-**Baseline:** main @ 0704f178ef522df3b8c7a615321d37d88cc44f46
+**Baseline:** main @ 91b0573bd2dc8f3f282ad323eb35832c1f2d3ef9
 
 ## 1. Status summary
 
@@ -37,6 +37,7 @@ This is the remediation-register closure ratio only. It is not overall product c
 | #118 | Evidence-based catalogue approval evaluator | MERGED; CI run 52150106767 PASS including production image and container smoke; security run 52150106836 PASS; commit 264d7879bb112be9999f550cf8a357cc9ccfe3bc |
 | #122 | PostgreSQL migration architecture and SQLite inventory | MERGED; CI run 52151182900 PASS; security run 52151182837 PASS; commit 25bcb3d6a36efc152e49a562672f888aee8dbd68 |
 | #124 | PostgreSQL runtime configuration contract | MERGED; CI run 52151577184 PASS including Docker image and production container/database smoke; security run 52151577185 PASS; commit 0704f178ef522df3b8c7a615321d37d88cc44f46 |
+| #125 | PostgreSQL transaction lifecycle helper | MERGED; CI run 52151957836 PASS including Docker image and production container/database smoke; security run 52151957948 PASS; commit 91b0573bd2dc8f3f282ad323eb35832c1f2d3ef9 |
 | #119 | Project status refresh after verified integrations | MERGED; CI run 52150446000 PASS; security run 52150445961 PASS; commit 00a24858241fa1de453dcf83c6f70c0ea7805842 |
 
 ### Active change
@@ -55,8 +56,8 @@ PR #118 is merged and adds a pure evaluator, type declarations, ten acceptance t
 
 | Item | Status | Evidence |
 |---|---|---|
-| PR #125 — PostgreSQL transaction lifecycle helper | OPEN / DRAFT; tests and typecheck/lint/audit/build/route integration PASS; Docker image build and container smoke in progress at revision | https://github.com/metsam-mastem/Nematisport-/pull/125 |
 | PR #125 test-only RED | PASS as TDD evidence | CI run 52151866892 failed at test import because the transaction helper module was absent; expected RED state |
+| PR #125 full CI | PASS | CI run 52151957836: tests, typecheck, lint, dependency audit, build, protected-route integration, Docker image build and production container/database smoke all passed |
 | PR #125 Security | PASS | Security run 52151957948: dependency advisory audit and CodeQL passed |
 
 ### Current database migration decision
@@ -64,6 +65,7 @@ PR #118 is merged and adds a pure evaluator, type declarations, ten acceptance t
 - ADR-DB-0001 selects `pg` + `node-pg-migrate`, direct parameterized SQL, bounded process-local connection pools and a separate migration job; this is an implementation decision, not a provider selection: `docs/adr/ADR-DB-0001-postgresql-driver-and-migration-strategy.md`.
 - `docs/PERSISTENCE-MIGRATION-INVENTORY.md` maps the ten SQLite tables, constraints, indexes, type conversions and migration risks. Static source inventory is PASS; live database inventory and data migration remain NOT RUN.
 - PR #124 added `lib/postgres-config.mjs` and 12 tests: strict PostgreSQL URL/TLS/production-credential validation and bounded pool/timeouts. It does not create a connection or add the `pg` dependency.
+- PR #125 added `lib/postgres-transaction.mjs` and eight tests: same-client transaction boundaries, rollback, failure aggregation and release. It is not yet connected to a live PostgreSQL pool.
 - Official references reviewed: node-postgres pooling and transaction contracts; node-pg-migrate advisory lock/dry-run/transaction behavior; PostgreSQL constraint validation and concurrent index build guidance.
 
 ### Provider cost research (2026-12-27)
@@ -83,7 +85,7 @@ Statuses are restricted to PASS, FAIL, NOT RUN and BLOCKED. PASS requires linked
 
 | ID | Workstream | Status | Exit condition |
 |---|---|---|---|
-| WS-00 | Repository stabilization and PR reconciliation | PASS | PRs #114, #116, #117, #118, #119, #122 and #124 integrated with successful CI/security evidence |
+| WS-00 | Repository stabilization and PR reconciliation | PASS | PRs #114, #116, #117, #118, #119, #122, #124 and #125 integrated with successful CI/security evidence |
 | WS-01 | Hosting topology, ingress, durable storage and recovery | BLOCKED | Select production runtime; verify ingress, origin isolation, hosted PostgreSQL, backup and restore |
 | WS-02 | Catalogue provenance and approval | NOT RUN | Persist provenance and append-only approvals; enforce admin authorization; verify publish gate end to end |
 | WS-03 | Identity, MFA/recovery and scoped authorization | BLOCKED | Complete API authorization inventory, MFA/recovery policy and live OIDC staging |
@@ -120,16 +122,15 @@ Critical path: repository baseline → ingress/persistence and catalogue approva
 
 ## 5. Next execution queue
 
-1. Complete PR #125 transaction wrapper CI/container checks; integrate only after all gates pass.
-2. Add the pinned `pg` driver and stable `node-pg-migrate` dependencies with a reproducible lockfile; add PostgreSQL service CI and real repository integration tests.
-3. Select and verify production ingress and origin isolation before changing client-IP trust or distributed rate limiting.
-4. Establish hosted PostgreSQL and migration/rollback conventions before adding authoritative multi-user approval, inventory and order records.
-5. Persist catalogue provenance and append-only approval decisions; expose only server-authorized approval and publication operations.
-6. Implement CRM and versioned quotation lifecycle before full order reservation.
-7. Implement transactional reservation, expiry, cancellation and release before enabling payments.
-8. Implement BOM, work orders, routing and QC before claiming production lead-time or defect KPIs.
-9. Expand analytics only when authoritative source data, retention rules and role scopes exist.
-10. Complete restore, E2E, accessibility, performance, privacy/legal review and rollback rehearsal before commercial release.
+1. Add the pinned `pg` driver and stable `node-pg-migrate` dependencies with a reproducible lockfile; add PostgreSQL service CI and real repository integration tests.
+2. Select and verify production ingress and origin isolation before changing client-IP trust or distributed rate limiting.
+3. Establish hosted PostgreSQL and migration/rollback conventions before adding authoritative multi-user approval, inventory and order records.
+4. Persist catalogue provenance and append-only approval decisions; expose only server-authorized approval and publication operations.
+5. Implement CRM and versioned quotation lifecycle before full order reservation.
+6. Implement transactional reservation, expiry, cancellation and release before enabling payments.
+7. Implement BOM, work orders, routing and QC before claiming production lead-time or defect KPIs.
+8. Expand analytics only when authoritative source data, retention rules and role scopes exist.
+9. Complete restore, E2E, accessibility, performance, privacy/legal review and rollback rehearsal before commercial release.
 
 ## 6. Research and reusable engineering patterns
 
