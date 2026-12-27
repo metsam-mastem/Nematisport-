@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { ArrowLeft, Check, Layers3, Search, Sparkles } from "lucide-react";
 
 type TemplateCategory = "apparel" | "print" | "motion";
@@ -84,7 +85,7 @@ export default function VisualTemplateGallery() {
   return (
     <main className="ns-template-page" dir="rtl" lang="fa-IR">
       <header className="ns-template-header">
-        <a className="ns-template-brand" href="/">NEMATI<span>SPORT</span></a>
+        <Link className="ns-template-brand" href="/">NEMATI<span>SPORT</span></Link>
         <span className="ns-template-context"><Layers3 size={15} /> استودیوی قالب‌های بصری</span>
       </header>
 
@@ -152,7 +153,7 @@ export default function VisualTemplateGallery() {
             {selected.workflow.map((step, index) => <div key={step}><span>0{index + 1}</span>{step}</div>)}
           </div>
           <div className="ns-template-select" role="status">قالب انتخاب شده است <Check size={16} /></div>
-          <a className="ns-template-back" href="/">بازگشت به وب‌سایت <ArrowLeft size={15} /></a>
+          <Link className="ns-template-back" href="/">بازگشت به وب‌سایت <ArrowLeft size={15} /></Link>
         </aside>
       </section>
       <footer className="ns-template-footer"><span>NEMATISPORT / VISUAL TEMPLATE SYSTEM</span><span>FA / RTL · MOBILE FIRST</span></footer>
