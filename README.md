@@ -9,7 +9,7 @@ Persian-first bilingual commerce and operations platform for sports/combat appar
 - Installable web experience; a native Android application is a separate future deliverable.
 - Deployment target: managed Node.js hosting with persistent storage and controlled ingress.
 
-## Core workflows
+## AI customer operations\n- Persian-first Nematisport receptionist for sportswear, combat apparel, custom production, printing, wholesale and customer support.\n- Admin-controlled knowledge imports with provenance, review and publication.\n- Consent-aware conversations, order enquiries, support tickets and operational reporting.\n- See [AI Receptionist Architecture](docs/AI-RECEPTIONIST-ARCHITECTURE.md) for configuration, provider selection and release gates.\n\n## Core workflows
 - Product and variant catalogue with provenance.
 - Customer enquiries and quotation requests.
 - Purchase-request checkout; public checkout does not reserve or decrement stock.
