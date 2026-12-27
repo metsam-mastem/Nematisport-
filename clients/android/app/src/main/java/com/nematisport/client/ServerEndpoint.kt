@@ -9,8 +9,7 @@ object ServerEndpoint {
         return try {
             val uri = URI(raw)
             val host = uri.host ?: return null
-            val local = host == "localhost" || host == "127.0.0.1" || host == "::1"
-            if (uri.scheme != "https" && !(uri.scheme == "http" && local)) return null
+            if (uri.scheme != "https") return null
             if (uri.rawUserInfo != null || uri.query != null || uri.fragment != null) return null
             if (uri.path.isNotEmpty() && uri.path != "/") return null
             uri.scheme + "://" + uri.rawAuthority
