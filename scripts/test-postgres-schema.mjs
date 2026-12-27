@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { getPostgresPool, closePostgresPool } from "../lib/postgres-runtime.mjs";
 import { withPostgresTransaction } from "../lib/postgres-transaction.mjs";
+import { listActiveProductsPostgres } from "../lib/catalog-repository.mjs";
 
 const runtime = {};
 const pool = getPostgresPool({ runtime, onIdleError: () => {} });
@@ -68,6 +69,24 @@ try {
         "INSERT INTO product_variants(id,product_id,sku,price_toman,stock_quantity,is_active) VALUES($1,$2,$3,$4,$5,$6)",
         [variantId, productId, "SKU-" + variantId, 100000, 5, true]
       );
+      const inactiveVariantId = randomUUID();
+      await client.query(
+        "INSERT INTO product_variants(id,product_id,sku,price_toman,stock_quantity,is_active) VALUES($1,$2,$3,$4,$5,$6)",
+        [inactiveVariantId, productId, "INACTIVE-" + inactiveVariantId, 200000, 9, false]
+      );
+      await client.query("UPDATE products SET status='active' WHERE id=$1", [productId]);
+      const catalogProducts = await listActiveProductsPostgres(client);
+      assert.equal(catalogProducts.length, 1);
+      assert.equal(catalogProducts[0].id, productId);
+      assert.deepEqual(catalogProducts[0].product_variants, [{
+        id: variantId,
+        sku: "SKU-" + variantId,
+        size: null,
+        color: null,
+        price_toman: 100000,
+        stock_quantity: 5
+      }]);
+      await client.query("UPDATE products SET status='draft' WHERE id=$1", [productId]);
       await expectConstraint(
         client,
         "INSERT INTO product_variants(id,product_id,sku,price_toman,stock_quantity,is_active) VALUES($1,$2,$3,$4,$5,$6)",
@@ -147,6 +166,7 @@ try {
       await expectConstraint(client, "DELETE FROM cart_checkout_requests WHERE id=$1", [requestId], "23503");
 
       await client.query("DELETE FROM product_variants WHERE id=$1", [variantId]);
+      await client.query("DELETE FROM product_variants WHERE id=$1", [inactiveVariantId]);
       const nulledReferences = await client.query(
         "SELECT (SELECT variant_id FROM commerce_order_items WHERE order_id=$1 LIMIT 1) AS order_variant_id, (SELECT variant_id FROM cart_checkout_request_items WHERE request_id=$2 LIMIT 1) AS request_variant_id",
         [orderId, requestId]
@@ -184,6 +204,7 @@ try {
     process.stdout.write(JSON.stringify({
       status: "PASS",
       schemaTables: tableNames.length,
+      cataloguePostgresProjection: "PASS",
       linePosition: "PASS",
       typeMapping: "PASS",
       foreignKeyConstraint: "PASS",
