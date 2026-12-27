@@ -85,4 +85,3 @@ jobs:
           npm run test:postgres-schema
       - name: Run PostgreSQL runtime and transaction integration
         run: npm run test:postgres
-}
