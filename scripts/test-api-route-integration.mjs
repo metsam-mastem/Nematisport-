@@ -76,6 +76,7 @@ function seedIdentityFixtures(filename) {
 
   closeLocalDatabase(filename);
   return {
+    adminToken: adminSession.token,
     customerToken: customerSession.token,
     managerToken: managerSession.token,
     otherManagerToken: otherManagerSession.token,
@@ -128,6 +129,42 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
   assert.equal(ready, true, `Next.js server did not become ready. Output:\n${serverOutput}`);
 
   const cookie = (token) => ({ cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` });
+
+  await t.test("AI receptionist admin APIs reject anonymous and manager sessions", async () => {
+    const endpoints = [
+      "/api/admin/ai-receptionist/knowledge",
+      "/api/admin/ai-receptionist/tickets",
+      "/api/admin/ai-receptionist/metrics",
+      "/api/admin/ai-receptionist/conversations",
+    ];
+    for (const path of endpoints) {
+      const anonymous = await fetch(baseUrl + path);
+      assert.equal(anonymous.status, 401, path + " must reject anonymous access");
+      const manager = await fetch(baseUrl + path, { headers: cookie(fixtures.managerToken) });
+      assert.equal(manager.status, 403, path + " must reject non-admin access");
+      const admin = await fetch(baseUrl + path, { headers: cookie(fixtures.adminToken) });
+      assert.equal(admin.status, 200, path + " must allow an authorized administrator");
+      assert.equal(admin.headers.get("cache-control"), "no-store");
+    }
+  });
+
+  await t.test("public AI ticket and enquiry endpoints require explicit consent", async () => {
+    const ticket = await fetch(baseUrl + "/api/ai-receptionist/tickets", {
+      method: "POST",
+      headers: { origin: baseUrl, "content-type": "application/json" },
+      body: JSON.stringify({ customerName: "Integration Visitor", contact: "test@example.com", subject: "Support request", description: "Please review this test support request.", category: "general", consent: false }),
+    });
+    assert.equal(ticket.status, 422);
+    assert.deepEqual(await ticket.json(), { error: "ticket_consent_required" });
+
+    const enquiry = await fetch(baseUrl + "/api/ai-receptionist/enquiries", {
+      method: "POST",
+      headers: { origin: baseUrl, "content-type": "application/json" },
+      body: JSON.stringify({ name: "Integration Visitor", phone: "09120000000", type: "apparel_custom", quantity: 1, details: "Disposable enquiry integration fixture", consent: false }),
+    });
+    assert.equal(enquiry.status, 428);
+    assert.deepEqual(await enquiry.json(), { error: "enquiry_consent_required" });
+  });
 
   await t.test("customer orders route rejects anonymous callers", async () => {
     const response = await fetch(`${baseUrl}/api/account/orders`);
