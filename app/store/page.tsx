@@ -2,7 +2,7 @@ import Link from "next/link";
 import mediaCatalog from "@/data/catalog/telegram-media-manifest.json";
 import StoreCatalog from "@/components/store-catalog";
 import AddToCartButton from "@/components/add-to-cart-button";
-import { listActiveProducts } from "@/lib/local-db.mjs";
+import { readStoreProducts } from "@/lib/store-persistence.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,17 +10,16 @@ type Variant = { id: string; sku: string; size: string | null; color: string | n
 type Product = { id: string; slug: string; name_fa: string; name_en: string; description_fa: string | null; category: string; product_variants: Variant[] };
 
 export default async function StorePage() {
-  let products: Product[] = [];
-  try { products = listActiveProducts() as Product[]; } catch { products = []; }
+  const products = await readStoreProducts() as Product[];
   return (
     <main className="catalog-page" dir="rtl">
       <div className="catalog-wrap">
         <Link href="/" className="catalog-back">← بازگشت به صفحه اصلی</Link>
-        <p className="catalog-eyebrow">NEMATISPORT / STORE / LOCAL</p>
+        <p className="catalog-eyebrow">NEMATISPORT / STORE / DATABASE</p>
         <h1>فروشگاه پوشاک ورزشی و رزمی</h1>
-        <p className="catalog-lead">کاتالوگ محلی محصولات تأییدشده. فقط گزینه‌های فعال و دارای موجودی امکان ثبت درخواست خرید دارند.</p>
+        <p className="catalog-lead">کاتالوگ محصولات تأییدشده. فقط گزینه‌های فعال و دارای موجودی امکان ثبت درخواست خرید دارند.</p>
         {products.length > 0 && <section className="verified-products">
-          <h2>محصولات فعال ثبت‌شده در سامانه محلی</h2>
+          <h2>محصولات فعال ثبت‌شده در سامانه</h2>
           <div className="catalog-products">
             {products.map((product) => <article className="catalog-product" key={product.id}>
               <div className="catalog-product-image catalog-product-placeholder" aria-hidden="true" />
