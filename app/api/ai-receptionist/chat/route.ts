@@ -40,10 +40,10 @@ export async function POST(request:Request){
   const history=listConversationMessages(db,conversation.id,8).map(item=>({role:item.role==="assistant"?"assistant" as const:"user" as const,content:item.content.slice(-4000)}));
   const result=await generateAiReply({messages:[{role:"system",content:buildAgentSystemPrompt({knowledge,intent})},...history]});
   appendConversationMessage(db,{conversationId:conversation.id,role:"assistant",content:result.text,sourceIds:[...new Set(knowledge.map(item=>item.source_id))]});
-  return withVisitorCookie(NextResponse.json({conversationId:conversation.id,reply:result.text,intent,sources:knowledge.map(item=>({id:item.source_id,title:item.title})),model:result.model},{headers:{"Cache-Control":"no-store"}}),token);
+  return withVisitorCookie(NextResponse.json({conversationId:conversation.id,reply:result.text,intent,sources:knowledge.map(item=>({id:item.source_id,title:item.title})),model:result.model},{headers:{"Cache-Control":"no-store"}}),token!);
  }catch(error){
   const code=error instanceof Error?error.message:"ai_receptionist_unavailable";
   const status=code==="ai_provider_not_configured"?503:code.startsWith("ai_provider_http_")?502:503;
-  return withVisitorCookie(NextResponse.json({error:code==="ai_provider_not_configured"?code:"ai_receptionist_unavailable",conversationId:activeConversationId},{status,headers:{"Cache-Control":"no-store"}}),token);
+  return withVisitorCookie(NextResponse.json({error:code==="ai_provider_not_configured"?code:"ai_receptionist_unavailable",conversationId:activeConversationId},{status,headers:{"Cache-Control":"no-store"}}),token!);
  }
 }
