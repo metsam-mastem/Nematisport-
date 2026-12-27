@@ -132,7 +132,7 @@ Retention periods, customer-facing privacy notice, data export/deletion workflow
 
 The admin metrics endpoint reports authoritative database counts for conversations, messages, tickets, open tickets, knowledge sources and approved knowledge sources. Ticket status changes and knowledge approvals are auditable through their event/provenance records.
 
-The current report is an operational snapshot, not a revenue report, conversion attribution model or performance benchmark. Response-quality scoring, unanswered-question analysis, daily digests and scheduled notifications are later increments.
+The current report includes recent conversation summaries, linked enquiry/ticket counts, and authoritative database counts. It is an operational snapshot, not a revenue report, conversion attribution model or performance benchmark. Response-quality scoring, unanswered-question analysis, daily digests and scheduled notifications are later increments.
 
 ## 9. Verification
 
@@ -154,7 +154,7 @@ Do not mark PASS until exact-head GitHub Actions results are inspected. Local fo
 
 ## 10. Research references
 
-- Vercel AI SDK documentation: https://ai-sdk.dev/docs/introduction — evaluated as a TypeScript model/tool/streaming abstraction; not added as a dependency in this first increment.
+- Qwen3.5 Ollama model page: https://ollama.com/library/qwen3.5 — lists the 4B tag, download range and 256K context window; model-family capability claims still require testing on the 4B variant.\n- IbnSina model README: https://github.com/ibnsina-llm/ibnsina — the 3B Persian-first model is Apache-2.0, but its authors explicitly warn against using it for advice or knowledge-question answering.\n- Vercel AI SDK documentation: https://ai-sdk.dev/docs/introduction — evaluated as a TypeScript model/tool/streaming abstraction; not added as a dependency in this first increment.
 - OWASP RAG Security Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html — provenance, document approval, poisoning and retrieval pipeline controls.
 - OWASP LLM Prompt Injection Prevention: https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html — untrusted input and retrieved context boundaries.
 - SQLite FTS5: https://www.sqlite.org/fts5.html — candidate future lexical index if the measured corpus outgrows the current bounded LIKE retrieval.
