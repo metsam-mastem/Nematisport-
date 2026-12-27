@@ -5,6 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 command -v docker >/dev/null 2>&1 || { echo "ERROR: Docker is required." >&2; exit 1; }
 docker compose version >/dev/null 2>&1 || { echo "ERROR: Docker Compose v2 is required." >&2; exit 1; }
+command -v curl >/dev/null 2>&1 || { echo "ERROR: curl is required for health verification." >&2; exit 1; }
 docker inspect nematisport-web >/dev/null 2>&1 || { echo "ERROR: No existing Nematisport container; use install.sh for first installation." >&2; exit 1; }
 
 bash deploy/server/backup.sh
