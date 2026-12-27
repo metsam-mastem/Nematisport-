@@ -85,7 +85,7 @@ async function postgresInventory(client, source) {
     ),
     client.query(
       `SELECT t.relname AS table_name,i.relname AS index_name,ix.indisunique AS is_unique,
-        array_agg(a.attname ORDER BY key_column.ordinality) AS columns
+        array_agg(a.attname::text ORDER BY key_column.ordinality) AS columns
        FROM pg_class t
        JOIN pg_namespace n ON n.oid=t.relnamespace
        JOIN pg_index ix ON ix.indrelid=t.oid
