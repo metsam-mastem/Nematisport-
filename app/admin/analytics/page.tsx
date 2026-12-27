@@ -62,7 +62,7 @@ export default async function AdminAnalyticsPage() {
       <StatusList title="وضعیت سفارش‌ها" items={data.orders.byStatus}/>
       <StatusList title="وضعیت درخواست‌های خرید" items={data.purchaseRequests.byStatus}/>
       <StatusList title="وضعیت استعلام‌ها" items={data.inquiries.byStatus}/>
-      <StatusList title="وضعیت عملیات تولید" items={data.production.byStatus}/>
+      <StatusList title="تغییر وضعیت تولید در بازه" items={data.production.byStatus}/>
     </section>
     <section className="mt-3 rounded-2xl border border-white/10 bg-black/20 p-5">
       <h2 className="mb-3 text-sm font-semibold">وضعیت تراکنش‌های ثبت‌شده</h2>
