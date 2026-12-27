@@ -7,8 +7,10 @@ on:
       - "lib/postgres-*.mjs"
       - "lib/postgres-*.d.mts"
       - "lib/store-persistence.*"
+      - "lib/persistence-schema-parity.*"
       - "scripts/test-postgres-runtime.mjs"
       - "scripts/test-postgres-schema.mjs"
+      - "scripts/test-persistence-schema-parity.mjs"
       - "app/store/**"
       - "app/en/store/**"
       - "package.json"
@@ -22,8 +24,10 @@ on:
       - "lib/postgres-*.mjs"
       - "lib/postgres-*.d.mts"
       - "lib/store-persistence.*"
+      - "lib/persistence-schema-parity.*"
       - "scripts/test-postgres-runtime.mjs"
       - "scripts/test-postgres-schema.mjs"
+      - "scripts/test-persistence-schema-parity.mjs"
       - "app/store/**"
       - "app/en/store/**"
       - "package.json"
@@ -71,6 +75,8 @@ jobs:
         run: npm run db:migrate -- up
       - name: Verify schema constraints and types
         run: npm run test:postgres-schema
+      - name: Verify SQLite/PostgreSQL schema parity
+        run: npm run test:postgres-schema-parity
       - name: Verify migration rollback and reapply
         run: |
           npm run db:migrate -- down
