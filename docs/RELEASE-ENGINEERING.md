@@ -17,8 +17,8 @@ Required evidence states: PASS, FAIL, NOT RUN, BLOCKED. A missing run or provide
 | Server installation | Complete source + Docker + Compose + install/update/backup scripts | Server installation bundle | IMPLEMENTED in repository; release artifact publication pending |
 | Source | Immutable source archive | Git archive | IMPLEMENTED in existing release workflow |
 | SBOM | CycloneDX JSON | npm SBOM | IMPLEMENTED in existing release workflow |
-| Android | Signed APK (and optional AAB) | Native Android client build | NOT RUN; native client implementation/signing required |
-| Windows | Signed EXE/MSI installer | Desktop client build | NOT RUN; desktop client implementation/signing required |
+| Android | APK + AAB | Kotlin / Jetpack Compose / Gradle | Build configured; unsigned artifacts; signing and device verification pending |
+| Windows | Self-contained EXE bundle (ZIP) | .NET 8 WPF / win-x64 | Build configured; unsigned artifacts; Authenticode and MSI pending |
 
 ## 3. Server package design
 
