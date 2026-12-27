@@ -48,7 +48,7 @@ The current route is a template-selection and preview interface only. It does no
 - Default storefront mesh: 144 × 144 cells, 21,025 vertices and 41,472 indexed triangles.
 - Vertex positions, normals and UV coordinates use typed arrays; indices use 16-bit integers.
 - Renderer uses native WebGL2; no Three.js dependency is introduced.
-- The component is dynamically imported with server-side rendering disabled.
+- The component is dynamically imported only inside the 3D template preview, with server-side rendering disabled. The main storefront landing bundle remains unchanged.
 - Rendering is deferred until the canvas approaches the viewport.
 - Device pixel ratio is capped at 1.25; animation pauses outside the viewport.
 - Reduced-motion mode renders a static frame; Save-Data and unsupported browser paths use the existing visual fallback.
