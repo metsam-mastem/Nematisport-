@@ -133,9 +133,11 @@ jobs:
           New-Item -ItemType Directory -Force release-artifacts | Out-Null
           $version = if ($env:GITHUB_REF_NAME -like 'v*') { $env:GITHUB_REF_NAME.Substring(1) } else { "0.2.0-ci.$env:GITHUB_RUN_NUMBER" }
           $archive = "release-artifacts/nematisport-windows-$version-win-x64.zip"
+          $executable = "release-artifacts/nematisport-windows-$version-win-x64.exe"
+          Copy-Item clients/windows/publish/Nematisport.exe $executable
           Compress-Archive -Path clients/windows/publish/* -DestinationPath $archive
-          Get-FileHash $archive -Algorithm SHA256 |
-            ForEach-Object { "$($_.Hash.ToLower())  $([System.IO.Path]::GetFileName($archive))" } |
+          Get-FileHash @($archive, $executable) -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $([System.IO.Path]::GetFileName($_.Path))" } |
             Set-Content release-artifacts/SHA256SUMS
       - name: Upload Windows release package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
