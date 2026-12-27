@@ -23,14 +23,14 @@ export async function POST(request:Request){
  const db=openLocalDatabase();initializeAiReceptionistSchema(db);
  let activeConversationId:string|null=null;
  try{
-  if(!consumeRateLimit("ai_receptionist_chat",visitorHash,24,900000))return withVisitorCookie(NextResponse.json({error:"rate_limit_exceeded"},{status:429}),token);
+  if(!consumeRateLimit("ai_receptionist_chat",visitorHash!,24,900000))return withVisitorCookie(NextResponse.json({error:"rate_limit_exceeded"},{status:429}),token!);
   const session=await getCurrentIdentitySession();let conversation:{id:string}|null=null;
   if(typeof input.conversationId==="string"&&input.conversationId.length<=80){
-   conversation=getConversation(db,input.conversationId,visitorHash);
+   conversation=getConversation(db,input.conversationId,visitorHash!);
    if(!conversation)return withVisitorCookie(NextResponse.json({error:"conversation_not_found"},{status:404}),token);
   }else{
    if(input.consent!==true)return withVisitorCookie(NextResponse.json({error:"conversation_consent_required"},{status:428}),token);
-   conversation=createConversation(db,{visitorKeyHash:visitorHash,customerUserId:session?.sub??null,language:input.language==="en"?"en":"fa",consent:true});
+   conversation=createConversation(db,{visitorKeyHash:visitorHash!,customerUserId:session?.sub??null,language:input.language==="en"?"en":"fa",consent:true});
   }
   activeConversationId=conversation.id;
   appendConversationMessage(db,{conversationId:conversation.id,role:"visitor",content:message});
