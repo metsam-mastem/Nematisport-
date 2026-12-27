@@ -82,6 +82,16 @@ Schema migration status is PASS in CI only. No live SQLite records have been imp
 
 Official references: https://neon.com/docs/introduction/plans ; https://supabase.com/pricing ; https://supabase.com/docs/guides/platform/manage-your-usage/compute ; https://docs.railway.com/pricing/plans ; https://docs.railway.com/volumes/backups ; https://www.hetzner.com/European-cloud/ . No provider is selected. Free tiers are development/staging candidates only until their backup, pause, availability and recovery limits are acceptable.
 
+## 2A. AI receptionist implementation branch — 2026-12-28
+
+- Branch: `feat/nematisport-ai-receptionist-v1`
+- Scope: domain-specific public chat, repository-derived knowledge seed, admin knowledge approval, consent-aware conversations, support tickets, ticket status history and admin metrics.
+- Persistence: seven additive AI tables are included in SQLite initialization and a versioned PostgreSQL migration; no provider selection or production database cutover is performed.
+- Model runtime: provider-neutral OpenAI-compatible endpoint adapter; live generation remains BLOCKED until deployment secrets and a verified model endpoint are configured.
+- Knowledge import: TXT/MD/CSV/JSON/HTML text files and pasted content; PDF/DOCX extraction and URL crawling are NOT RUN.
+- Verification: focused implementation tests are present; exact-head GitHub Actions, typecheck, lint, build, route integration, PostgreSQL migration and parity results remain NOT RUN pending PR checks.
+- Production readiness: NOT RUN. The admin report is an operational count snapshot, not a revenue or conversion report.
+
 ## 3. Workstream status
 
 Statuses are restricted to PASS, FAIL, NOT RUN and BLOCKED. PASS requires linked acceptance evidence, not code presence alone.
