@@ -1,0 +1,59 @@
+name: PostgreSQL integration
+
+on:
+  pull_request:
+    paths:
+      - "lib/postgres-*.mjs"
+      - "lib/postgres-*.d.mts"
+      - "scripts/test-postgres-runtime.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/postgres-integration.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "lib/postgres-*.mjs"
+      - "lib/postgres-*.d.mts"
+      - "scripts/test-postgres-runtime.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/postgres-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-runtime:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: nematisport
+          POSTGRES_USER: nematisport
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nematisport -d nematisport"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://nematisport:postgres@127.0.0.1:5432/nematisport
+      PG_SSL_MODE: disable
+      PG_POOL_MAX: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run PostgreSQL runtime and transaction integration
+        run: npm run test:postgres
