@@ -2,7 +2,7 @@
 
 - Component ID: NMS-AI-RECEPTIONIST
 - Version: 1.0.0
-- Status: implementation branch; CI and deployment verification pending
+- Status: merged to main via PR #151; exact-head and post-merge CI PASS; production activation pending
 - Scope: public website reception, customer discovery, knowledge retrieval, support tickets and admin reporting
 
 ## 1. Product-specific role
