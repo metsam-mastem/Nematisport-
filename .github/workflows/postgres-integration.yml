@@ -5,6 +5,12 @@ on:
     paths:
       - "migrations/**"
       - "lib/postgres-*.mjs"
+      - "lib/store-persistence.*"
+      - "app/store/**"
+      - "app/en/store/**"
+      - "lib/store-persistence.*"
+      - "app/store/**"
+      - "app/en/store/**"
       - "lib/postgres-*.d.mts"
       - "scripts/test-postgres-runtime.mjs"
       - "package.json"
