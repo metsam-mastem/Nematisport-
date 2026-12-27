@@ -7,6 +7,8 @@ import "../styles/design-tokens.css";
 import "./globals.css";
 import "../styles/ui-primitives.css";
 import "../styles/storefront-editorial.css";
+import "../styles/high-poly-fabric-mesh.css";
+import "../styles/visual-template-gallery.css";
 import PwaRegister from "@/components/pwa-register";
 import DocumentLocale from "@/components/document-locale";
 import CartChrome from "@/components/cart-chrome";
