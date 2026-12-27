@@ -17,7 +17,14 @@ const tableNames = [
   "rate_limits",
   "audit_events",
   "cart_checkout_requests",
-  "cart_checkout_request_items"
+  "cart_checkout_request_items",
+  "ai_knowledge_sources",
+  "ai_knowledge_chunks",
+  "ai_conversations",
+  "ai_messages",
+  "ai_tickets",
+  "ai_ticket_events",
+  "ai_agent_feedback"
 ];
 
 async function expectConstraint(client, sql, values, code) {
@@ -190,17 +197,24 @@ try {
         "commerce_orders_owner_idx",
         "cart_requests_owner_idx",
         "cart_request_items_scope_idx",
-        "commerce_order_items_scope_idx"
+        "commerce_order_items_scope_idx",
+        "ai_knowledge_sources_status_idx",
+        "ai_knowledge_chunks_source_idx",
+        "ai_conversations_owner_idx",
+        "ai_messages_conversation_idx",
+        "ai_tickets_queue_idx",
+        "ai_tickets_owner_idx",
+        "ai_ticket_events_ticket_idx"
       ]]
     );
-    assert.equal(indexNames.rows.length, 7);
+    assert.equal(indexNames.rows.length, 14);
     const rateLimitPrimaryKey = await pool.query(
       "SELECT contype FROM pg_constraint WHERE conrelid='rate_limits'::regclass AND conname='rate_limits_pkey'"
     );
     assert.equal(rateLimitPrimaryKey.rows[0]?.contype, "p");
 
     const migrationCount = await pool.query("SELECT COUNT(*)::INTEGER AS count FROM pgmigrations");
-    assert.equal(migrationCount.rows[0].count, 1);
+    assert.equal(migrationCount.rows[0].count, 2);
     process.stdout.write(JSON.stringify({
       status: "PASS",
       schemaTables: tableNames.length,
