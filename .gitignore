@@ -12,3 +12,10 @@ out/
 release-artifacts/
 *.tar.gz
 *.sha256
+
+# Native client build outputs
+.gradle/
+**/build/
+**/bin/
+**/obj/
+clients/windows/publish/
