@@ -18,13 +18,13 @@ export async function POST(request:Request){
  if(!message||message.length>4000)return NextResponse.json({error:"invalid_message"},{status:422});
  const secret=process.env.NEMATISPORT_AI_VISITOR_SECRET;
  if(!secret||secret.length<32)return NextResponse.json({error:"ai_receptionist_not_configured"},{status:503});
- let token=cookieValue(request.headers.get("cookie"),VISITOR_COOKIE),visitorHash=verifyVisitorToken(token,secret);
+ let token=cookieValue(request.headers.get("cookie"),VISITOR_COOKIE),visitorHash=verifyVisitorToken(token??"",secret);
  if(!visitorHash){token=issueVisitorToken(secret);visitorHash=verifyVisitorToken(token,secret);}
  const db=openLocalDatabase();initializeAiReceptionistSchema(db);
  let activeConversationId:string|null=null;
  try{
   if(!consumeRateLimit("ai_receptionist_chat",visitorHash,24,900000))return withVisitorCookie(NextResponse.json({error:"rate_limit_exceeded"},{status:429}),token);
-  const session=await getCurrentIdentitySession();let conversation;
+  const session=await getCurrentIdentitySession();let conversation:{id:string}|null=null;
   if(typeof input.conversationId==="string"&&input.conversationId.length<=80){
    conversation=getConversation(db,input.conversationId,visitorHash);
    if(!conversation)return withVisitorCookie(NextResponse.json({error:"conversation_not_found"},{status:404}),token);
@@ -36,7 +36,7 @@ export async function POST(request:Request){
   appendConversationMessage(db,{conversationId:conversation.id,role:"visitor",content:message});
   const intent=classifyVisitorIntent(message);updateConversationIntent(db,conversation.id,intent);
   const knowledge=searchApprovedKnowledge(db,message,5);
-  const history=listConversationMessages(db,conversation.id,8).map(item=>({role:item.role==="visitor"?"user":item.role==="assistant"?"assistant":"user",content:item.content.slice(-4000)}));
+  const history=listConversationMessages(db,conversation.id,8).map(item=>({role:item.role==="assistant"?"assistant" as const:"user" as const,content:item.content.slice(-4000)}));
   const result=await generateAiReply({messages:[{role:"system",content:buildAgentSystemPrompt({knowledge,intent})},...history]});
   appendConversationMessage(db,{conversationId:conversation.id,role:"assistant",content:result.text,sourceIds:[...new Set(knowledge.map(item=>item.source_id))]});
   return withVisitorCookie(NextResponse.json({conversationId:conversation.id,reply:result.text,intent,sources:knowledge.map(item=>({id:item.source_id,title:item.title})),model:result.model},{headers:{"Cache-Control":"no-store"}}),token);
