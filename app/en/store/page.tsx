@@ -2,7 +2,7 @@ import Link from "next/link";
 import mediaCatalog from "@/data/catalog/telegram-media-manifest.json";
 import StoreCatalog from "@/components/store-catalog";
 import AddToCartButton from "@/components/add-to-cart-button";
-import { listActiveProducts } from "@/lib/local-db.mjs";
+import { readStoreProducts } from "@/lib/store-persistence.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,8 +10,7 @@ type Variant = { id: string; sku: string; size: string | null; color: string | n
 type Product = { id: string; slug: string; name_fa: string; name_en: string; description_fa: string | null; category: string; product_variants: Variant[] };
 
 export default async function EnglishStorePage() {
-  let products: Product[] = [];
-  try { products = listActiveProducts() as Product[]; } catch { products = []; }
+  const products = await readStoreProducts() as Product[];
   return (
     <main className="catalog-page" dir="ltr" lang="en"><div className="catalog-wrap">
       <Link href="/en" className="catalog-back">← Back to home</Link>
