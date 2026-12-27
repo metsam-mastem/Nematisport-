@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {getCurrentIdentitySession} from "@/lib/identity-server";
-import {canEnterPortal} from "@/lib/identity-access.mjs";
+import {canEnterPortal,authorizeAccess} from "@/lib/identity-access.mjs";
 type Props={title:string;subtitle:string;roleLabel:string;children:ReactNode};
 export default async function PortalShell({title,subtitle,roleLabel,children}:Props){
  const session=await getCurrentIdentitySession();
