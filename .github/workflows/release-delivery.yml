@@ -66,8 +66,8 @@ jobs:
               { path: 'nematisport-server-install.tar.gz', mediaType: 'application/gzip', purpose: 'Complete server installation bundle with Docker, Compose and installer scripts' },
               { path: 'sbom.cdx.json', mediaType: 'application/vnd.cyclonedx+json', purpose: 'CycloneDX software bill of materials' }
             ],
-            deployment: { profile: 'hosted-web', nativeAndroidApplication: 'NOT BUILT' },
-            limitations: ['Persistent storage and ingress configuration are deployment responsibilities.', 'The web package is not a native Android application.', 'External payment callbacks remain disabled until end-to-end verification is complete.']
+            deployment: { profile: 'hosted-web', nativeClients: 'built by Android and Windows release jobs; unsigned until signing is configured' },
+            limitations: ['Persistent storage and ingress configuration are deployment responsibilities.', 'Native sign-in and authenticated workflows require backend public-client bearer-token support.', 'Android and Windows packages are unsigned until signing credentials are configured.', 'External payment callbacks remain disabled until end-to-end verification is complete.']
           };
           fs.writeFileSync('release-artifacts/delivery-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
           NODE
