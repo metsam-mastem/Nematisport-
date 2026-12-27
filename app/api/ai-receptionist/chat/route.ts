@@ -32,6 +32,7 @@ export async function POST(request:Request){
    if(input.consent!==true)return withVisitorCookie(NextResponse.json({error:"conversation_consent_required"},{status:428}),token);
    conversation=createConversation(db,{visitorKeyHash:visitorHash,customerUserId:session?.sub??null,language:input.language==="en"?"en":"fa",consent:true});
   }
+  activeConversationId=conversation.id;
   appendConversationMessage(db,{conversationId:conversation.id,role:"visitor",content:message});
   const intent=classifyVisitorIntent(message);updateConversationIntent(db,conversation.id,intent);
   const knowledge=searchApprovedKnowledge(db,message,5);
