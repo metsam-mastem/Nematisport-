@@ -6,9 +6,14 @@ on:
       - "migrations/**"
       - "lib/postgres-*.mjs"
       - "lib/postgres-*.d.mts"
+      - "lib/postgres-migration-import.mjs"
       - "lib/store-persistence.*"
       - "lib/persistence-schema-parity.*"
       - "scripts/test-postgres-runtime.mjs"
+      - "scripts/postgres-migration-import.mjs"
+      - "scripts/test-postgres-migration-import.mjs"
+      - "scripts/postgres-migration-import.mjs"
+      - "scripts/test-postgres-migration-import.mjs"
       - "scripts/test-postgres-schema.mjs"
       - "scripts/test-persistence-schema-parity.mjs"
       - "app/store/**"
@@ -59,6 +64,9 @@ jobs:
       DATABASE_URL: postgresql://nematisport:postgres@127.0.0.1:5432/nematisport
       PG_SSL_MODE: disable
       PG_POOL_MAX: "1"
+      NEMATISPORT_MIGRATION_TARGET_CLASS: disposable
+      NEMATISPORT_MIGRATION_ENABLE: "1"
+      NEMATISPORT_MIGRATION_EXPECTED_DATABASE: nematisport
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -83,5 +91,5 @@ jobs:
           npm run test:postgres-schema -- absent
           npm run db:migrate -- up
           npm run test:postgres-schema
-      - name: Run PostgreSQL runtime and transaction integration
+      - name: Verify checkpointed PostgreSQL rehearsal import\n        run: npm run test:postgres-migration-import\n      - name: Run PostgreSQL runtime and transaction integration
         run: npm run test:postgres
