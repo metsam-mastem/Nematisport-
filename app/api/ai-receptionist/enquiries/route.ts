@@ -3,6 +3,7 @@ import {openLocalDatabase,consumeRateLimit,saveOrderInquiry} from "@/lib/local-d
 import {readJsonBody} from "@/lib/read-json-body.mjs";
 import {validateOrderInquiry} from "@/lib/order-inquiry.mjs";
 import {getCurrentIdentitySession} from "@/lib/identity-server";
+import {authorizeAccess} from "@/lib/identity-access.mjs";
 import {initializeAiReceptionistSchema,getConversation} from "@/lib/ai-receptionist/store.mjs";
 import {verifyVisitorToken,VISITOR_COOKIE} from "@/lib/ai-receptionist/visitor-session.mjs";
 import {validateSameOrigin} from "@/lib/ai-receptionist/http.mjs";
@@ -27,6 +28,7 @@ export async function POST(request:Request){
   const validated=validateOrderInquiry(input);
   if(!validated.ok||!validated.value)return NextResponse.json({error:validated.error??"invalid_inquiry"},{status:422});
   const session=await getCurrentIdentitySession();
+  if(session&&!authorizeAccess(session,"inquiries:create:self",{ownerId:session.sub}))return NextResponse.json({error:"forbidden"},{status:403});
   const saved=saveOrderInquiry(validated.value,undefined,session?.sub??null,conversationId);
   return NextResponse.json({accepted:true,inquiryId:saved.id,createdAt:saved.created_at},{status:201,headers:{"Cache-Control":"no-store"}});
  }catch{return NextResponse.json({error:"enquiry_creation_failed"},{status:503});}
