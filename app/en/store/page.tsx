@@ -14,10 +14,10 @@ export default async function EnglishStorePage() {
   return (
     <main className="catalog-page" dir="ltr" lang="en"><div className="catalog-wrap">
       <Link href="/en" className="catalog-back">← Back to home</Link>
-      <p className="catalog-eyebrow">NEMATISPORT / STORE / LOCAL</p><h1>Combat & sportswear store</h1>
+      <p className="catalog-eyebrow">NEMATISPORT / STORE / DATABASE</p><h1>Combat & sportswear store</h1>
       <p className="catalog-lead">Only active local product variants with available stock can be added to a purchase request.</p>
       {products.length > 0 && <section className="verified-products">
-        <h2>Active products in the local catalogue</h2>
+        <h2>Active products in the catalogue</h2>
         <div className="catalog-products">
           {products.map((product) => <article className="catalog-product" key={product.id}>
             <div className="catalog-product-image catalog-product-placeholder" aria-hidden="true" />
