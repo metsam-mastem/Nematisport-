@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule Nematisport SQLite backups
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=30m
+Persistent=true
+Unit=nematisport-backup.service
+
+[Install]
+WantedBy=timers.target
