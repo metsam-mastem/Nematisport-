@@ -231,7 +231,7 @@ try {
     assert.equal(rateLimitPrimaryKey.rows[0]?.contype, "p");
 
     const migrationCount = await pool.query("SELECT COUNT(*)::INTEGER AS count FROM pgmigrations");
-    assert.equal(migrationCount.rows[0].count, 3);
+    assert.equal(migrationCount.rows[0].count, 4);
     process.stdout.write(JSON.stringify({
       status: "PASS",
       schemaTables: tableNames.length,
