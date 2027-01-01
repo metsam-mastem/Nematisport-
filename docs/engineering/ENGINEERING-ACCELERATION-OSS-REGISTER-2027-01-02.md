@@ -237,7 +237,7 @@ Baseline run: `53208025018`. Optimized exact-head run: `53208771104`. The two ru
 
 - Main baseline: `18357f994238e07ecd8756534970feb435b25f4e`.
 - PR #181 merged with exact-head CI, CodeQL, dependency audit and zizmor checks all passing.
-- Post-merge CI, Security and Release Delivery were still running at the time this document was refreshed; post-merge supply-chain analysis had passed.
+- Post-merge CI, Security, supply-chain analysis and Release Delivery: **PASS**.
 - PR #163, #179 and #180 were closed as superseded documentation/implementation branches. Their useful content was carried into merged PR #175 and #181.
 - PR #158 remains open and diverged; #160 and #161 remain stacked on it. PR #165 and #141 remain open and require current-main reconstruction.
 - OpenHands SDK, Open-SWE/Robin, actionlint and Scorecard remain evaluated/documented; no agent runtime, external credentials or Scorecard workflow has been deployed.
