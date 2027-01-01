@@ -4,12 +4,15 @@ import PortalShell from "@/components/portal-shell";
 import {getCurrentIdentitySession} from "@/lib/identity-server";
 import {authorizeAccess} from "@/lib/identity-access.mjs";
 import {buildCatalogReview} from "@/lib/catalog-review.mjs";
+import {listCatalogDecisions} from "@/lib/catalog-decision-ledger.mjs";
+import CatalogDecisionControls from "./decision-controls";
 import draft from "@/data/catalog/telegram-import-draft.json";
 import manifest from "@/data/catalog/telegram-media-manifest.json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+type CatalogDecisionView={id:string;stage:string;status:"approved"|"rejected";revision:number};
 const number = (value:number) => new Intl.NumberFormat("fa-IR").format(value);
 const issueLabels:Record<string,string> = {
   import_not_approved:"بسته واردسازی هنوز تأیید نشده",
@@ -47,7 +50,10 @@ export default async function AdminCatalogReviewPage() {
   const session=await getCurrentIdentitySession();
   if(!session)redirect("/login?next=%2Fadmin%2Fcatalog");
   if(!authorizeAccess(session,"catalog:read:any"))redirect("/forbidden");
+  const canUpdateCatalog=authorizeAccess(session,"catalog:update:any");
   const review=buildCatalogReview(draft,manifest);
+  const decisionEntries=await Promise.all(review.products.map(async item=>[item.code,await listCatalogDecisions(item.code) as CatalogDecisionView[]] as const));
+  const decisionsByCode=new Map(decisionEntries);
   return <PortalShell title="بازبینی کاتالوگ" subtitle="ممیزی داخلی منابع و کیفیت داده؛ این صفحه هیچ قیمت، موجودی یا تعهد تولیدی را تأیید یا منتشر نمی‌کند." roleLabel="NEMATISPORT / CATALOG REVIEW">
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <Link href="/admin" className="text-sm text-cyan-300">بازگشت به مرکز ادمین</Link>
@@ -77,6 +83,8 @@ export default async function AdminCatalogReviewPage() {
         </div>
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-neutral-500"><span>تاریخ منبع: {item.sourceDate??"نامشخص"}</span><span>فایل‌های محلی: {number(item.mediaCount)}</span><span>قابل فروش: خیر</span></div>
         {item.issueCodes.length>0?<div className="mt-4 flex flex-wrap gap-2">{item.issueCodes.map((code,index)=><IssueTag key={code+"-"+index} code={code}/>)}</div>:<p className="mt-4 text-xs text-neutral-500">خطای ساختاری اختصاصی ثبت نشده؛ تأیید تجاری همچنان الزامی است.</p>}
+        {(decisionsByCode.get(item.code)??[]).length>0&&<div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3"><p className="mb-2 text-xs font-semibold text-neutral-300">تاریخچه تصمیم‌های ثبت‌شده</p><div className="flex flex-wrap gap-2">{(decisionsByCode.get(item.code)??[]).map((decision)=><span key={decision.id} className="rounded-lg border border-white/10 px-2 py-1 text-[10px] text-neutral-300">{decision.stage} · {decision.status==="approved"?"تأیید":"رد"} · v{decision.revision}</span>)}</div></div>}
+        {canUpdateCatalog&&<CatalogDecisionControls candidateId={item.code}/>}
         {item.sourcePost&&<a href={item.sourcePost} target="_blank" rel="noreferrer" className="mt-4 inline-flex text-xs text-cyan-300 hover:text-cyan-200">مشاهده پست منبع ↗</a>}
       </article>)}
     </section>
