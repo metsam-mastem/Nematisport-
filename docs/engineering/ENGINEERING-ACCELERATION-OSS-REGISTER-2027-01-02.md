@@ -211,3 +211,8 @@ PR #179 now includes a JSON Schema at `schemas/engineering-task.schema.json` and
 ## 15. CI build artifact reuse implementation
 
 The existing CI verify job builds Next.js on the runner and then the default Docker build repeats both `npm ci` and `npm run build` inside the image. In the inspected run, the runner-side Next.js build took approximately 35 seconds before Docker packaging began. The acceleration change in this branch adds a `prebuilt-runner` Dockerfile target that packages the already-built standalone artifact through a BuildKit named context, while leaving the default `runner` stage self-contained for normal local/self-hosted builds. CI verifies `.next/standalone/server.js` and `.next/static`, then packages those exact artifacts with `docker buildx build --load --build-context prebuilt=.next --target prebuilt-runner`. This removes the second dependency install and second Next.js build from CI; the exact speed gain must be measured after the workflow passes. The Docker smoke test remains mandatory.
+
+
+### CI feedback correction
+
+The first exact-head CI run for the prebuilt target failed immediately at Dockerfile parsing because the generated `ENV` continuation lines contained doubled backslashes. This was an implementation defect, not an upstream BuildKit limitation. The prebuilt stage has been rewritten with separate `ENV` instructions; all application tests, typecheck, lint, Next.js build, standalone artifact guard and route integration passed in that failed run. The Docker packaging and container smoke test must pass on the corrected exact head before merge.
