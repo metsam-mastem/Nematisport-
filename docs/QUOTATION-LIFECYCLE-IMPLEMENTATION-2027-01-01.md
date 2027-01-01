@@ -22,7 +22,7 @@
 - GET /api/quotations/{quotationId}
 - POST /api/quotations/{quotationId}/decision
 
-The issue endpoint requires an authenticated actor with inquiry update authority. The read endpoint permits the linked customer or an authorized inquiry reader. The decision endpoint permits the linked customer or an authorized inquiry manager.
+The issue endpoint requires an authenticated actor with inquiry update authority. The read endpoint permits the linked customer or an authorized inquiry reader. The decision endpoint permits only the linked customer. Managers may issue revisions but cannot record customer acceptance or rejection.
 
 ## Explicit limitations
 
