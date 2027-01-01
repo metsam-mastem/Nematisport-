@@ -5,7 +5,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DB_PATH="${NEMATISPORT_DB_PATH:-$ROOT/.local-data/nematisport.sqlite}"
-OUT_DIR="${1:-$ROOT/.local-data/backups}"
+OUT_DIR="${1:-${NEMATISPORT_BACKUP_DIR:-$ROOT/.local-data/backups}}"
 
 if [[ ! -f "$DB_PATH" ]]; then
   echo "ERROR: database not found at $DB_PATH" >&2
