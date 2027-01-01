@@ -8,7 +8,7 @@
 
 ## Context
 
-Nematisport is intended to run on a server controlled by the project owner. The current managed preview deployment is temporary and is not the production target. The repository has no Vercel SDK dependency, no `vercel.json`, and no application code that requires Vercel-specific runtime APIs. The app already has a Node.js 22 Dockerfile, Next.js standalone output, Docker Compose, persistent SQLite volume and a dedicated VPS runbook.
+Nematisport is intended to run on a server controlled by the project owner. The current managed preview deployment is temporary and is not the production target. The repository has no managed-hosting SDK dependency, no provider-specific deployment manifest, and no application code that requires a proprietary hosting runtime. The app already has a Node.js 22 Dockerfile, Next.js standalone output, Docker Compose, persistent SQLite volume and a dedicated VPS runbook.
 
 The application currently uses SQLite for active business persistence. It must remain a single active application instance while SQLite is authoritative. PostgreSQL runtime/schema groundwork exists, but live business routes have not yet been migrated and no production PostgreSQL provider is provisioned.
 
@@ -104,7 +104,7 @@ Docker Compose
 
 ## Explicit non-goals
 
-- No dependency on Vercel or another managed hosting SDK.
+- No dependency on a managed hosting SDK or proprietary runtime adapter.
 - No managed-hosting-specific runtime adapter.
 - No multi-region or horizontal application scaling in the SQLite phase.
 - No production database migration, DNS switch, account deletion or production deploy by this ADR alone.
