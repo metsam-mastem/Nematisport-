@@ -68,6 +68,14 @@ def quote_identifier(value: str) -> str:
     return '"' + value.replace('"', '""') + '"'
 
 
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def duplicate_key_guard(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result = {}
     for key, value in pairs:
@@ -113,7 +121,7 @@ def preflight(snapshot_path: Path, manifest_path: Path) -> dict[str, Any]:
         if manifest.get("format") != "nematisport.sqlite.snapshot-audit.v1":
             add_issue("snapshot_manifest_format_invalid", "_snapshot")
         expected_hash = manifest.get("snapshot", {}).get("sha256")
-        actual_hash = hashlib.sha256(snapshot_path.read_bytes()).hexdigest()
+        actual_hash = sha256_file(snapshot_path)
         if not expected_hash or actual_hash != expected_hash:
             add_issue("snapshot_checksum_mismatch", "_snapshot")
     except Exception:
@@ -162,14 +170,11 @@ def preflight(snapshot_path: Path, manifest_path: Path) -> dict[str, Any]:
                     key=lambda item: item["pk"]
                 )
             ]
-            rows = connection.execute("SELECT * FROM " + quoted).fetchall()
-            table_reports[table_name] = {
-                "row_count": len(rows),
-                "column_count": len(info),
-                "primary_key_columns": pk_columns,
-            }
+            row_cursor = connection.execute("SELECT * FROM " + quoted)
+            row_count = 0
 
-            for row in rows:
+            for row in row_cursor:
+                row_count += 1
                 reference = row_reference(table_name, row, pk_columns)
                 for column in REQUIRED_COLUMNS[table_name]:
                     if column in column_names and row[column] is None:
@@ -209,9 +214,14 @@ def preflight(snapshot_path: Path, manifest_path: Path) -> dict[str, Any]:
                             except (ValueError, TypeError):
                                 add_issue("invalid_jsonb_value", table_name, column, reference)
                     else:
-                        declared = next((item["type"].upper() for item in info if item["name"] == column), "")
-                        if declared == "TEXT" and not isinstance(value, str):
+                        if not isinstance(value, str):
                             add_issue("text_storage_type_mismatch", table_name, column, reference)
+
+            table_reports[table_name] = {
+                "row_count": row_count,
+                "column_count": len(info),
+                "primary_key_columns": pk_columns,
+            }
 
         for table_name, rule in LINE_POSITION_RULES.items():
             if table_name not in actual_tables:
