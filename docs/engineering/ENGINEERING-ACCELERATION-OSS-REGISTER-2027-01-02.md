@@ -241,3 +241,8 @@ Baseline run: `53208025018`. Optimized exact-head run: `53208771104`. The two ru
 - PR #163, #179 and #180 were closed as superseded documentation/implementation branches. Their useful content was carried into merged PR #175 and #181.
 - PR #158 remains open and diverged; #160 and #161 remain stacked on it. PR #165 and #141 remain open and require current-main reconstruction.
 - OpenHands SDK, Open-SWE/Robin, actionlint and Scorecard remain evaluated/documented; no agent runtime, external credentials or Scorecard workflow has been deployed.
+
+
+## 17. Commerce workflow OSS reuse findings
+
+A separate current register was added at `docs/engineering/COMMERCE-WORKFLOW-REUSE-REGISTER-2027-01-02.md`. It records the Medusa workflow-engine architecture patterns (durable checkpoints, ownership leases, retries, compensation, transactional outbox and workflow versioning), selective reuse boundaries for Medusa/Payload/Saleor/Vercel Commerce, and the current Playwright decision. No external commerce runtime was copied. The refreshed storefront gate checklist is `docs/STOREFRONT-COMPLETION-CHECKLIST-2027-01-02.md`; it assigns 35% verified foundation while retaining NOT PRODUCTION READY status.
