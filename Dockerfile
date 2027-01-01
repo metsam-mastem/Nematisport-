@@ -16,11 +16,11 @@ RUN mkdir -p public && npm run build
 # The default runner stage below remains the self-contained local/self-hosted build path.
 FROM node:22-bookworm-slim AS prebuilt-runner
 WORKDIR /app
-ENV NODE_ENV=production \\
-    NEXT_TELEMETRY_DISABLED=1 \\
-    PORT=3000 \\
-    HOSTNAME=0.0.0.0 \\
-    NEMATISPORT_DB_PATH=/data/nematisport.sqlite
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+ENV NEMATISPORT_DB_PATH=/data/nematisport.sqlite
 RUN mkdir -p /data && chown node:node /data
 COPY --from=prebuilt --chown=node:node /standalone ./
 COPY --from=prebuilt --chown=node:node /static ./.next/static
@@ -28,7 +28,6 @@ COPY --chown=node:node public ./public
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]
-
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
