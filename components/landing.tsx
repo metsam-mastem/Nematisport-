@@ -84,11 +84,11 @@ const copy = {
   },
 } as const;
 
-const productVisuals = [...mediaCatalog.items].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4).map((item, index) => ({
+const productVisuals = [...mediaCatalog.items].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4).map((item) => ({
   code: item.code,
   className: "visual-combat",
   labelFa: item.nameFa,
-  labelEn: "Professional kickboxing shorts",
+  labelEn: item.code === "36" ? "19-piece professional kickboxing shorts" : item.code === "43" ? "Professional kickboxing set" : "Professional kickboxing shorts",
   brand: item.brand,
   image: item.localAssets?.[0]?.path ?? item.images[0],
   post: item.post,
