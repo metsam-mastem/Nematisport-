@@ -24,7 +24,9 @@ const tableNames = [
   "ai_messages",
   "ai_tickets",
   "ai_ticket_events",
-  "ai_agent_feedback"
+  "ai_agent_feedback",
+  "artwork_assets",
+  "artwork_review_events"
 ];
 
 async function expectConstraint(client, sql, values, code) {
@@ -82,6 +84,24 @@ try {
         [inactiveVariantId, productId, "INACTIVE-" + inactiveVariantId, 200000, 9, false]
       );
       await client.query("UPDATE products SET status='active' WHERE id=$1", [productId]);
+      await client.query("SAVEPOINT artwork_event_probe");
+      const inquiryId = randomUUID(), artworkId = randomUUID(), reviewId = randomUUID();
+      await client.query(
+        "INSERT INTO order_inquiries(id,customer_name,phone,inquiry_type,quantity,details,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8)",
+        [inquiryId,"Artwork Probe","+10000000000","print_job",1,"Artwork review schema probe","pending",now]
+      );
+      await client.query(
+        "INSERT INTO artwork_assets(id,inquiry_id,owner_user_id,uploaded_by,original_name,extension,mime_type,byte_size,sha256,storage_provider,storage_key,created_at,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)",
+        [artworkId,inquiryId,"owner-probe","owner-probe","proof.pdf","pdf","application/pdf",1024,"a".repeat(64),"private-test","quarantine/"+artworkId+".pdf",now,now]
+      );
+      await client.query(
+        "INSERT INTO artwork_review_events(id,artwork_asset_id,actor_user_id,decision,note,created_at) VALUES($1,$2,$3,$4,$5,$6)",
+        [reviewId,artworkId,"manager-probe","changes_requested","Increase resolution",now]
+      );
+      await expectConstraint(client,"UPDATE artwork_review_events SET note='tampered' WHERE id=$1",[reviewId],"P0001");
+      await expectConstraint(client,"DELETE FROM artwork_review_events WHERE id=$1",[reviewId],"P0001");
+      await client.query("ROLLBACK TO SAVEPOINT artwork_event_probe");
+      await client.query("RELEASE SAVEPOINT artwork_event_probe");
       const catalogProducts = await listActiveProducts(client);
       assert.equal(catalogProducts.length, 1);
       assert.equal(catalogProducts[0].id, productId);
@@ -205,17 +225,20 @@ try {
         "ai_tickets_queue_idx",
         "ai_tickets_owner_idx",
         "ai_ticket_events_ticket_idx",
-        "order_inquiries_ai_conversation_idx"
+        "order_inquiries_ai_conversation_idx",
+        "artwork_assets_owner_inquiry_idx",
+        "artwork_assets_review_queue_idx",
+        "artwork_review_events_asset_idx"
       ]]
     );
-    assert.equal(indexNames.rows.length, 15);
+    assert.equal(indexNames.rows.length, 18);
     const rateLimitPrimaryKey = await pool.query(
       "SELECT contype FROM pg_constraint WHERE conrelid='rate_limits'::regclass AND conname='rate_limits_pkey'"
     );
     assert.equal(rateLimitPrimaryKey.rows[0]?.contype, "p");
 
     const migrationCount = await pool.query("SELECT COUNT(*)::INTEGER AS count FROM pgmigrations");
-    assert.equal(migrationCount.rows[0].count, 2);
+    assert.equal(migrationCount.rows[0].count, 3);
     process.stdout.write(JSON.stringify({
       status: "PASS",
       schemaTables: tableNames.length,
