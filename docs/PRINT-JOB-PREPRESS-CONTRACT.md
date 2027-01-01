@@ -38,7 +38,7 @@ Optional finishing entries are deduplicated and bounded to 40 characters each. N
 - `components/order-studio.tsx`: displays the separate prepress readiness state in the live order summary.
 - The existing enquiry submission route and storage contract remain unchanged.
 
-**Current UI adapter limitations:** The existing form expresses dimensions in centimetres, uses a free-text print category, and does not ask for a separate color-process selection. The adapter therefore maps the unit to cm, uses the generic `other` process code while preserving the original category text in the enquiry, and records color process as unknown. Artwork text is classified conservatively as available, not required, pending or missing. These mappings are intake hints, not technical determinations. A future UI increment should add explicit process and color selections, configurable units, and a reviewed artwork status.
+**Current UI adapter limitations:** The Order Studio now captures process, dimension unit, color process and artwork status through explicit selections. Width and height remain free-form numeric text fields and are validated by the domain contract; the service/application category and substrate remain free text. Choosing `other` or `unknown` is allowed but signals that technical details may need human clarification. These values are intake data, not proof of process compatibility or print feasibility.
 
 ## Deliberately out of scope
 
