@@ -2,7 +2,7 @@
 
 **Date:** 2027-01-02  
 **Repository:** `metsam-mastem/Nematisport-`  
-**Baseline:** `3dae5e0cb9635fb6dce079dc08b13e2e677c6f08` (after PR #176)  
+**Baseline:** `18357f994238e07ecd8756534970feb435b25f4e` (after PR #181)  
 **Implementation branch:** `main` contains the workflow changes via PR #173; this document is being refreshed on a new docs-only branch.
 
 ## 1. Objective
@@ -195,7 +195,9 @@ Sources: https://github.com/ossf/scorecard-action and https://github.com/rhysd/a
 - PR #173 merge: **PASS**.
 - PR #175 exact-head checks: **PASS**.
 - PR #175 merge: **PASS**.
-- PR #175 post-merge workflow conclusions: **NOT VERIFIED IN THIS DOCUMENT**; refresh from GitHub Actions.
+- PR #175 post-merge CI, Security, supply-chain analysis and Release Delivery: **PASS**.
+- PR #176 Roboto 6.0.0 update: **MERGED**; exact-head CI, PostgreSQL runtime, CodeQL, dependency audit and zizmor: **PASS**.
+- PR #181 prebuilt Docker packaging and task manifest: **MERGED**; exact-head CI, CodeQL, dependency audit and zizmor: **PASS**. Post-merge CI, Security, supply-chain analysis and Release Delivery: **PASS**.
 - OpenHands SDK execution in this repository: **NOT RUN**.
 - Open-SWE deployment: **NOT RUN**.
 - actionlint / Scorecard integration: **NOT RUN**.
@@ -205,14 +207,37 @@ Sources: https://github.com/ossf/scorecard-action and https://github.com/rhysd/a
 
 ## 14. Task manifest contract draft
 
-PR #179 now includes a JSON Schema at `schemas/engineering-task.schema.json` and an example at `docs/engineering/examples/NS-0001.json`. The contract captures explicit scope, excluded work, dependency IDs, allowed paths, single-writer file ownership, acceptance criteria, risk class, time/tool/cost budgets, execution mode and evidence references. It explicitly fixes merge, deployment, production-data and secret access to `false`, and caps parallel writers at one. This is a schema/example contract only; no agent dispatcher or runtime enforcement exists yet. The CI job must validate both JSON files and add negative cases before the contract is treated as enforced.
+PR #181 merged a JSON Schema at `schemas/engineering-task.schema.json` and an example at `docs/engineering/examples/NS-0001.json`. The contract captures explicit scope, excluded work, dependency IDs, allowed paths, single-writer file ownership, acceptance criteria, risk class, time/tool/cost budgets, execution mode and evidence references. It explicitly fixes merge, deployment, production-data and secret access to `false`, and caps parallel writers at one. This is a schema/example contract only; no agent dispatcher or runtime enforcement exists yet. The JSON files were parsed and inspected during PR verification, but a full JSON Schema validator and negative-case suite remain future work.
 
 
 ## 15. CI build artifact reuse implementation
 
-The existing CI verify job builds Next.js on the runner and then the default Docker build repeats both `npm ci` and `npm run build` inside the image. In the inspected run, the runner-side Next.js build took approximately 35 seconds before Docker packaging began. The acceleration change in this branch adds a `prebuilt-runner` Dockerfile target that packages the already-built standalone artifact through a BuildKit named context, while leaving the default `runner` stage self-contained for normal local/self-hosted builds. CI verifies `.next/standalone/server.js` and `.next/static`, then packages those exact artifacts with `docker buildx build --load --build-context prebuilt=.next --target prebuilt-runner`. This removes the second dependency install and second Next.js build from CI; the exact speed gain must be measured after the workflow passes. The Docker smoke test remains mandatory.
+The existing CI verify job builds Next.js on the runner and then the default Docker build repeats both `npm ci` and `npm run build` inside the image. In the inspected run, the runner-side Next.js build took approximately 35 seconds before Docker packaging began. The merged acceleration change in PR #181 adds a `prebuilt-runner` Dockerfile target that packages the already-built standalone artifact through a BuildKit named context, while leaving the default `runner` stage self-contained for normal local/self-hosted builds. CI verifies `.next/standalone/server.js` and `.next/static`, then packages those exact artifacts with `docker buildx build --load --build-context prebuilt=.next --target prebuilt-runner`. This removes the second dependency install and second Next.js build from CI; the measured improvement is recorded below. The Docker smoke test remains mandatory.
 
 
 ### CI feedback correction
 
-The first exact-head CI run for the prebuilt target failed immediately at Dockerfile parsing because the generated `ENV` continuation lines contained doubled backslashes. This was an implementation defect, not an upstream BuildKit limitation. The prebuilt stage has been rewritten with separate `ENV` instructions; all application tests, typecheck, lint, Next.js build, standalone artifact guard and route integration passed in that failed run. The Docker packaging and container smoke test must pass on the corrected exact head before merge.
+The first exact-head CI run for the prebuilt target failed at Dockerfile parsing because generated `ENV` continuation lines contained doubled backslashes. This was corrected by using separate `ENV` instructions. The corrected exact head passed Docker packaging and the container smoke test.
+
+
+### Measured CI result — PR #181
+
+Comparison of two GitHub-hosted CI verify runs:
+
+| Stage | Baseline run | Optimized run | Delta |
+|---|---:|---:|---:|
+| Runner-side Next.js build | 35 s | 32 s | 3 s faster |
+| Docker image build | 67 s | 9 s | 58 s saved; 86.6% shorter |
+| Container smoke test | 3 s | 3 s | unchanged |
+| Total verify job | 140 s | 75 s | 65 s saved; 46.4% shorter |
+
+Baseline run: `53208025018`. Optimized exact-head run: `53208771104`. The two runs are separate hosted-runner executions, so this is an observed comparison rather than a controlled benchmark. The Docker packaging stage now consumes the already-built standalone artifact; the default self-contained Docker build remains intact for local/self-hosted use.
+
+## 16. Repository state after PR #181
+
+- Main baseline: `18357f994238e07ecd8756534970feb435b25f4e`.
+- PR #181 merged with exact-head CI, CodeQL, dependency audit and zizmor checks all passing.
+- Post-merge CI, Security, supply-chain analysis and Release Delivery: **PASS**.
+- PR #163, #179 and #180 were closed as superseded documentation/implementation branches. Their useful content was carried into merged PR #175 and #181.
+- PR #158 remains open and diverged; #160 and #161 remain stacked on it. PR #165 and #141 remain open and require current-main reconstruction.
+- OpenHands SDK, Open-SWE/Robin, actionlint and Scorecard remain evaluated/documented; no agent runtime, external credentials or Scorecard workflow has been deployed.
