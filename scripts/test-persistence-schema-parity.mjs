@@ -53,7 +53,7 @@ function sqliteInventory(db) {
 }
 
 function postgresType(columnName, sqliteType) {
-  if (columnName === "reset_at" || columnName.endsWith("_toman")) return "bigint";
+  if (columnName === "reset_at" || columnName.endsWith("_toman") || columnName.endsWith("_minor_units")) return "bigint";
   if (columnName.endsWith("_at")) return "timestamp with time zone";
   if (columnName === "payload_json") return "jsonb";
   if (columnName === "is_active") return "boolean";
