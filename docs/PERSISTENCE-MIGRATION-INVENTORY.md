@@ -1,7 +1,7 @@
 # Persistence Inventory and SQLite-to-PostgreSQL Mapping
 
 **Document ID:** NMS-DATA-MAP-001  
-**Status:** Source inventory; PostgreSQL target schema, schema parity, snapshot audit and data preflight implemented; data import not implemented  
+**Status:** Source inventory; additive monetary normalization migration and SQLite compatibility dual-write implemented; PostgreSQL parity verification and production data import remain gated  
 **Baseline:** SQLite schema in lib/local-db.mjs  
 **Related:** ADR-DB-0001, issues #120 and #121
 
@@ -28,14 +28,14 @@ The current schema initializer declares ten application tables. The same module 
 |---|---|---|
 | TEXT identifiers | TEXT initially | Preserve legacy IDs byte-for-byte; convert to UUID only after format and collision audit |
 | TEXT timestamps | TIMESTAMPTZ | Parse ISO-8601 with explicit timezone; quarantine invalid or timezone-less values |
-| INTEGER money fields (*_toman) | BIGINT | Preserve integer units; reject fractional values and overflow; no implicit currency conversion |
+| Legacy INTEGER money fields (*_toman) | BIGINT | Retain during compatibility period; values remain Toman |\n| Normalized INTEGER money fields (*_minor_units) | BIGINT | Explicit ISO currency code; legacy Toman backfill uses exact integer ×10 to IRR minor units; reject overflow |
 | INTEGER quantities/counters | INTEGER or BIGINT | Choose from validated bounds and observed maxima |
 | INTEGER boolean (is_active) | BOOLEAN | Accept only 0/1; quarantine other values |
 | TEXT payload_json | JSONB after validation | Validate every record first; preserve original text in staging if invalid JSON exists |
 | INTEGER reset_at epoch milliseconds | BIGINT | Preserve epoch-millisecond semantics; do not reinterpret as seconds |
 | TEXT status/type columns | TEXT + CHECK constraints | Add constraints after distinct-value inventory and exception resolution |
 
-Do not silently convert integer Toman amounts into floating-point values. All monetary calculations remain integer-based. Currency normalization is a separate commercial decision; current legacy columns explicitly represent Toman.
+Do not silently convert integer Toman amounts into floating-point values. All monetary calculations remain integer-based. Normalized columns now declare `currency_code` and IRR minor units. Legacy `*_toman` fields remain the compatibility source during dual-write. The migration does not enable quote conversion or live payments.
 
 ## 3. Constraints and indexes to preserve
 
