@@ -1,7 +1,7 @@
 # Order Conversion and Monetary Unit Compatibility — 2027-01-01
 
 **Component:** NMS-COM-ORDER-QUOTATION-BRIDGE  
-**Status:** BLOCKED — monetary schema parity required before conversion  
+**Status:** SCHEMA IMPLEMENTED — quotation conversion remains BLOCKED pending runtime and PostgreSQL parity verification  
 **Branch:** `feat/responsive-commerce-experience`
 
 ## 1. Verified schema mismatch
@@ -31,7 +31,13 @@ A naive mapping would either:
 
 Quotation acceptance remains recorded as customer consent. It does not create an order until the monetary contract is normalized.
 
-## 3. Required migration design
+## 3. Monetary normalization implementation
+
+An additive compatibility migration now introduces explicit `currency_code` and integer `*_minor_units` columns for catalogue variants, commerce orders, order lines, payment transactions, cart checkout requests and request lines. Existing Toman amounts are backfilled to IRR by exact integer multiplication by ten. Legacy `*_toman` fields remain in place. SQLite uses checked columns and reconciliation/currency triggers; PostgreSQL uses `BIGINT`, currency checks and order-total/line-total constraints. Existing SQLite writes are dual-written into the new minor-unit columns during the compatibility period.
+
+This migration does not yet change the public API payload contract, payment provider integration, or activate quotation-to-order conversion. It is an additive persistence layer, not a production cutover.
+
+## 4. Remaining acceptance requirements
 
 1. Add explicit `currency_code` to orders, order items and payment transactions.
 2. Add integer amount fields for order subtotal, discount, tax, shipping and total.
@@ -42,7 +48,7 @@ Quotation acceptance remains recorded as customer consent. It does not create an
 7. Update SQLite and PostgreSQL schemas, migration up/down/reapply tests, repository methods, API contracts and payment adapters.
 8. Only then add atomic quotation-to-order conversion with a unique quotation reference and idempotency key.
 
-## 4. Synthetic mapping example
+## 5. Synthetic mapping example
 
 All values below are illustrative and must never be treated as a live offer.
 
@@ -57,7 +63,7 @@ All values below are illustrative and must never be treated as a live offer.
 
 The arithmetic conversion of the grand total is exact in this example, but the order schema cannot preserve the 500,000-toman discount as a distinct commercial fact. The line totals therefore do not reconcile to the order total without inventing an allocation.
 
-## 5. Acceptance criteria
+## 6. Acceptance criteria
 
 - Currency is explicit at every persisted monetary aggregate.
 - No floating-point money arithmetic.
@@ -68,12 +74,12 @@ The arithmetic conversion of the grand total is exact in this example, but the o
 - Conversion is one database transaction: order, order lines, quotation link and audit event commit or roll back together.
 - Customer acceptance is a prerequisite; managers cannot impersonate customer consent.
 
-## 6. Current status
+## 7. Current status
 
 - Quotation lifecycle persistence and protected APIs: committed.
 - Customer-only decision authorization: committed.
 - Inquiry lifecycle synchronization: committed.
-- PostgreSQL parity for quotation tables: NOT RUN.
-- Monetary order-schema migration: NOT IMPLEMENTED.
+- PostgreSQL parity for quotation and monetary tables: NOT RUN.
+- Monetary schema migration: IMPLEMENTED in SQLite and PostgreSQL migration sources; runtime verification pending.
 - Quotation-to-order conversion: BLOCKED pending this migration.
 - Live payment and tax integration: NOT RUN.
