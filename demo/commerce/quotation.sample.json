@@ -1,0 +1,36 @@
+{
+  "recordType": "quotation",
+  "environment": "DEMO",
+  "publishable": false,
+  "currency": "IRR",
+  "issueDate": "2027-01-01",
+  "validUntil": "2027-01-15",
+  "paymentTerms": "50% deposit; balance before dispatch (DEMO)",
+  "deliveryTerms": "Delivery date subject to production confirmation (DEMO)",
+  "lines": [
+    {
+      "description": "Custom sports shirt (DEMO)",
+      "quantity": 100,
+      "unit": "piece",
+      "unitPriceMinorUnits": 2500000,
+      "taxMinorUnits": 0
+    },
+    {
+      "description": "Print setup (DEMO)",
+      "quantity": 1,
+      "unit": "job",
+      "unitPriceMinorUnits": 5000000,
+      "taxMinorUnits": 0
+    }
+  ],
+  "discountMinorUnits": 5000000,
+  "taxMinorUnits": 0,
+  "shippingMinorUnits": 0,
+  "subtotalMinorUnits": 255000000,
+  "totalMinorUnits": 250000000,
+  "notes": [
+    "All figures are synthetic test values.",
+    "Tax treatment and commercial terms require business approval.",
+    "This sample is not a customer offer or accounting record."
+  ]
+}
