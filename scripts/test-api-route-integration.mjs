@@ -227,6 +227,13 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
   });
 
   await t.test("quotation issue, customer read and acceptance enforce assigned scope", async () => {
+    const review = await fetch(baseUrl + "/api/manager/inquiries/" + fixtures.inquiryId + "/status", {
+      method: "POST",
+      headers: { ...cookie(fixtures.managerToken), origin: baseUrl, "content-type": "application/json" },
+      body: JSON.stringify({ status: "in_review" }),
+    });
+    assert.equal(review.status, 200);
+
     const endpoint = `${baseUrl}/api/inquiries/${fixtures.inquiryId}/quotations`;
     const payload = {
       idempotencyKey: "route-quotation-0001",
@@ -256,6 +263,13 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
     const issuedBody = await issued.json();
     const quotationId = issuedBody.quotation.id;
     assert.equal(issuedBody.quotation.status, "issued");
+
+    const managerDecision = await fetch(baseUrl + "/api/quotations/" + quotationId + "/decision", {
+      method: "POST",
+      headers: { ...cookie(fixtures.managerToken), origin: baseUrl, "content-type": "application/json" },
+      body: JSON.stringify({ decision: "accepted", revisionNumber: 1 }),
+    });
+    assert.equal(managerDecision.status, 403, "manager cannot impersonate customer consent");
 
     const customerRead = await fetch(`${baseUrl}/api/quotations/${quotationId}`, {
       headers: cookie(fixtures.customerToken),
