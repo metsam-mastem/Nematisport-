@@ -16,7 +16,7 @@
 | Administrator role | Global role; first grant uses trusted-shell bootstrap | Never self-assigned from a browser/API |
 | Session revocation | Logout, suspension and privilege changes revoke sessions; privileged mutations revalidate the persisted actor session | Verify against the deployed database and hosting topology |
 | Audit | Sensitive identity, role, request-review, inquiry and production transitions write audit events | Retention, export and independent backup policy still require operational approval |
-| Manager operations | Scoped request-line review, inquiry lifecycle and payment-gated production workflows implemented in PR #74; shared HTTP boundary tests added in PR #79 | Next.js route-adapter integration and live operations validation remain open |
+| Manager operations | Scoped request-line review, inquiry lifecycle and payment-gated production workflows implemented; PR #157 adds production-build HTTP integration for all protected manager route adapters | 13/13 protected customer/manager/admin route handlers pass route-adapter integration; live provider and deployed operations validation remain open |
 | MFA / step-up | Not implemented | Release gap |
 | Account recovery | Not implemented | Release gap |
 | Native Android sign-in | Not implemented | Future client; use OIDC Authorization Code + PKCE |
@@ -123,7 +123,7 @@ Before production approval, exercise at least these negative and positive cases:
 - Rate-limit behavior is tested against the real trusted-proxy topology.
 - Every manager workflow transition is tested at the API boundary, including 401, 403, invalid Origin, invalid transition and cross-scope record IDs.
 
-Manager workflow mutation endpoints are implemented in PR #74. PR #79 extracts the common HTTP boundary used by the request-review, inquiry-status and production-status route handlers and adds executable Node tests for anonymous 401, hostile Origin 403 (rejected before session lookup), missing/insufficient scope, malformed identifiers and statuses, cross-scope database rejection, no-store responses, and server-derived actor/scope. PR #82 is merged and adds coverage for missing Origin, malformed JSON and overlong notes. PR #94 is merged and ensures nested test files under `lib/` are included in `npm test`. The tests exercise the shared handler, not the Next.js route modules themselves. Database-level tests separately cover scope isolation, legal/illegal transitions, mixed-scope aggregation and the payment gate. Live staging and route-adapter integration remain distinct verification tasks.
+Manager workflow mutation endpoints are implemented. PR #79/#82 cover shared HTTP boundary behavior; PR #112 established the production-server/isolated-SQLite harness; PR #157 completes production-build HTTP integration for all 13 protected customer, manager and admin route adapters. The test strategy and route inventory are maintained in `docs/PROTECTED-API-ROUTE-INTEGRATION-TEST-STRATEGY.md` and `docs/API-SECURITY-INVENTORY-2026-12-26.md`. This remains distinct from live OIDC provider staging, deployed ingress and browser/device verification.
 
 ## 8. Open release gates
 
@@ -133,8 +133,8 @@ Manager workflow mutation endpoints are implemented in PR #74. PR #79 extracts t
 | MFA / step-up authentication | Not implemented | Provider-supported MFA policy and high-risk action tests |
 | Account recovery | Not implemented | Secure recovery lifecycle, expiry, replay prevention and audit |
 | Android authentication | Not implemented | Native Authorization Code + PKCE and secure credential storage |
-| API resource-level authorization coverage | In progress | Route inventory, route-level negative tests and independent review |
-| Shared manager HTTP-boundary tests | Implemented in PR #79; extended by PR #82 | Shared handler tests for 401/403, Origin, scope, malformed identifiers/statuses and server-derived authority; missing-Origin/body/length cases from PR #82; adapter integration and live staging remain open |
+| Protected API route-adapter coverage | Complete for the 13-handler customer/manager/admin inventory | PR #157 production-build HTTP integration suite passes 13/13; this does not cover OIDC entrypoints, public intake, health, payments or deployed ingress |
+| Protected route-adapter integration | Implemented in PR #112 and completed in PR #157 | Built production Next server + disposable SQLite; 13/13 protected customer/manager/admin route handlers pass; see `docs/PROTECTED-API-ROUTE-INTEGRATION-TEST-STRATEGY.md` |
 | Trusted proxy / direct-origin controls | Pending | Hosting topology, spoofed-header tests and ingress restrictions |
 | Backup / restore drill | Pending | Successful restore evidence and RPO/RTO |
 | Browser E2E and RTL/LTR acceptance | Pending | Automated critical journeys and real-device review |
