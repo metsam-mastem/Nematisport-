@@ -11,7 +11,7 @@ export default function AdminRoleManager(){
  const [activeRole,setActiveRole]=useState("");
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
- const grouped=useMemo(()=>PERMISSION_CATALOG.reduce<Record<string,typeof PERMISSION_CATALOG[number][]>>((all,item)=>{(all[item.area]??=[]).push(item);return all;},{}),[]);
+ const grouped=useMemo(()=>{const result:Record<string,Array<(typeof PERMISSION_CATALOG)[number]>>={};for(const item of PERMISSION_CATALOG){(result[item.area]??=[]).push(item);}return result;},[]);
  async function load(){
   const response=await fetch("/api/admin/roles",{cache:"no-store"});
   const data=await response.json();
