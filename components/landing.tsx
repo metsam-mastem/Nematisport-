@@ -213,6 +213,7 @@ export default function Landing({ locale = "fa" }: { locale?: Locale }) {
         <Link href={isFa ? "/" : "/en"} className="brand"><span className="brand-symbol">N<span>•</span></span><span className="brand-name">NEMATI<span>SPORT</span><small>APPAREL / PRINT</small></span></Link>
         <p>{t.footer} · © 2026 Nematisport</p>
         <Link href={isFa ? "/portfolio" : "/en/portfolio"}>{isFa ? "نمونه‌کارها" : "Portfolio"}</Link>
+        <a href="https://t.me/nemati_sport" target="_blank" rel="noreferrer" aria-label="Telegram channel — @nemati_sport">{isFa ? "تلگرام: @nemati_sport" : "Telegram: @nemati_sport"}</a>
         <a href="tel:02634090698">{isFa ? "تماس: 02634090698" : "Call: +98 26 3409 0698"}</a>
       </footer>
     </main>
