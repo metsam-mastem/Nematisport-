@@ -3,37 +3,39 @@
 **Repository:** `metsam-mastem/Nematisport-`  
 **Inspected baseline:** `main` at `8d89fa987bb90fb9e99a973296320f4b719fcd3a`  
 **Inventory:** 22 route handlers under `app/api/**/route.ts` (21 business/security API handlers plus the public readiness probe)  
-**Assessment type:** Static source and test-tree inspection; not a penetration test or production topology verification.
+**Assessment type:** Static source review plus isolated production-build route-adapter integration evidence; not a penetration test or production topology verification.
+
+**Evidence update — 2027-01-01:** PR #157 was squash-merged as `220055e2fcb5c5d3a54df106129a8f69f40c4103`. The built Next.js production server integration suite passes for all **13/13 protected customer, manager and administrator route handlers**, using a disposable SQLite database. This evidence does not include live OIDC provider routes, deployed ingress, public intake, payment routes or browser-based user journeys.
 
 ## 1. Executive result
 
 The repository has 22 API route handlers across eight route domains: 21 business/security API handlers and one public readiness probe (`/api/health`). Identity and access control are implemented for account, manager and administrator surfaces. Public enquiry and checkout-request endpoints remain intentionally public and use a temporary global SQLite rate-limit bucket. Payment endpoints fail closed; the legacy stock-reserving checkout endpoint is disabled.
 
-**This inventory does not close SEC-03.** Route-level integration coverage for every protected API, live OIDC staging, MFA/recovery and deployed ingress evidence remain outstanding. SEC-02 remains an open release blocker tracked by [issue #83](https://github.com/metsam-mastem/Nematisport-/issues/83).
+**Route-adapter coverage for the 13 protected customer/manager/admin handlers is now complete and CI-verified. SEC-03 remains PARTIAL and OPEN** because live OIDC staging, MFA/step-up, account recovery and Android-native authentication are not implemented or independently evidenced. SEC-02 remains a separate open release blocker tracked by [issue #83](https://github.com/metsam-mastem/Nematisport-/issues/83).
 
 ## 2. Route inventory
 
 | Route | Method | Trust boundary / observed control | Evidence status |
 |---|---|---|---|
-| `/api/account/inquiries` | GET | Active identity session; `inquiries:read:self`; owner is derived from `session.sub`; no-store | Static review |
-| `/api/account/orders` | GET | Active identity session; `orders:read:self`; owner is derived from `session.sub`; no-store | Static review |
-| `/api/account/requests` | GET | Active identity session; `orders:read:self`; owner is derived from `session.sub`; no-store | Static review |
-| `/api/admin/audit` | GET | `audit:read`; bounded limit/offset; no-store | Static review |
-| `/api/admin/users` | GET | `roles:read`; bounded pagination; no-store | Static review |
-| `/api/admin/users/[userId]/roles` | POST, DELETE | Same-origin required; session + `roles:assign` / `roles:revoke`; UUID and body validation; database revalidates actor and prevents self-change / web admin elevation | Static review; identity-store tests |
-| `/api/admin/users/[userId]/suspend` | POST | Same-origin required; session + `account:suspend`; UUID validation; self-suspension blocked; target sessions revoked | Static review; identity-store tests |
+| `/api/account/inquiries` | GET | Active identity session; `inquiries:read:self`; owner is derived from `session.sub`; no-store | PR #157 route-adapter integration passed; current customer role is denied because `inquiries:read:self` is absent from its permission set (capability/product decision remains) |
+| `/api/account/orders` | GET | Active identity session; `orders:read:self`; owner is derived from `session.sub`; no-store | PR #157 route-adapter integration passed: owner access, manager-only denial and no-store |
+| `/api/account/requests` | GET | Active identity session; `orders:read:self`; owner is derived from `session.sub`; no-store | PR #157 route-adapter integration passed: customer access, manager-only denial and no-store |
+| `/api/admin/audit` | GET | `audit:read`; bounded limit/offset; no-store | PR #157 route-adapter integration passed: admin allowed, non-admin/anonymous denied |
+| `/api/admin/users` | GET | `roles:read`; bounded pagination; no-store | PR #157 route-adapter integration passed: admin allowed, non-admin/anonymous denied |
+| `/api/admin/users/[userId]/roles` | POST, DELETE | Same-origin required; session + `roles:assign` / `roles:revoke`; UUID and body validation; database revalidates actor and prevents self-change / web admin elevation | PR #157 route-adapter integration passed for anonymous, manager, cross-origin, malformed UUID and authorized assignment; store tests cover revocation and admin-elevation guard |
+| `/api/admin/users/[userId]/suspend` | POST | Same-origin required; session + `account:suspend`; UUID validation; self-suspension blocked; target sessions revoked; all responses no-store | PR #157 route-adapter integration passed; fixed malformed UUID quantifier; valid suspension, self-suspension denial and error no-store verified |
 | `/api/auth/login` | GET | OIDC Authorization Code + PKCE; state, nonce and verifier transaction; HttpOnly state cookie; no-store | Static review; live provider staging NOT RUN |
 | `/api/auth/callback` | GET | State cookie compared; one-time transaction consumed; PKCE/nonce passed to OIDC client; issuer checked; opaque server session cookie; no-store and no-referrer | Static review; live provider staging NOT RUN |
 | `/api/auth/logout` | POST | Same-origin required; persisted session revoked; cookie cleared; no-store redirect | Static review |
 | `/api/checkout/orders` | POST | Returns 410; legacy stock-reserving order creation remains disabled | Static review |
 | `/api/checkout/requests` | POST | Public purchase-request intake; mismatched Origin rejected when supplied; missing Origin is accepted; 5 requests / 15 minutes on fixed `single-instance` key; bounded JSON; server-side catalogue pricing and idempotency fingerprint; does not reserve stock | Static review; limiter unit tests |
 | `/api/inquiries` | POST | Public enquiry intake; mismatched Origin rejected when supplied; missing Origin is accepted; 8 requests / 15 minutes on fixed `single-instance` key; bounded JSON and field validation | Static review; limiter and validator unit tests |
-| `/api/manager/inquiries` | GET | Active session; manager role scopes; `inquiries:read:scope`; scoped query; no-store | Static review |
-| `/api/manager/inquiries/[inquiryId]/status` | POST | Shared mutation boundary: same-origin before session lookup, manager scope, UUID, bounded JSON, allow-listed status, note length, server-derived actor/scopes; database checks resource scope and transition | Shared-handler tests; route-adapter integration NOT RUN |
-| `/api/manager/orders` | GET | Active session; manager scopes; `orders:read:scope`; scoped query; no-store | Static review |
-| `/api/manager/orders/[orderId]/items/[itemId]/production` | POST | Shared mutation boundary; database verifies item scope, paid-order gate and legal production transition | Shared-handler tests; route-adapter integration NOT RUN |
-| `/api/manager/requests` | GET | Active session; manager scopes; `orders:read:scope`; scoped line-item query; no-store | Static review |
-| `/api/manager/requests/[requestId]/items/[itemId]/review` | POST | Shared mutation boundary; database verifies item scope and pending-only review transition | Shared-handler tests; route-adapter integration NOT RUN |
+| `/api/manager/inquiries` | GET | Active session; manager role scopes; `inquiries:read:scope`; scoped query; no-store | PR #157 route-adapter integration passed: manager scope isolation and no-store |
+| `/api/manager/inquiries/[inquiryId]/status` | POST | Shared mutation boundary: same-origin before session lookup, manager scope, UUID, bounded JSON, allow-listed status, note length, server-derived actor/scopes; database checks resource scope and transition | PR #112 and #157 route-adapter integration passed: anonymous, wrong-scope, cross-origin denial and persisted authorized transition |
+| `/api/manager/orders` | GET | Active session; manager scopes; `orders:read:scope`; scoped query; no-store | PR #157 route-adapter integration passed: manager scope isolation and no-store |
+| `/api/manager/orders/[orderId]/items/[itemId]/production` | POST | Shared mutation boundary; database verifies item scope, paid-order gate and legal production transition | PR #157 route-adapter integration passed: anonymous, cross-origin, wrong-scope, malformed ID and authorized paid-order transition |
+| `/api/manager/requests` | GET | Active session; manager scopes; `orders:read:scope`; scoped line-item query; no-store | PR #157 route-adapter integration passed: manager scope isolation and no-store |
+| `/api/manager/requests/[requestId]/items/[itemId]/review` | POST | Shared mutation boundary; database verifies item scope and pending-only review transition | PR #157 route-adapter integration passed: anonymous, cross-origin, wrong-scope, malformed ID and authorized review |
 | `/api/payments/zarinpal/request` | POST | Returns 503; external payment initiation disabled | Static review |
 | `/api/payments/zarinpal/callback` | GET | Returns 503; no external payment callback is active | Static review |
 
@@ -68,9 +70,9 @@ The repository has 22 API route handlers across eight route domains: 21 business
 
 | Area | Current evidence | Remaining gap |
 |---|---|---|
-| Shared manager mutation boundary | PRs #79 and #82 (both merged): `lib/manager-api.test.mjs` covers hostile and missing Origin rejection before identity lookup, anonymous 401, missing scope 403, ID/status validation, malformed JSON, overlong notes, server-derived actor/scope and scoped database rejection for three mutation configurations | These are shared-handler tests, not full Next.js route-adapter tests |
-| Identity store and access rules | Unit tests exist for identity access/store and role/session behavior | Full protected-route integration coverage and live OIDC staging |
-| Customer ownership | Database query functions constrain account records by user ID; identity/access unit tests exist | Route-level cross-customer negative tests for each customer API |
+| Shared manager mutation boundary | PRs #79 and #82 (both merged): `lib/manager-api.test.mjs` covers Origin rejection, anonymous denial, scope checks, input validation and database rejection. PR #157 adds real production-build HTTP tests for all manager mutation adapters. | Route-adapter coverage is CI-verified for the six manager handlers; broader state-transition matrices remain useful follow-up. |
+| Identity store and access rules | Unit tests cover identity access/store and role/session behavior. PR #157 adds route-level tests for administrator reads, role assignment and suspension. | Live OIDC staging, MFA/step-up, recovery and Android-native authentication remain open. |
+| Customer ownership | PR #157 covers all three account read adapters, including owner access, manager-only denial and no-store. | `/api/account/inquiries` currently denies customer role because `inquiries:read:self` is not granted; confirm whether this is intended product policy or a missing capability.
 | Public rate limiter | Unit tests cover scope isolation and expiry | Concurrency, multi-process/multi-instance consistency and deployed ingress behavior |
 | Request parsing | Unit tests exist for bounded JSON parsing | Route-level adapter tests across public and privileged APIs |
 | Payments | Helper-level Zarinpal tests exist; API routes are disabled | Signed provider callback, replay, settlement and reconciliation are NOT RUN |
@@ -84,10 +86,10 @@ Continue to verify that new nested test files are included by the same CI comman
 ## 5. Prioritized follow-up
 
 1. **SEC-02 — ingress and distributed rate limiting:** select the real provider/topology; prove direct-origin denial; adopt edge-managed or shared distributed per-client limits; test spoofed headers, concurrency and multi-instance behavior. See issue #83.
-2. **SEC-03 — protected API coverage:** add route-adapter integration tests for all customer, manager and admin endpoints, including anonymous, wrong-role, wrong-owner, wrong-scope, malformed input, missing/invalid Origin and cache behavior.
-3. **OIDC operational validation:** configure a real provider and execute end-to-end staging sign-in, callback, session persistence, expiry and revocation tests.
-4. **MFA and recovery:** implement step-up controls for privileged actions and a replay-resistant, audited account-recovery lifecycle.
-5. **Production evidence:** complete hosted backup/restore, monitoring, rollback and browser/device acceptance.
+2. **SEC-03 — identity assurance:** 13/13 protected customer/manager/admin route adapters are covered by merged PR #157. Keep SEC-03 open until a real OIDC provider is configured and staging sign-in, callback, expiry, revocation and replay checks are evidenced; then implement and test MFA/step-up, recovery and Android-native sign-in.
+3. **MFA and recovery:** implement step-up controls for privileged actions and a replay-resistant, audited account-recovery lifecycle.
+4. **Production evidence:** complete hosted backup/restore, monitoring, rollback and browser/device acceptance.
+5. **Customer inquiry capability:** confirm whether customers should read their inquiries; the current role matrix does not grant `inquiries:read:self`, and the route integration test correctly records denial.
 
 ## 6. Status vocabulary
 
