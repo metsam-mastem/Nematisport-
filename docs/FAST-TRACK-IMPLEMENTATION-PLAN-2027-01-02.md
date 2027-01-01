@@ -79,17 +79,17 @@ The API snapshot showed open PRs with dependencies. Do not merge a child before 
 
 ## 5. Open-source source register
 
-Reuse strategy: prefer API integration, isolated services, or small independently licensed libraries. No source code is copied until the exact repository license, dependency licenses, security posture, maintenance activity and compatibility are checked.
+Reuse strategy: prefer API integration, isolated services, or small independently licensed libraries. No source code is copied until the exact repository/package license (including an explicit LICENSE file where GitHub reports NOASSERTION), dependency licenses, security posture, maintenance activity and compatibility are checked.
 
 | Candidate | Relevant use | License / boundary | Decision |
 |---|---|---|---|
-| [Medusa](https://github.com/medusajs/medusa) | TypeScript commerce modules, inventory, orders, workflows and admin extension patterns | MIT core; verify each package | High-value architecture/reference candidate; do not replace current app without migration case |
+| [Medusa](https://github.com/medusajs/medusa) | TypeScript commerce modules, inventory, orders, workflows and admin extension patterns | GitHub API reports NOASSERTION for repository license; inspect package-level LICENSE/NOTICE before any reuse | High-value architecture/reference candidate; do not replace current app without migration case |
 | [Vendure](https://github.com/vendurehq/vendure) | TypeScript/GraphQL catalogue, orders, stock, payments and extensible admin | GPLv3 core; paid features separate | Reference or separately deployed service only after license review |
 | [Saleor](https://github.com/saleor/saleor) | Commerce backend and admin extension patterns | Core/dashboard BSD-3-Clause; storefront Paper has separate FSL-1.1-ALv2 terms | Reuse backend concepts; do not assume all ecosystem components share one license |
 | [ERPNext](https://github.com/frappe/erpnext) | BOM, work orders, capacity, subcontracting, inventory, purchasing and accounting | GPL-3.0 | Strong manufacturing/ERP reference; evaluate as separate integration before embedding code |
-| [Carbon](https://github.com/crbnos/carbon) | ERP/MRP/MES/QMS model, work orders, quoting, traceability and shared Postgres schema | Verify exact repository license and maturity before adoption | High-priority technical evaluation for manufacturing bounded context |
+| [Carbon](https://github.com/crbnos/carbon) | ERP/MRP/MES/QMS model, work orders, quoting, traceability and shared Postgres schema | GitHub API reports NOASSERTION; inspect repository license and maturity before adoption | High-priority technical evaluation for manufacturing bounded context |
 | [PrintShopCRM](https://github.com/ColeLundstrom/printshopcrm) | Screen-print/embroidery/DTF quotes, proofs, production board, invoicing and job profitability | AGPL; network-use obligations require legal review | Functional reference or isolated service; do not copy into proprietary distribution without review |
-| [py-impose](https://github.com/ManuYT-dev/py-impose) | PDF resizing, tiling and print-sheet imposition | Verify license at source before vendoring | Candidate for print-prepress worker behind a narrow API |
+| [py-impose](https://github.com/ManuYT-dev/py-impose) | PDF resizing, tiling and print-sheet imposition | GitHub API reports NOASSERTION; do not vendor until an explicit license is verified | Candidate for print-prepress worker behind a narrow API |
 | [Laydown](https://github.com/damt-xyz/laydown) | N-up, booklet, trim/bleed and printer marks | AGPL-3.0 | Standalone tool/reference; do not embed without license decision |
 | [ERP-TexTrac](https://github.com/Mohammed-Muzammil99/ERP-TexTrac) | Garment-stage workflow, WIP validation, QC and RBAC | Verify license, tests and maintenance | Domain workflow reference only pending technical audit |
 | [ParaLogic Textile for ERPNext](https://github.com/ParaLogicTech/textile) | Textile roll-to-roll print orders, panels, repeat calculation and process WIP | GPL-3.0; requires ParaLogic fork | Useful domain reference; not a drop-in app for official ERPNext |
