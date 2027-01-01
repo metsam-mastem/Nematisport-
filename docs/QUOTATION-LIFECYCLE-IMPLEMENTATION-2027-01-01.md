@@ -12,7 +12,7 @@
 - Header totals derived from line quantities, unit prices, line tax, discount, header tax and shipping.
 - Idempotent revision creation using a caller-supplied key and request fingerprint.
 - Customer-only acceptance/rejection for the linked customer; manager access is permission-checked against the inquiry.
-- Stale revision, expired offer and post-acceptance revision changes are rejected.
+- Stale revision and post-acceptance revision changes are rejected. Expired offers are explicitly audited and may be reissued as a new immutable revision while the inquiry remains in the quoted state.
 - Append-only decision and audit records.
 - Protected API endpoints for manager issue, customer read and decision.
 
