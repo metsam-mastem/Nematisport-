@@ -204,6 +204,13 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
     });
     assert.equal(anonymous.status, 401);
 
+    const missingOrigin = await fetch(endpoint, {
+      method: "POST",
+      headers: { ...cookie(fixtures.managerToken), "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(missingOrigin.status, 403, "quotation issue requires same-origin validation");
+
     const wrongScope = await fetch(endpoint, {
       method: "POST",
       headers: { ...cookie(fixtures.otherManagerToken), origin: baseUrl, "content-type": "application/json" },
