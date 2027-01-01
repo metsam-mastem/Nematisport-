@@ -4,12 +4,19 @@ Persian-first bilingual commerce and operations platform for sports/combat appar
 
 ## Product architecture
 - Next.js 15, React 19 and TypeScript.
-- Hosted web application with Persian RTL and English LTR interfaces.
-- Server-managed SQLite persistence for the current single-instance deployment profile.
-- Installable web experience; a native Android application is a separate future deliverable.
-- Deployment target: managed Node.js hosting with persistent storage and controlled ingress.
+- Persian RTL and English LTR interfaces.
+- Current single-instance SQLite persistence with PostgreSQL migration foundation.
+- Installable web experience; native Android is a separate future deliverable.
+- **Primary deployment:** owner-controlled Linux VPS/dedicated server using Docker Compose and Caddy.
+- No managed-hosting provider is required by the application.
 
-## AI customer operations\n- Persian-first Nematisport receptionist for sportswear, combat apparel, custom production, printing, wholesale and customer support.\n- Admin-controlled knowledge imports with provenance, review and publication.\n- Consent-aware conversations, order enquiries, support tickets and operational reporting.\n- See [AI Receptionist Architecture](docs/AI-RECEPTIONIST-ARCHITECTURE.md) for configuration, provider selection and release gates.\n\n## Core workflows
+## AI customer operations
+- Persian-first Nematisport receptionist for sportswear, combat apparel, custom production, printing, wholesale and customer support.
+- Admin-controlled knowledge imports with provenance, review and publication.
+- Consent-aware conversations, order enquiries, support tickets and operational reporting.
+- See [AI Receptionist Architecture](docs/AI-RECEPTIONIST-ARCHITECTURE.md).
+
+## Core workflows
 - Product and variant catalogue with provenance.
 - Customer enquiries and quotation requests.
 - Purchase-request checkout; public checkout does not reserve or decrement stock.
@@ -22,7 +29,14 @@ npm ci
 npm run dev
 ```
 
-Open the development URL printed by Next.js.
+## Self-hosted deployment
+The repository includes a production Dockerfile, Docker Compose profile and a dedicated Linux VPS runbook.
+
+- [Deployment architecture](docs/HYBRID-DEPLOYMENT-ARCHITECTURE.md)
+- [Self-hosted VPS runbook](docs/SELF-HOSTED-VPS.md)
+- [Deployment decision record](docs/adr/ADR-DEPLOY-0001-self-hosted-primary.md)
+
+The current SQLite deployment must run as one application instance with a persistent data volume. Do not scale horizontally until PostgreSQL route migration and data reconciliation are complete.
 
 ## Operational limits
 - Historical Telegram prices and stock are unverified and are not imported as live catalogue data.
@@ -30,6 +44,6 @@ Open the development URL printed by Next.js.
 - The legacy stock-reserving order route remains disabled until reservation, expiry, cancellation and stock-release transitions are implemented and tested.
 - External payment callbacks remain disabled until a public callback endpoint, signature verification, replay protection and reconciliation are qualified.
 - A native Android APK has not been produced.
-- Back up the configured persistent database using the hosting provider's supported snapshot/export procedure.
+- Production release requires off-host encrypted backup, restore evidence, secure ingress, monitoring and owner approval.
 
-Read [Agent execution instructions](AGENTS.md), [Commercial execution plan](docs/COMMERCIAL-EXECUTION-PLAN.md), [Audit report](docs/AUDIT-REPORT-2026-12-26.md), [Remediation register](docs/REMEDIATION-REGISTER.md) and [Project roadmap](docs/PROJECT-ROADMAP.md) before making changes.
+Read [Agent execution instructions](AGENTS.md), [Commercial execution plan](docs/COMMERCIAL-EXECUTION-PLAN.md), [Remediation register](docs/REMEDIATION-REGISTER.md) and [Project roadmap](docs/PROJECT-ROADMAP.md) before making changes.

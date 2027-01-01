@@ -10,7 +10,7 @@
 
 - Product: Persian-first bilingual commerce and operations platform for sports/combat apparel, custom production and commercial printing.
 - Application stack: Next.js 15, React 19 and TypeScript. The current repository includes SQLite persistence; hosted PostgreSQL migration remains a separate required architecture workstream before authoritative multi-user production operation.
-- Production topology: NOT RUN. Vercel is evidenced as preview only. Railway and self-hosted VPS remain candidates, not verified active production providers.
+- Production topology: NOT RUN. Owner-controlled Linux VPS/dedicated server is the selected target; server provisioning, DNS cutover and production deployment have not been performed. Any managed preview is temporary and non-essential.
 - Commercial release: BLOCKED by unresolved ingress, identity, persistence, catalogue approval, payment, manufacturing, restore, quality and legal acceptance.
 - Repository authorization: this execution has explicit owner authorization for repository changes and the listed merges. No production deployment, external provider selection, payment activation or destructive data change has been performed.
 
@@ -158,7 +158,7 @@ Research date: 2026-12-27. Findings are architectural references; no third-party
 - OpenTelemetry semantic conventions: https://opentelemetry.io/docs/specs/semconv/ — standard names and units for traces, metrics and logs.
 - Cloudflare origin security: https://developers.cloudflare.com/fundamentals/reference/http-headers/ — authenticate the edge-to-origin path before trusting visitor-IP headers.
 - Upstash rate-limit SDK: https://upstash.com/docs/redis/sdks/ratelimit-ts/gettingstarted — shared HTTP-based rate limiting; requires a Redis service, credentials and cost approval.
-- Vercel WAF rate limiting: https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting — useful only if Vercel is selected as the production ingress; current evidence identifies Vercel as preview-only.
+- Managed edge WAF/rate limiting remains a future optional ingress layer; the selected first deployment uses the owner's server firewall and Caddy, with application-level/shared rate limiting acceptance still required.
 
 ### Provider and persistence boundary
 
@@ -180,7 +180,7 @@ Do not trust X-Forwarded-For, Forwarded or X-Real-IP until a selected ingress au
 - Commercial workstreams: docs/COMMERCIAL-EXECUTION-PLAN.md
 - Remediation evidence: docs/REMEDIATION-REGISTER.md
 - Architecture sequence: docs/PROJECT-ROADMAP.md
-- Deployment topology: docs/HYBRID-DEPLOYMENT-ARCHITECTURE.md, docs/RAILWAY_DEPLOYMENT.md, docs/SELF-HOSTED-VPS.md
+- Deployment topology: docs/HYBRID-DEPLOYMENT-ARCHITECTURE.md, docs/SELF-HOSTED-VPS.md, docs/adr/ADR-DEPLOY-0001-self-hosted-primary.md
 - Identity boundary: docs/SECURITY-IDENTITY-ARCHITECTURE.md
 - Security blocker: https://github.com/metsam-mastem/Nematisport-/issues/83
 - Project control: https://github.com/metsam-mastem/Nematisport-/issues/115
@@ -223,7 +223,7 @@ The following changes were integrated after the baseline above. Their CI evidenc
 
 ### Deployment constraint
 
-Vercel preview deployment attempts for PRs #136–#138 encountered the provider's api-deployments-free-per-day limit (more than 100 deployments/day). This is a provider quota constraint, not a failing repository CI or Docker build. Vercel remains preview-only; production topology is NOT RUN.
+Earlier temporary managed-preview attempts encountered a provider deployment quota. This was an optional preview limitation, not a failing repository CI or Docker build. The project owner has now selected an owner-controlled Linux server as the primary target; managed preview hosting is disposable and not required for development, CI, release packaging or production.
 
 ### Next execution order
 

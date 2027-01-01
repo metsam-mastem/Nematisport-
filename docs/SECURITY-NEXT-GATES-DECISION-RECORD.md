@@ -109,7 +109,7 @@ Do not ship recovery until abuse cases, expiry, replay prevention, notification 
 ## 6. Must / must not
 **Must:** keep SEC-02/SEC-03 open until evidence is attached; preserve the 13/13 route suite as CI gate; keep payments disabled; record actual provider, region, ingress, origin and DB topology before tuning IP controls.
 
-**Must not:** trust all forwarded headers; assume Railway/Vercel/VPS is active without evidence; horizontally scale SQLite and call its limiter distributed; treat login as proof of recent MFA; add email-only recovery or email-based identity linking; claim production readiness from build/static/route tests alone.
+**Must not:** trust all forwarded headers; assume any hosting provider or VPS is active without evidence; horizontally scale SQLite and call its limiter distributed; treat login as proof of recent MFA; add email-only recovery or email-based identity linking; claim production readiness from build/static/route tests alone.
 
 ## 7. Research references
 1. [RFC 9700 — OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700.html) — PKCE, transaction binding, CSRF and mix-up protections.

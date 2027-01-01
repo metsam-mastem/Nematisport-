@@ -48,4 +48,4 @@ The current failure is a manifest provenance problem: one upstream Telegram CDN 
 5. Establish trusted ingress and per-client/distributed rate limiting; do not trust caller-supplied forwarding headers.
 6. Verify payment callback signature, replay defense, idempotency and reconciliation before enabling payment.
 7. Resolve stale Telegram manifest media and review the write-capable sync workflow.
-8. Verify current security workflow and release artifact runs; Vercel preview is separately rate-limited and no production deployment is claimed.
+8. Verify current security workflow and release artifact runs; any temporary managed preview is separate from the self-hosted production target and no production deployment is claimed.
