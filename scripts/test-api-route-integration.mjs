@@ -215,7 +215,9 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
   await t.test("customer orders route allows the owner and rejects a manager role", async () => {
     const allowed = await fetch(`${baseUrl}/api/account/orders`, { headers: cookie(fixtures.customerToken) });
     assert.equal(allowed.status, 200);
-    assert.deepEqual(await allowed.json(), { orders: [] });
+    const customerPayload = await allowed.json();
+    assert.equal(customerPayload.orders.length, 1);
+    assert.equal(customerPayload.orders[0].id, fixtures.orderId);
     assert.equal(allowed.headers.get("cache-control"), "no-store");
 
     const wrongRole = await fetch(`${baseUrl}/api/account/orders`, { headers: cookie(fixtures.managerToken) });
