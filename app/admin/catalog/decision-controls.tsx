@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 const stages = [
@@ -19,7 +19,7 @@ export default function CatalogDecisionControls({ candidateId }: { candidateId: 
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
     if (status === "approved" && !evidenceRef.trim()) {
