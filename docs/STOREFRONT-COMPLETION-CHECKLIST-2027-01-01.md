@@ -2,7 +2,7 @@
 
 **Control ID:** NMS-STOREFRONT-2027-01-01  
 **Repository:** https://github.com/metsam-mastem/Nematisport-  
-**Baseline:** PR #153 head `4b80a0c549c9bf94db04d83710a615d8695db875` (stacked branch; not merged)  
+**Reference review:** PR #153 current inspected head `9809efc7cab253dbcc4157ba09e2fbc61ceddc0d` (open; not merged)  
 **Updated:** 2027-01-01  
 **Rule:** A task is complete only when its acceptance evidence exists. Planned work, code presence, document count and commit count do not earn completion credit.
 
@@ -21,7 +21,7 @@ The score is based on ten release gates below. Only three gates currently have i
 | G5 Verified products, variants, price and inventory | 15 | [ ] BLOCKED | No seller-confirmed current price, variant-level stock, currency policy and media-rights evidence set is available for publication. | 0 |
 | G6 Reservation and order lifecycle | 10 | [ ] NOT RUN | Implement atomic reservation, expiry, cancellation, release, immutable order snapshots, concurrency and idempotency tests. | 0 |
 | G7 Payment, shipping and fulfilment | 10 | [ ] BLOCKED | Payment callbacks are disabled. Implement signed callbacks, replay protection, settlement reconciliation, shipping, delivery and refunds before activation. | 0 |
-| G8 Admin roles, customer operations and audit | 5 | [ ] IN PROGRESS | Identity, admin and audit foundations exist. PR #153 adds custom-role and responsive refinements but is open and its latest inspected CI run failed one test. | 0 |
+| G8 Admin roles, customer operations and audit | 5 | [ ] IN PROGRESS | Identity, admin and audit foundations exist. PR #153 adds custom-role and responsive refinements but is open; an earlier CI run failed one test, while CI and security checks for the current head are still in progress. | 0 |
 | G9 Browser, accessibility, responsive and performance acceptance | 10 | [ ] NOT RUN | No passing browser E2E, automated accessibility report, manual RTL/LTR device matrix or performance baseline was found for this execution. | 0 |
 | G10 Production release and recovery | 5 | [ ] NOT RUN | Verify hosting, trusted ingress, secrets, database topology, monitoring, backup/restore, rollback and release artifact. | 0 |
 | **Total** | **100** | | | **30%** |
@@ -125,7 +125,7 @@ The score is based on ten release gates below. Only three gates currently have i
 
 - PR #153: responsive storefront refinement plus custom-role administration. Keep its changed files isolated until its review/CI is reconciled.
 - PR #146 and #147: server installation and native clients are separate release workstreams; #147 is stacked on #146.
-- This checklist branch is stacked on PR #153 head. It does not merge or modify main.
+- This checklist branch is independent and based on `main`; it does not merge or modify main.
 - Do not merge, deploy, enable payment, alter production data or remove existing assets as part of checklist maintenance.
 
 ## Progress update protocol
