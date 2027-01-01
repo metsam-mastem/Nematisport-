@@ -116,6 +116,7 @@ function seedIdentityFixtures(filename) {
     managerOnlyToken: managerOnlySession.token,
     otherManagerToken: otherManagerSession.token,
     targetUserId: targetIdentity.userId,
+    adminUserId: adminIdentity.userId,
     orderId,
     orderItemId,
     requestId,
@@ -358,18 +359,29 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
     const endpoint = baseUrl + "/api/admin/users/" + fixtures.targetUserId + "/suspend";
     const anonymous = await fetch(endpoint, { method: "POST", headers: { origin: baseUrl } });
     assert.equal(anonymous.status, 401);
+    assert.equal(anonymous.headers.get("cache-control"), "no-store");
 
     const manager = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.managerToken), origin: baseUrl } });
     assert.equal(manager.status, 403);
+    assert.equal(manager.headers.get("cache-control"), "no-store");
 
     const crossOrigin = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.adminToken), origin: "https://attacker.invalid" } });
     assert.equal(crossOrigin.status, 403);
     assert.deepEqual(await crossOrigin.json(), { error: "invalid_origin" });
+    assert.equal(crossOrigin.headers.get("cache-control"), "no-store");
+
+    const self = await fetch(baseUrl + "/api/admin/users/" + fixtures.adminUserId + "/suspend", {
+      method: "POST", headers: { ...cookie(fixtures.adminToken), origin: baseUrl },
+    });
+    assert.equal(self.status, 409);
+    assert.deepEqual(await self.json(), { error: "self_suspension_forbidden" });
+    assert.equal(self.headers.get("cache-control"), "no-store");
 
     const invalid = await fetch(baseUrl + "/api/admin/users/not-a-uuid/suspend", {
       method: "POST", headers: { ...cookie(fixtures.adminToken), origin: baseUrl },
     });
     assert.equal(invalid.status, 422);
+    assert.equal(invalid.headers.get("cache-control"), "no-store");
 
     assert.match(fixtures.targetUserId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/i);
     const allowed = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.adminToken), origin: baseUrl } });
