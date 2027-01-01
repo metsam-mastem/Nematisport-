@@ -5,12 +5,14 @@ import AdminUserControls from "@/components/admin-user-controls";
 import {getCurrentIdentitySession} from "@/lib/identity-server";
 import {authorizeAccess} from "@/lib/identity-access.mjs";
 import {listIdentityUsers} from "@/lib/identity-store.mjs";
+import {listCustomRoles} from "@/lib/custom-role-store.mjs";
 export const runtime="nodejs";
 export default async function AdminUsersPage(){
  const session=await getCurrentIdentitySession();
  if(!session)redirect("/login?next=%2Fadmin%2Fusers");
  if(!authorizeAccess(session,"roles:read"))redirect("/forbidden");
  const users=listIdentityUsers({limit:100});
+ const customRoles=listCustomRoles({actorSession:session});
  return <PortalShell title="مدیریت کاربران" subtitle="حساب‌ها، نقش‌ها و قلمروهای دسترسی." roleLabel="Administrator / Users">
   <div className="mb-5 flex flex-wrap gap-4 text-sm"><Link href="/admin" className="text-cyan-300">مرکز ادمین</Link><Link href="/admin/audit" className="text-cyan-300">ممیزی رویدادها</Link></div>
   <div className="overflow-x-auto rounded-xl border border-white/10"><table className="w-full min-w-[760px] text-right text-sm">
