@@ -197,7 +197,7 @@ Sources: https://github.com/ossf/scorecard-action and https://github.com/rhysd/a
 - PR #175 merge: **PASS**.
 - PR #175 post-merge CI, Security, supply-chain analysis and Release Delivery: **PASS**.
 - PR #176 Roboto 6.0.0 update: **MERGED**; exact-head CI, PostgreSQL runtime, CodeQL, dependency audit and zizmor: **PASS**.
-- PR #181 prebuilt Docker packaging and task manifest: **MERGED**; exact-head CI, CodeQL, dependency audit and zizmor: **PASS**. Post-merge CI, Security and Release Delivery were still running at the last inspection; supply-chain analysis: **PASS**.
+- PR #181 prebuilt Docker packaging and task manifest: **MERGED**; exact-head CI, CodeQL, dependency audit and zizmor: **PASS**. Post-merge CI, Security, supply-chain analysis and Release Delivery: **PASS**.
 - OpenHands SDK execution in this repository: **NOT RUN**.
 - Open-SWE deployment: **NOT RUN**.
 - actionlint / Scorecard integration: **NOT RUN**.
