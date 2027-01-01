@@ -9,8 +9,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: security-analysis-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: security-analysis-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # Do not cancel the default-branch security evidence when another commit lands.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
 jobs:
   codeql:
     name: CodeQL (JavaScript / TypeScript)
