@@ -18,7 +18,7 @@ const messages = {
     details: "مشخصات سفارش، جنس، ابعاد، طرح یا توضیحات فنی",
     submit: "ارسال درخواست",
     sending: "در حال ارسال...",
-    success: "درخواست ثبت شد. برای پیگیری با شما تماس گرفته می‌شود.",
+    success: "درخواست ثبت شد. کد پیگیری:",
     error: "ثبت درخواست انجام نشد. کمی بعد دوباره تلاش کنید.",
     required: "این فیلد الزامی است.",
   },
@@ -35,7 +35,7 @@ const messages = {
     details: "Order specifications, material, dimensions, artwork or technical notes",
     submit: "Submit enquiry",
     sending: "Submitting...",
-    success: "Your enquiry was received. Our team will contact you.",
+    success: "Your enquiry was received. Reference:",
     error: "The enquiry could not be submitted. Please try again.",
     required: "This field is required.",
   },
@@ -48,6 +48,7 @@ export default function OrderInquiryForm({ locale = "fa", initialType = "apparel
   const t = messages[locale];
   const [type, setType] = useState<InquiryType>(initialType);
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [inquiryId, setInquiryId] = useState<string | null>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,10 +66,16 @@ export default function OrderInquiryForm({ locale = "fa", initialType = "apparel
         body: JSON.stringify(payload),
       });
       if (!response.ok) throw new Error("submission_failed");
+      const result: unknown = await response.json();
+      if (!result || typeof result !== "object" || !("inquiryId" in result) || typeof result.inquiryId !== "string" || !result.inquiryId.trim()) {
+        throw new Error("missing_inquiry_reference");
+      }
+      setInquiryId(result.inquiryId);
       form.reset();
       setType(initialType);
       setStatus("success");
     } catch {
+      setInquiryId(null);
       setStatus("error");
     }
   }
@@ -93,7 +100,7 @@ export default function OrderInquiryForm({ locale = "fa", initialType = "apparel
       </div>
       <div className="inquiry-submit">
         <button className="button button-lime" type="submit" disabled={status === "sending"}>{status === "sending" ? t.sending : t.submit}</button>
-        <p role="status" aria-live="polite">{status === "success" ? t.success : status === "error" ? t.error : ""}</p>
+        <p role="status" aria-live="polite">{status === "success" ? <>{t.success} <strong dir="ltr">{inquiryId}</strong></> : status === "error" ? t.error : ""}</p>
       </div>
     </form>
   );

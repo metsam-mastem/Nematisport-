@@ -1,0 +1,131 @@
+{
+  "dataset_id": "nemati-commerce-demo-2027-01",
+  "dataset_type": "DEMO_ONLY",
+  "locale": [
+    "fa-IR",
+    "en"
+  ],
+  "currency": null,
+  "pricing_policy": "UNCONFIGURED_DO_NOT_PUBLISH",
+  "inventory_policy": "ZERO_STOCK_DO_NOT_SELL",
+  "products": [
+    {
+      "slug": "demo-performance-training-tshirt",
+      "name_fa": "تی‌شرت تمرینی تنفس‌پذیر",
+      "name_en": "Performance Training T-Shirt",
+      "category": "sportswear",
+      "description_fa": "تی‌شرت تمرینی سبک برای استفاده روزمره و فعالیت ورزشی. جنس، گرماژ و فناوری پارچه باید با مشخصات واقعی تولید تأیید شود.",
+      "description_en": "Lightweight training T-shirt for everyday sports use. Fabric composition, GSM and performance claims require supplier verification.",
+      "status": "demo_unpublished",
+      "price_toman": null,
+      "stock_quantity": 0,
+      "variants": [
+        {
+          "sku": "DEMO-TSHIRT-BLK-M",
+          "size": "M",
+          "color": "مشکی",
+          "is_active": false
+        },
+        {
+          "sku": "DEMO-TSHIRT-BLK-L",
+          "size": "L",
+          "color": "مشکی",
+          "is_active": false
+        },
+        {
+          "sku": "DEMO-TSHIRT-WHT-M",
+          "size": "M",
+          "color": "سفید",
+          "is_active": false
+        }
+      ]
+    },
+    {
+      "slug": "demo-team-football-jersey",
+      "name_fa": "پیراهن تیمی فوتبال",
+      "name_en": "Team Football Jersey",
+      "category": "teamwear",
+      "description_fa": "نمونهٔ پیراهن تیمی با امکان تعریف رنگ، شماره و نام بازیکن. نوع پارچه و روش چاپ باید پیش از ثبت سفارش نهایی شود.",
+      "description_en": "Sample team jersey with configurable colors, player numbers and names. Fabric and print method must be confirmed before quoting.",
+      "status": "demo_unpublished",
+      "price_toman": null,
+      "stock_quantity": 0,
+      "variants": [
+        {
+          "sku": "DEMO-JERSEY-RED-M",
+          "size": "M",
+          "color": "قرمز",
+          "is_active": false
+        },
+        {
+          "sku": "DEMO-JERSEY-BLU-L",
+          "size": "L",
+          "color": "آبی",
+          "is_active": false
+        }
+      ]
+    },
+    {
+      "slug": "demo-custom-printed-hoodie",
+      "name_fa": "هودی چاپ سفارشی",
+      "name_en": "Custom Printed Hoodie",
+      "category": "custom-apparel",
+      "description_fa": "نمونهٔ هودی قابل سفارش با طرح اختصاصی. فایل طرح، محل چاپ، تعداد رنگ و تیراژ در مرحلهٔ استعلام بررسی می‌شود.",
+      "description_en": "Custom hoodie concept. Artwork, print placement, color count and order quantity are reviewed during quotation.",
+      "status": "demo_unpublished",
+      "price_toman": null,
+      "stock_quantity": 0,
+      "variants": [
+        {
+          "sku": "DEMO-HOODIE-GRY-M",
+          "size": "M",
+          "color": "طوسی",
+          "is_active": false
+        },
+        {
+          "sku": "DEMO-HOODIE-BLK-XL",
+          "size": "XL",
+          "color": "مشکی",
+          "is_active": false
+        }
+      ]
+    },
+    {
+      "slug": "demo-training-track-pants",
+      "name_fa": "شلوار ورزشی تمرینی",
+      "name_en": "Training Track Pants",
+      "category": "sportswear",
+      "description_fa": "نمونهٔ شلوار ورزشی مناسب تمرین. جدول سایزبندی و مشخصات پارچه باید توسط تولیدکننده تکمیل شود.",
+      "description_en": "Training track pants concept. Size chart and fabric specifications must be supplied by production.",
+      "status": "demo_unpublished",
+      "price_toman": null,
+      "stock_quantity": 0,
+      "variants": [
+        {
+          "sku": "DEMO-PANTS-BLK-M",
+          "size": "M",
+          "color": "مشکی",
+          "is_active": false
+        },
+        {
+          "sku": "DEMO-PANTS-BLK-L",
+          "size": "L",
+          "color": "مشکی",
+          "is_active": false
+        }
+      ]
+    },
+    {
+      "slug": "demo-event-banner-print",
+      "name_fa": "چاپ بنر و اقلام تبلیغاتی",
+      "name_en": "Banner & Promotional Printing",
+      "category": "printing",
+      "description_fa": "نمونهٔ خدمت چاپ با ابعاد، جنس متریال، نوع چاپ و زمان تحویل قابل تعیین در استعلام سفارش.",
+      "description_en": "Printing service concept with dimensions, substrate, print method and delivery time confirmed per inquiry.",
+      "status": "demo_unpublished",
+      "price_toman": null,
+      "stock_quantity": 0,
+      "variants": []
+    }
+  ]
+}
