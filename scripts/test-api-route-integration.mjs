@@ -130,6 +130,15 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
 
   const cookie = (token) => ({ cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` });
 
+  await t.test("custom role catalog GET permits authenticated read without an Origin header", async () => {
+    const response = await fetch(`${baseUrl}/api/admin/roles`, {
+      headers: cookie(fixtures.adminToken),
+    });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { roles: [] });
+  });
+
   await t.test("AI receptionist admin APIs reject anonymous and manager sessions", async () => {
     const endpoints = [
       "/api/admin/ai-receptionist/knowledge",
