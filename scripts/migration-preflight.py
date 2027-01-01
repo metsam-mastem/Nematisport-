@@ -21,14 +21,14 @@ EXPECTED_TABLES = (
 REQUIRED_COLUMNS = {
     "order_inquiries": ("id", "customer_name", "phone", "inquiry_type", "quantity", "details", "ai_consent_recorded", "status", "created_at"),
     "products": ("id", "slug", "name_fa", "name_en", "category", "status", "created_at"),
-    "product_variants": ("id", "product_id", "sku", "price_toman", "stock_quantity", "is_active"),
-    "commerce_orders": ("id", "order_number", "idempotency_key", "customer_name", "phone", "subtotal_toman", "shipping_toman", "total_toman", "status", "created_at"),
-    "commerce_order_items": ("id", "order_id", "product_name_snapshot", "production_status", "unit_price_toman", "quantity", "line_total_toman", "created_at"),
-    "payment_transactions": ("id", "order_id", "provider", "amount_toman", "status", "idempotency_key", "created_at"),
+    "product_variants": ("id", "product_id", "sku", "price_toman", "currency_code", "price_minor_units", "stock_quantity", "is_active"),
+    "commerce_orders": ("id", "order_number", "idempotency_key", "customer_name", "phone", "subtotal_toman", "shipping_toman", "total_toman", "currency_code", "subtotal_minor_units", "discount_minor_units", "tax_minor_units", "shipping_minor_units", "total_minor_units", "status", "created_at"),
+    "commerce_order_items": ("id", "order_id", "product_name_snapshot", "production_status", "unit_price_toman", "currency_code", "unit_price_minor_units", "discount_minor_units", "tax_minor_units", "line_total_minor_units", "quantity", "line_total_toman", "created_at"),
+    "payment_transactions": ("id", "order_id", "provider", "amount_toman", "currency_code", "amount_minor_units", "status", "idempotency_key", "created_at"),
     "rate_limits": ("scope", "key_hash", "count", "reset_at"),
     "audit_events": ("id", "event_type", "entity_type", "entity_id", "payload_json", "created_at"),
-    "cart_checkout_requests": ("id", "request_number", "idempotency_key", "customer_name", "phone", "subtotal_toman", "status", "created_at"),
-    "cart_checkout_request_items": ("id", "request_id", "product_name_snapshot", "review_status", "unit_price_toman", "quantity", "line_total_toman", "created_at"),
+    "cart_checkout_requests": ("id", "request_number", "idempotency_key", "customer_name", "phone", "subtotal_toman", "currency_code", "subtotal_minor_units", "discount_minor_units", "tax_minor_units", "shipping_minor_units", "total_minor_units", "status", "created_at"),
+    "cart_checkout_request_items": ("id", "request_id", "product_name_snapshot", "review_status", "unit_price_toman", "currency_code", "unit_price_minor_units", "discount_minor_units", "tax_minor_units", "line_total_minor_units", "quantity", "line_total_toman", "created_at"),
     "ai_knowledge_sources": ("id", "title", "category", "content", "sha256", "status", "uploaded_by", "created_at", "updated_at"),
     "ai_knowledge_chunks": ("id", "source_id", "ordinal", "content", "start_offset", "end_offset"),
     "ai_conversations": ("id", "language", "status", "intent", "consent_recorded", "created_at", "updated_at"),
@@ -184,7 +184,7 @@ def preflight(snapshot_path: Path, manifest_path: Path) -> dict[str, Any]:
                     value = row[column]
                     if value is None:
                         continue
-                    if column in BIGINT_COLUMNS:
+                    if column in BIGINT_COLUMNS or column.endswith("_minor_units"):
                         if not isinstance(value, int) or not -(2**63) <= value <= (2**63 - 1):
                             add_issue("integer_storage_type_mismatch", table_name, column, reference)
                     elif column in INTEGER_COLUMNS:
