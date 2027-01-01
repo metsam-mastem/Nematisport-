@@ -1,78 +1,89 @@
-# Hybrid Deployment Architecture — Nematisport
+# Deployment Architecture — Self-Hosted Primary
 
-## Decision record
+**Decision:** Nematisport is designed to run on an owner-controlled Linux server. Managed preview hosting is temporary and optional; it is not part of the production architecture.
 
-- **Selected strategy:** Hybrid, provider-portable.
-- **Decision status:** Provisional; current architecture direction approved on 2026-12-26.
-- **Active production topology:** Not yet verified or selected.
-- **Change policy:** The owner may change this strategy later without redesigning application security or data contracts.
+See [ADR-DEPLOY-0001](adr/ADR-DEPLOY-0001-self-hosted-primary.md) for the decision record and [Dedicated VPS Runbook](SELF-HOSTED-VPS.md) for operational steps.
 
-“Hybrid” means the system can use different providers for distinct responsibilities. It does **not** mean that the current SQLite-backed application is safe to run as multiple active production copies.
+## Target topology
 
-## Target responsibility split
+```text
+Internet
+  |
+  v
+Owner-controlled DNS
+  |
+  v
+Server firewall (80/443; restricted SSH)
+  |
+  v
+Caddy — TLS + reverse proxy
+  |
+  | 127.0.0.1:3000
+  v
+Docker Compose
+  |
+  +-- Next.js 15 / Node.js 22 standalone app
+  |
+  +-- Persistent host volume
+  |     +-- SQLite (current single-writer phase)
+  |     +-- Private artwork storage (future, not yet implemented)
+  |
+  +-- Encrypted off-host backup destination
+```
 
-| Layer | Intended responsibility | Current constraint |
+## Current application constraints
+
+- The repository already contains a multi-stage Node.js 22 Dockerfile.
+- `next.config.ts` uses `output: "standalone"`.
+- `docker-compose.yml` binds the app to `127.0.0.1:3000` and mounts a named persistent volume at `/data`.
+- SQLite is the active business persistence layer. Run exactly one application instance.
+- PostgreSQL runtime and migration groundwork exists, but business route migration and production database provisioning are incomplete.
+- No artwork upload/download endpoint or private object-storage adapter is active.
+
+## Deployment principles
+
+1. Build once in CI and deploy the same reviewed container artifact to staging and production.
+2. Use immutable release tags/commit SHAs; never deploy arbitrary working branches.
+3. Keep secrets outside Git and image layers.
+4. Keep application port 3000 private; Caddy is the only public web ingress.
+5. Keep durable data outside the application image and container writable layer.
+6. Back up encrypted data off-host and test restoration.
+7. Do not horizontally scale while SQLite is authoritative.
+8. Treat managed preview deployments as disposable review environments only; the app must remain buildable and runnable without them.
+
+## Server responsibilities
+
+| Layer | Selected approach | Status |
 |---|---|---|
-| Edge / DNS / TLS / WAF | Public entry, TLS termination, request filtering and edge rate limits | Provider and trusted-proxy contract must be verified before trusting client IP metadata |
-| Preview / frontend review | Vercel may host pull-request previews and UI review | Preview data only; not the production system of record |
-| Application runtime | One active production Next.js runtime on a supported persistent host (Railway or self-hosted VPS are documented candidates) | Keep one active instance while SQLite is authoritative |
-| Database | Durable application records | Current SQLite file must live on persistent storage and have one active writer |
-| Media / object storage | Future durable shared media storage | Existing verified local assets remain in the repository; no external storage provider is selected |
-| Observability / backups | Independent monitoring, encrypted backups and restore drills | Must be qualified for the actual selected host |
+| Server | Owner-controlled Linux VPS/dedicated host | Target; not provisioned/verified |
+| Runtime | Docker Compose + Node.js 22 standalone | Implemented in repository; host deployment not run |
+| Reverse proxy | Caddy with automatic HTTPS | Documented; not provisioned |
+| Database | SQLite on persistent volume | Implemented; single instance only |
+| Future database | PostgreSQL after route/data migration | Foundation exists; production cutover not run |
+| Artwork | Private persistent host directory, off-host backups | Design target; upload flow not implemented |
+| Monitoring | Host/container health, disk, TLS, backup age | Runbook requirement; not verified |
+| Backup | Encrypted off-host backup + restore drill | Scripts/runbook exist; production destination not configured |
 
-## Safe operating modes
+## Release gates
 
-### Mode A — Current transitional mode
+Before public DNS cutover:
+- Owner confirms server access, IP, region, DNS control and domain.
+- Firewall, SSH hardening, Caddy TLS and direct-origin restrictions are verified.
+- Docker image starts with persistent volume and health endpoint passes.
+- Critical business/admin journeys pass on staging.
+- Authentication, authorization, CSRF/origin and rate-limit behavior are verified behind the real ingress.
+- Backup is stored off-host and a restore drill passes.
+- Logs/alerts, disk capacity, rollback artifact and maintenance procedure are ready.
+- Owner explicitly approves DNS cutover.
 
-- One active production application runtime.
-- SQLite on a durable volume attached to that runtime.
-- Vercel restricted to previews and non-production UI validation.
-- Edge ingress may be hosted separately, but its provider must be selected and documented before application code trusts any forwarded client-IP value.
-- Backups are external to the application container and restore-tested.
+## Scaling gate
 
-### Mode B — Future horizontally scalable hybrid mode
+SQLite is not a multi-instance shared database. Before adding replicas, finish PostgreSQL repository conversion, snapshot import and reconciliation, staging cutover, backup/restore and rollback rehearsal; replace local rate-limit state with a shared mechanism and verify session/job behavior.
 
-Only after a reviewed migration:
-- Move application persistence from SQLite to a shared managed database such as PostgreSQL.
-- Move user uploads and mutable media to shared object storage.
-- Replace instance-local counters with a shared distributed rate limiter or verified edge-managed limits.
-- Define session, background-job, cache, migration and rollback behavior across providers.
-- Verify direct-origin blocking and trusted ingress with staging evidence.
-- Run concurrency and multi-instance tests before increasing production replicas.
+## Related documents
 
-## Non-negotiable security boundaries
-
-- Never trust arbitrary `X-Forwarded-For`, `Forwarded` or `X-Real-IP` headers.
-- Never add a trust-all-proxies or caller-controlled proxy setting.
-- Do not infer the real client IP from undocumented platform behavior.
-- Do not expose the application origin directly if the edge layer is expected to enforce security policy.
-- Do not run multiple writers against one SQLite database file.
-- Do not treat successful CI, a preview URL or a healthy container as proof of production readiness.
-
-## Provider change procedure
-
-A future provider change must be handled through a deployment profile, not application-code assumptions:
-1. Record the provider, ingress chain, origin network path and direct-origin restrictions.
-2. Confirm documented client-IP and health-check behavior.
-3. Validate TLS, forwarded-header overwrite behavior, request-size limits and edge rate limiting.
-4. Test forged forwarding headers, missing headers, proxy re-origin, direct-origin access and multiple instances.
-5. Verify durable database/media storage, backup and restore.
-6. Attach staging evidence and update the selected runbook.
-7. Only then change the production ingress or scale-out configuration.
-
-## Open decisions
-
-- Actual production ingress provider and origin network path.
-- Whether Vercel is currently used only for previews or also for any live traffic.
-- Whether Railway or a self-hosted VPS is the active application runtime.
-- Shared database and object-storage providers for the future scale-out mode.
-- Edge rate-limit product, thresholds, observability and false-positive override policy.
-
-These are deliberately left unresolved rather than guessed. Issue [#83](https://github.com/metsam-mastem/Nematisport-/issues/83) remains a release blocker until ingress and distributed rate-limit acceptance evidence exists.
-
-## Related runbooks
-
-- [Deployment profiles](RAILWAY_DEPLOYMENT.md)
-- [Security operations](SECURITY-OPERATIONS.md)
+- [Self-hosted VPS runbook](SELF-HOSTED-VPS.md)
+- [Deployment decision](adr/ADR-DEPLOY-0001-self-hosted-primary.md)
 - [Backup and restore](OPS-BACKUP-RESTORE.md)
-- [Remediation register](REMEDIATION-REGISTER.md)
+- [Security operations](SECURITY-OPERATIONS.md)
+- [Project status](PROJECT-STATUS.md)
