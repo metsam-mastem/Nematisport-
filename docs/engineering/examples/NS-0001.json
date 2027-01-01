@@ -1,0 +1,64 @@
+{
+  "task_id": "NS-0001",
+  "title": "Add engineering task manifest contract",
+  "requirement": "Define a machine-readable, bounded task manifest for future agent-assisted repository work. The manifest must constrain paths, ownership, acceptance evidence, budgets and permissions.",
+  "scope": {
+    "in_scope": [
+      "JSON Schema for engineering task manifests",
+      "One documentation-only example manifest"
+    ],
+    "out_of_scope": [
+      "Agent runtime deployment",
+      "GitHub App credential provisioning",
+      "Automatic merge or deployment"
+    ]
+  },
+  "dependencies": [],
+  "allowed_paths": [
+    "schemas/engineering-task.schema.json",
+    "docs/engineering/examples/NS-0001.json"
+  ],
+  "file_ownership": {
+    "schemas/engineering-task.schema.json": "single-task-writer",
+    "docs/engineering/examples/NS-0001.json": "single-task-writer"
+  },
+  "acceptance": [
+    {
+      "id": "AC-01",
+      "criterion": "The schema rejects unknown properties and requires all task control fields.",
+      "verification": "Validate schema structure and inspect required/additionalProperties definitions.",
+      "expected": "Unknown fields are rejected."
+    },
+    {
+      "id": "AC-02",
+      "criterion": "The example grants no secret, production-data, merge or deployment access.",
+      "verification": "Inspect execution fields in the example manifest.",
+      "expected": "All privileged capabilities are false."
+    },
+    {
+      "id": "AC-03",
+      "criterion": "The example declares explicit file ownership and one writer.",
+      "verification": "Inspect file_ownership and max_parallel_writers.",
+      "expected": "No overlapping writers."
+    }
+  ],
+  "risk_class": "documentation",
+  "budget": {
+    "max_runtime_minutes": 15,
+    "max_tool_calls": 30,
+    "max_llm_cost_usd": 1
+  },
+  "execution": {
+    "mode": "isolated_workspace",
+    "repository_write": "pull_request",
+    "merge_permission": false,
+    "deployment_permission": false,
+    "production_data_access": false,
+    "secret_access": false,
+    "max_parallel_writers": 1
+  },
+  "evidence": [
+    "https://github.com/metsam-mastem/Nematisport-/pull/179"
+  ],
+  "status": "proposed"
+}

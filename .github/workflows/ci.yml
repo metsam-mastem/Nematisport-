@@ -38,13 +38,16 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm audit --audit-level=high
-      - run: npm run build
+      - name: Build Next.js production artifact
+        run: mkdir -p public && npm run build
+      - name: Verify standalone artifact for Docker packaging
+        run: test -f .next/standalone/server.js && test -d .next/static
       - name: Test protected API route handlers against isolated production server
         run: npm run test:route-integration
       - name: Validate Docker Compose configuration
         run: docker compose config --quiet
       - name: Build production Docker image
-        run: docker build --tag nematisport:ci .
+        run: docker buildx build --load --build-context prebuilt=.next --target prebuilt-runner --tag nematisport:ci .
       - name: Smoke-test production container and database readiness
         run: |
           set -eu
