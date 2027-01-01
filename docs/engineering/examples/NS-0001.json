@@ -18,16 +18,10 @@
     "schemas/engineering-task.schema.json",
     "docs/engineering/examples/NS-0001.json"
   ],
-  "file_ownership": [
-    {
-      "path": "schemas/engineering-task.schema.json",
-      "writer": "single-task-writer"
-    },
-    {
-      "path": "docs/engineering/examples/NS-0001.json",
-      "writer": "single-task-writer"
-    }
-  ],
+  "file_ownership": {
+    "schemas/engineering-task.schema.json": "single-task-writer",
+    "docs/engineering/examples/NS-0001.json": "single-task-writer"
+  },
   "acceptance": [
     {
       "id": "AC-01",
