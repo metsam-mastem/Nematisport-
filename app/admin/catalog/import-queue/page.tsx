@@ -12,11 +12,12 @@ const labels: Record<string,string> = {
   imported:"واردشده", needs_review:"در انتظار بازبینی", verified:"راستی‌آزمایی‌شده",
   approved:"تأییدشده", published:"منتشرشده", rejected:"ردشده"
 };
+type QueueItem = { id: string; sourceRef: string; state: string; revision: number; createdBy: string; updatedAt: string | number | Date };
 export default async function CatalogImportQueuePage() {
   const session = await getCurrentIdentitySession();
   if (!session) redirect("/login?next=%2Fadmin%2Fcatalog%2Fimport-queue");
   if (!authorizeAccess(session,"catalog:read:any")) redirect("/forbidden");
-  let items: Awaited<ReturnType<typeof listCatalogImportQueue>> = [];
+  let items: QueueItem[] = [];
   let unavailable = false;
   try { items = await listCatalogImportQueue(); } catch { unavailable = true; }
   return <PortalShell title="صف واردسازی کاتالوگ" subtitle="ثبت و پیگیری منابع واردشده؛ این صف به‌تنهایی مجوز فروش یا انتشار محصول نیست." roleLabel="NEMATISPORT / IMPORT QUEUE">
