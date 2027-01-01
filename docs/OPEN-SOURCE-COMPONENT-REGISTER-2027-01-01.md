@@ -1,0 +1,43 @@
+# Nematisport — Open-Source Component Register
+
+**Date:** 2027-01-01  
+**Purpose:** Reuse mature source code to accelerate the existing Next.js storefront without importing an incompatible second commerce platform.  
+**Current adoption state:** Research complete for the candidates below; no external application repository has been bulk-copied into Nematisport.
+
+## Decisions
+
+| Candidate | Source / observed stack | License evidence | Reusable value | Decision |
+|---|---|---|---|---|
+| Medusa core | https://github.com/medusajs/medusa — TypeScript/Node commerce modules, workflows, providers, admin APIs | Repository LICENSE says MIT except materials identified by ENTERPRISE-LICENSE.md | Commerce domain boundaries, workflow orchestration, idempotent service patterns, provider adapters | **Reference + selective implementation.** Do not copy Enterprise RBAC/OIDC/audit material. Do not replace current Next.js app with Medusa merely to obtain a cart. |
+| Medusa Next.js starter | https://github.com/medusajs/nextjs-starter-medusa — observed package uses Next.js 15.3.9 and React 19.0.5 | Verify the exact starter revision's root license before copying individual files | Product listing/detail, cart interaction and storefront integration patterns | **Pattern reference.** Runtime versions are close but not identical to Nematisport (Next.js 15.5.7 / React 19.1.1); test every port. Avoid importing its Stripe/Medusa backend assumptions. |
+| Payload | https://github.com/payloadcms/payload — Next.js-native CMS/application framework | `packages/payload/package.json` declares MIT; exact template files still need their own revision/license review | Admin content modelling, upload/media workflows, editorial product management | **Reference only for now.** Current repository has its own identity, database and API contracts. Full Payload adoption would add a second admin/data layer and migration burden. The inspected package is `4.0.0-beta.15`; do not adopt beta core blindly. |
+| Saleor Storefront | https://github.com/saleor/storefront — Next.js storefront with GraphQL code generation, Vitest and Playwright E2E | Root LICENSE is FSL-1.1-ALv2, with a Competing Use restriction and Apache 2.0 future license after two years | E2E organization, design-token checks, checkout navigation test patterns | **Do not copy into commercial Nematisport without legal review.** Reimplement generic test ideas independently; do not transplant FSL-licensed application source. |
+| Vercel Commerce | https://github.com/vercel/commerce — Next.js 15.6 canary, React 19, Tailwind 4 in inspected package | Verify repository-level license and exact file notices before copying | Storefront component organization and Next.js commerce presentation patterns | **Reference only.** Inspected package uses a Next.js canary and Tailwind 4; Nematisport currently uses stable Next.js 15.5.7 and does not share the full dependency setup. |
+| Playwright | https://github.com/microsoft/playwright — browser automation and E2E test runner | Repository LICENSE is Apache-2.0 | Real browser journeys, responsive viewport checks and test automation | **Recommended test dependency**, subject to pinned version, lockfile update, browser installation and CI runtime budget. Not installed by this register. |
+
+## Upstream files and revisions
+
+The source review used public repository metadata and package/license files on 2027-01-01. The inspected default branches were Medusa `develop`, Medusa starter `main`, Payload `main`, Saleor Storefront `main`, Vercel Commerce `main`, and Playwright `main`.
+
+**No source file is marked as adopted yet.** Before copying any code, create a follow-up entry with:
+- exact upstream commit SHA or immutable release tag;
+- exact source file paths;
+- SPDX license and required notice text;
+- SHA-256 of the imported source snapshot;
+- local modifications and destination paths;
+- dependency and security review;
+- tests proving Nematisport compatibility;
+- upgrade and removal plan.
+
+## Immediate implementation choices
+
+1. Keep Nematisport's existing Next.js storefront, SQLite/PostgreSQL adapters, identity system and purchase-request endpoint.
+2. Use Medusa as a commerce-domain reference only; implement the missing quotation, reservation and order state transitions against Nematisport's own data contracts.
+3. Use Payload as an admin/CMS reference, not as a second source of truth.
+4. Do not import Saleor Storefront source under FSL-1.1-ALv2 without legal clearance.
+5. Add Playwright E2E tests as a test-only dependency after updating the package lock and validating Node.js 22 / Next.js 15 compatibility.
+6. Do not copy payment, inventory, identity or RBAC code without a full review of its trust boundaries and migration semantics.
+
+## Attribution and compliance
+
+This document is an evaluation register, not a license grant. A package's license does not automatically cover every bundled asset, logo, template, dependency, generated file or separately licensed module. Retain all upstream copyright and license notices when source is eventually adopted.
