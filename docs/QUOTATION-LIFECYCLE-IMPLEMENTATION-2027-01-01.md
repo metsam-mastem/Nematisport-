@@ -36,3 +36,9 @@ The issue endpoint requires an authenticated actor with inquiry update authority
 ## Sample-data policy
 
 All sample product descriptions, prices, terms and dates must carry DEMO status. Demo values must not be published as live catalogue prices or customer offers.
+
+## 2027-01-01 implementation update
+
+The initial implementation now includes scoped manager authorization for inquiry updates/reads, customer ownership checks, a protected issue/read/decision API surface, and route integration test coverage for scope denial and customer acceptance.
+
+The test and API files are committed, but exact-head CI execution is NOT RUN. The last successful CI run is on an earlier commit and does not prove this feature. PostgreSQL schema parity, browser verification, quotation-to-order conversion, PDF generation and external notifications remain NOT RUN.
