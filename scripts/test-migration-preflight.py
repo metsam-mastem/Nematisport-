@@ -166,5 +166,48 @@ class MigrationPreflightTests(unittest.TestCase):
         self.assertIn("snapshot_checksum_mismatch", {issue["code"] for issue in report["issues"]})
 
 
+    def test_rejects_binary_storage_for_text_target(self):
+        self.connection.execute("UPDATE products SET name_en=CAST(X'5368697274' AS BLOB)")
+        self.connection.commit()
+        result, report = self.run_preflight()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("text_storage_type_mismatch", {issue["code"] for issue in report["issues"]})
+
+    def test_rejects_duplicate_json_object_keys(self):
+        self.connection.execute(
+            "UPDATE audit_events SET payload_json=?",
+            ('{"source":"first","source":"second"}',)
+        )
+        self.connection.commit()
+        result, report = self.run_preflight()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("invalid_jsonb_value", {issue["code"] for issue in report["issues"]})
+
+    def test_rejects_nul_inside_jsonb_string(self):
+        self.connection.execute(
+            "UPDATE audit_events SET payload_json=?",
+            (r'{"source":"\u0000"}',)
+        )
+        self.connection.commit()
+        result, report = self.run_preflight()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("jsonb_nul_character_invalid", {issue["code"] for issue in report["issues"]})
+
+    def test_streams_large_table_and_reports_exact_row_count(self):
+        self.connection.executemany(
+            "INSERT INTO products(id,slug,name_fa,name_en,category,status,created_at) VALUES(?,?,?,?,?,?,?)",
+            [
+                (f"p-{index}", f"slug-{index}", "محصول", f"Product {index}", "apparel", "draft",
+                 "2026-12-27T10:00:00+00:00")
+                for index in range(2, 2002)
+            ]
+        )
+        self.connection.commit()
+        result, report = self.run_preflight()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(report["tables"]["products"]["row_count"], 2001)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
