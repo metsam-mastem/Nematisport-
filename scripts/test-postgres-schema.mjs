@@ -217,17 +217,20 @@ try {
         "ai_tickets_queue_idx",
         "ai_tickets_owner_idx",
         "ai_ticket_events_ticket_idx",
-        "order_inquiries_ai_conversation_idx"
+        "order_inquiries_ai_conversation_idx",
+        "product_variants_currency_price_idx",
+        "commerce_orders_currency_created_idx",
+        "payment_transactions_currency_status_idx"
       ]]
     );
-    assert.equal(indexNames.rows.length, 15);
+    assert.equal(indexNames.rows.length, 18);
     const rateLimitPrimaryKey = await pool.query(
       "SELECT contype FROM pg_constraint WHERE conrelid='rate_limits'::regclass AND conname='rate_limits_pkey'"
     );
     assert.equal(rateLimitPrimaryKey.rows[0]?.contype, "p");
 
     const migrationCount = await pool.query("SELECT COUNT(*)::INTEGER AS count FROM pgmigrations");
-    assert.equal(migrationCount.rows[0].count, 2);
+    assert.equal(migrationCount.rows[0].count, 3);
     process.stdout.write(JSON.stringify({
       status: "PASS",
       schemaTables: tableNames.length,
