@@ -86,9 +86,9 @@ const copy = {
 
 const productVisuals = [...mediaCatalog.items].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4).map((item, index) => ({
   code: item.code,
-  className: ["visual-combat", "visual-team", "visual-train", "visual-custom"][index],
+  className: "visual-combat",
   labelFa: item.nameFa,
-  labelEn: index === 1 ? "Kickboxing shorts · 19 pieces" : "Professional kickboxing shorts",
+  labelEn: "Professional kickboxing shorts",
   brand: item.brand,
   image: item.localAssets?.[0]?.path ?? item.images[0],
   post: item.post,
