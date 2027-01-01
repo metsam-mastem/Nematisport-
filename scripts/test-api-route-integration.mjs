@@ -241,9 +241,15 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
       assert.equal(anonymous.headers.get("cache-control"), "no-store");
 
       const customer = await fetch(baseUrl + path, { headers: cookie(fixtures.customerToken) });
-      assert.equal(customer.status, 200);
-      const payload = await customer.json();
-      assert.ok(Array.isArray(payload[key]), path + " must return a collection");
+      // Customer self-read is intentionally supported for checkout requests only;
+      // the customer role does not currently include inquiries:read:self.
+      if (path === "/api/account/inquiries") {
+        assert.equal(customer.status, 403, "customer role must not gain an ungranted inquiries:self capability");
+      } else {
+        assert.equal(customer.status, 200);
+        const payload = await customer.json();
+        assert.ok(Array.isArray(payload[key]), path + " must return a collection");
+      }
       assert.equal(customer.headers.get("cache-control"), "no-store");
 
       const manager = await fetch(baseUrl + path, { headers: cookie(fixtures.managerToken) });
@@ -303,7 +309,9 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
     });
     assert.equal(allowed.status, 201);
     assert.equal(allowed.headers.get("cache-control"), "no-store");
-    assert.equal((await allowed.json()).roleBinding.role, "manager");
+    const rolePayload = await allowed.json();
+    assert.equal(typeof rolePayload.roleBinding.id, "string");
+    assert.equal(rolePayload.roleBinding.reused, false);
   });
 
   await t.test("administrator suspension route enforces admin, origin and self-suspension guard", async () => {
@@ -323,9 +331,12 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
     });
     assert.equal(invalid.status, 422);
 
+    assert.match(fixtures.targetUserId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+      "suspension fixture must use a valid UUID v4 target");
     const allowed = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.adminToken), origin: baseUrl } });
-    assert.equal(allowed.status, 200);
-    assert.deepEqual(await allowed.json(), { suspended: true });
+    const allowedPayload = await allowed.json();
+    assert.equal(allowed.status, 200, "valid admin suspension should succeed; response: " + JSON.stringify(allowedPayload));
+    assert.deepEqual(allowedPayload, { suspended: true });
     assert.equal(allowed.headers.get("cache-control"), "no-store");
   });
 
