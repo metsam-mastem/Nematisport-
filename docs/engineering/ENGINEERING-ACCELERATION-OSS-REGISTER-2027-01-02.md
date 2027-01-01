@@ -39,7 +39,17 @@ Expected effect: reduce wasted PR minutes without losing evidence for successive
 
 Added `.github/workflows/zizmor.yml` using the official `zizmorcore/zizmor-action`, pinned to immutable commit `bd12b495c90993a4301c73398142281a61499af3` (v0.9.0). The workflow uses least-privilege read-only repository permissions, disables Advanced Security upload mode, and emits workflow audit feedback through the action's non-GHAS mode.
 
-**Important:** a successful zizmor workflow is not proof that there are no findings. Findings must be reviewed and resolved; branch-protection policy is a separate control.
+**Important:** a successful zizmor workflow is not proof that there are no findings. Findings must be reviewed and resolved; branch-protection policy is a separate control. The scanner engine is pinned to `1.33.0` independently of the action commit, and PR annotations are enabled.
+
+### 3.3 First audit and corrective changes
+
+The first exact-head zizmor run inspected all seven workflow files plus Dependabot and reported 38 findings in total (28 suppressed by the regular persona; 10 actionable findings were emitted: 1 high, 2 medium and 7 low). The surfaced findings were:
+
+- **High — `cache-poisoning`:** the Release workflow's `setup-node` package-manager cache was enabled on a workflow that publishes runtime artifacts. Corrected by setting `package-manager-cache: false` in that release job.
+- **Medium — `dependabot-cooldown` (2):** npm and GitHub Actions update schedules had no explicit cooldown. Added `cooldown.default-days: 7` to both ecosystems.
+- **Low — `artipacked` (7):** checkout credentials persisted in CI, PostgreSQL, Release, Security and Telegram workflows. Added `persist-credentials: false` to all checkout steps. Telegram's later push now configures Git authentication explicitly in the single step that needs it via `gh auth setup-git`.
+
+These are source-level corrections, not yet verified fixes. The updated exact head must pass a new zizmor run before any finding can be marked resolved. Do not blanket-suppress the scanner or downgrade severity to obtain a green check.
 
 ## 4. OSS source register
 
@@ -106,7 +116,7 @@ Human-controlled Merge / Release
 
 ## 6. Next implementation sequence
 
-1. Verify the new concurrency behavior and zizmor findings on this branch.
+1. Verify the corrected concurrency behavior and rerun zizmor on this branch; inspect every remaining finding.
 2. Split the current sequential CI job into independent jobs only after recording baseline timings; preserve the required check names or update branch protection deliberately.
 3. Add actionlint and OpenSSF Scorecard after pinning exact upstream commits and reviewing findings.
 4. Add a task manifest schema: `task_id`, requirement, scope, allowed paths, dependencies, acceptance tests, risk class, budget and evidence refs.
@@ -128,7 +138,8 @@ Human-controlled Merge / Release
 ## 8. Verification status
 
 - Repository inspection: **PASS** — current workflows, package scripts, Dependabot and main ref inspected.
-- Workflow edits: **NOT RUN** — awaiting GitHub Actions on this branch.
-- zizmor findings: **NOT RUN** — workflow has not executed yet.
+- First zizmor run: **FAIL** — 1 high, 2 medium and 7 low actionable findings; exact categories and corrective edits recorded above.
+- Corrective workflow edits: **NOT RUN** — awaiting exact-head rerun.
+- Final zizmor disposition: **NOT RUN** — do not claim clean until the new run and annotations are inspected.
 - Agent orchestration: **DEFERRED** — no worker service or credentials provisioned.
 - Production deployment or data changes: **NOT PERFORMED**.
