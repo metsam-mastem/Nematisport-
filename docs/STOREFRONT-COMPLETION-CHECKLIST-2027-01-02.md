@@ -152,6 +152,7 @@ For every execution pass:
 - PR #176 and #183 updated Roboto and variable Fontsource packages; PR #183 also updated zizmor-action to v0.9.2.
 - PR #181 added the prebuilt Docker packaging path and bounded engineering task manifest.
 - PR #182 refreshed production readiness and recorded the measured CI improvement: verify job 140 s → 75 s; Docker build 67 s → 9 s. This is an observed two-run comparison, not a controlled benchmark.
+- PR #183 updated Estedad and Vazirmatn variable fonts to 6.0.0 and zizmor-action to v0.9.2; exact-head CI, PostgreSQL runtime, CodeQL, dependency audit and zizmor passed.
 
 ## Additional OSS reuse boundaries
 
