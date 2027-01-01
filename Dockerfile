@@ -22,8 +22,8 @@ ENV NODE_ENV=production \\
     HOSTNAME=0.0.0.0 \\
     NEMATISPORT_DB_PATH=/data/nematisport.sqlite
 RUN mkdir -p /data && chown node:node /data
-COPY --chown=node:node .next/standalone ./
-COPY --chown=node:node .next/static ./.next/static
+COPY --from=prebuilt --chown=node:node /standalone ./
+COPY --from=prebuilt --chown=node:node /static ./.next/static
 COPY --chown=node:node public ./public
 USER node
 EXPOSE 3000
