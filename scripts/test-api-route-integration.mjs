@@ -295,6 +295,7 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
       body: JSON.stringify(payload),
     });
     assert.equal(missingOrigin.status, 403, "quotation issue requires same-origin validation");
+    assert.equal(missingOrigin.headers.get("cache-control"), "no-store");
 
     const wrongScope = await fetch(endpoint, {
       method: "POST",
@@ -302,6 +303,7 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
       body: JSON.stringify(payload),
     });
     assert.equal(wrongScope.status, 403);
+    assert.equal(wrongScope.headers.get("cache-control"), "no-store");
 
     const issued = await fetch(endpoint, {
       method: "POST",
@@ -309,6 +311,7 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
       body: JSON.stringify(payload),
     });
     assert.equal(issued.status, 201);
+    assert.equal(issued.headers.get("cache-control"), "no-store");
     const issuedBody = await issued.json();
     const quotationId = issuedBody.quotation.id;
     assert.equal(issuedBody.quotation.status, "issued");
@@ -319,6 +322,7 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
       body: JSON.stringify({ decision: "accepted", revisionNumber: 1 }),
     });
     assert.equal(missingDecisionOrigin.status, 403, "customer decision requires same-origin validation");
+    assert.equal(missingDecisionOrigin.headers.get("cache-control"), "no-store");
 
     const managerDecision = await fetch(baseUrl + "/api/quotations/" + quotationId + "/decision", {
       method: "POST",
@@ -326,11 +330,13 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
       body: JSON.stringify({ decision: "accepted", revisionNumber: 1 }),
     });
     assert.equal(managerDecision.status, 403, "manager cannot impersonate customer consent");
+    assert.equal(managerDecision.headers.get("cache-control"), "no-store");
 
     const customerRead = await fetch(`${baseUrl}/api/quotations/${quotationId}`, {
       headers: cookie(fixtures.customerToken),
     });
     assert.equal(customerRead.status, 200);
+    assert.equal(customerRead.headers.get("cache-control"), "no-store");
 
     const accepted = await fetch(`${baseUrl}/api/quotations/${quotationId}/decision`, {
       method: "POST",
@@ -338,6 +344,7 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
       body: JSON.stringify({ decision: "accepted", revisionNumber: 1 }),
     });
     assert.equal(accepted.status, 200);
+    assert.equal(accepted.headers.get("cache-control"), "no-store");
     assert.equal((await accepted.json()).quotation.status, "accepted");
   });
 
