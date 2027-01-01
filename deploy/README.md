@@ -20,4 +20,4 @@ These templates are examples for the future owner-controlled Linux server. They 
 5. Run one manual backup and verify both the SQLite integrity and SHA-256 sidecar.
 6. Configure off-host encrypted replication and retention separately; a local backup directory alone is not disaster recovery.
 
-The backup script accepts the destination as its first argument. The service template passes the destination through a small wrapper only if the host operator explicitly configures it; see the runbook for the direct command. Do not enable the timer until the host paths and backup destination have been verified.
+The service reads `NEMATISPORT_BACKUP_DIR` from the environment file; the backup script uses it when no command-line destination is supplied. Do not enable the timer until the host paths and backup destination have been verified.
