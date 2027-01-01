@@ -12,6 +12,23 @@ COPY . .
 # Ensure the standalone runtime has a public directory even when no public assets exist.
 RUN mkdir -p public && npm run build
 
+# CI-only fast path: package the already-built Next.js standalone artifact.
+# The default runner stage below remains the self-contained local/self-hosted build path.
+FROM node:22-bookworm-slim AS prebuilt-runner
+WORKDIR /app
+ENV NODE_ENV=production \\
+    NEXT_TELEMETRY_DISABLED=1 \\
+    PORT=3000 \\
+    HOSTNAME=0.0.0.0 \\
+    NEMATISPORT_DB_PATH=/data/nematisport.sqlite
+RUN mkdir -p /data && chown node:node /data
+COPY --chown=node:node .next/standalone ./
+COPY --chown=node:node .next/static ./.next/static
+COPY --chown=node:node public ./public
+USER node
+EXPOSE 3000
+CMD ["node", "server.js"]
+
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
