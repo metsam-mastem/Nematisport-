@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import {
   getPostgresPool,
   closePostgresPool,
   getPostgresPoolStats
 } from "../lib/postgres-runtime.mjs";
 import { withPostgresTransaction } from "../lib/postgres-transaction.mjs";
+import { createCatalogImportQueueEntry, listCatalogImportQueue, transitionCatalogImportQueueEntry } from "../lib/catalog-import-queue-store.mjs";
 
 const runtime = {};
 const idleErrors = [];
@@ -42,6 +44,37 @@ try {
     return result.rows[0].count;
   });
   assert.equal(finalCount, 1, "rolled-back writes must not persist");
+
+  const queueEnv = { ...process.env, NEMATISPORT_PERSISTENCE: "postgres" };
+  const queueDraft = { code: "CI-" + randomUUID(), title: "PostgreSQL persistence probe" };
+  const queueManifest = { source: "ci-fixture", files: [] };
+  const queueSourceRef = "ci://catalog/" + randomUUID();
+  const queued = await createCatalogImportQueueEntry(queueDraft, queueManifest, {
+    env: queueEnv, pool, actorId: "ci:postgres-runtime", sourceRef: queueSourceRef
+  });
+  assert.equal(queued.created, true);
+  assert.equal(queued.item.state, "imported");
+  const duplicateQueue = await createCatalogImportQueueEntry(queueDraft, queueManifest, {
+    env: queueEnv, pool, actorId: "ci:postgres-runtime", sourceRef: queueSourceRef
+  });
+  assert.equal(duplicateQueue.created, false);
+  assert.equal(duplicateQueue.item.id, queued.item.id);
+  const transitioned = await transitionCatalogImportQueueEntry(queued.item.id, "needs_review", {
+    env: queueEnv, pool, actorId: "ci:postgres-runtime", expectedRevision: 1
+  });
+  assert.equal(transitioned.state, "needs_review");
+  assert.equal(transitioned.revision, 2);
+  const queueRows = await listCatalogImportQueue({ env: queueEnv, pool });
+  assert.ok(queueRows.some((item) => item.id === queued.item.id));
+  await assert.rejects(
+    pool.query("UPDATE catalog_import_queue_events SET note='tampered' WHERE queue_id=$1", [queued.item.id]),
+    /catalog_import_event_immutable/
+  );
+  const queueEventCount = await pool.query(
+    "SELECT COUNT(*)::INTEGER AS count FROM catalog_import_queue_events WHERE queue_id=$1",
+    [queued.item.id]
+  );
+  assert.equal(queueEventCount.rows[0].count, 2);
 
   const stats = getPostgresPoolStats(pool);
   assert.equal(stats.totalCount, 1);
