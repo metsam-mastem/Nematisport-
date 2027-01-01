@@ -7,8 +7,8 @@ import { evaluateStudioBrief, serializeStudioBrief } from "@/lib/order-studio.mj
 import styles from "./order-studio.module.css";
 
 type OrderType = "apparel_custom" | "print_job" | "wholesale";
-type FieldKey = "garment" | "fabric" | "sizes" | "colors" | "artwork" | "category" | "width" | "height" | "substrate" | "finish" | "market" | "targetQuantity" | "requirements";
-type Field = { key: FieldKey; label: string; placeholder: string; wide?: boolean };
+type FieldKey = "garment" | "fabric" | "sizes" | "colors" | "artwork" | "artworkStatus" | "category" | "process" | "dimensionUnit" | "colorProcess" | "width" | "height" | "substrate" | "finish" | "market" | "targetQuantity" | "requirements";
+type Field = { key: FieldKey; label: string; placeholder: string; wide?: boolean; options?: { value: string; label: string }[] };
 
 const fieldSets: Record<OrderType, Field[]> = {
   apparel_custom: [
@@ -19,12 +19,30 @@ const fieldSets: Record<OrderType, Field[]> = {
     { key: "artwork", label: "وضعیت فایل طرح", placeholder: "آماده است / نیاز به طراحی دارم / نیاز به اصلاح دارد", wide: true },
   ],
   print_job: [
-    { key: "category", label: "نوع چاپ", placeholder: "مثلاً بنر، چاپ پارچه، لیبل، چاپ روی لباس" },
-    { key: "width", label: "عرض (سانتی‌متر)", placeholder: "مثلاً ۲۰۰" },
-    { key: "height", label: "ارتفاع (سانتی‌متر)", placeholder: "مثلاً ۱۰۰" },
+    { key: "category", label: "کاربرد یا محصول چاپی", placeholder: "مثلاً بنر فروشگاهی، چاپ لوگو روی لباس، لیبل بسته‌بندی" },
+    { key: "process", label: "روش چاپ", placeholder: "روش چاپ را انتخاب کنید", options: [
+      { value: "dtf", label: "DTF" }, { value: "transfer", label: "ترانسفر" },
+      { value: "sublimation", label: "سابلیمیشن" }, { value: "screen", label: "سیلک" },
+      { value: "offset", label: "افست" }, { value: "digital", label: "دیجیتال" },
+      { value: "textile", label: "چاپ پارچه" }, { value: "large_format", label: "فرمت عریض" },
+      { value: "other", label: "سایر / نیازمند مشاوره" },
+    ] },
+    { key: "dimensionUnit", label: "واحد ابعاد", placeholder: "واحد را انتخاب کنید", options: [
+      { value: "mm", label: "میلی‌متر" }, { value: "cm", label: "سانتی‌متر" }, { value: "m", label: "متر" },
+    ] },
+    { key: "width", label: "عرض", placeholder: "مثلاً ۲۰۰" },
+    { key: "height", label: "ارتفاع", placeholder: "مثلاً ۱۰۰" },
     { key: "substrate", label: "جنس یا زیرکار", placeholder: "مثلاً پارچه، PVC، کاغذ، متریال دیگر" },
+    { key: "colorProcess", label: "فرایند رنگ", placeholder: "فرایند رنگ را انتخاب کنید", options: [
+      { value: "full_color", label: "تمام‌رنگی" }, { value: "spot_color", label: "رنگ موضعی" },
+      { value: "mono", label: "تک‌رنگ / سیاه‌وسفید" }, { value: "unknown", label: "نامشخص / نیازمند مشاوره" },
+    ] },
+    { key: "artworkStatus", label: "وضعیت فایل طرح", placeholder: "وضعیت فایل را انتخاب کنید", options: [
+      { value: "missing", label: "فایل موجود نیست" }, { value: "pending", label: "نیازمند طراحی یا اصلاح" },
+      { value: "available", label: "فایل آماده است" }, { value: "not_required", label: "فایل لازم نیست" },
+    ] },
     { key: "finish", label: "پرداخت و تکمیل", placeholder: "مثلاً پانچ، دوخت، لمینت، برش", wide: true },
-    { key: "artwork", label: "وضعیت فایل طرح", placeholder: "آماده است / نیاز به طراحی / نیاز به آماده‌سازی چاپ", wide: true },
+    { key: "artwork", label: "توضیحات تکمیلی فایل (اختیاری)", placeholder: "نسخه، ابعاد فایل، نکات طراحی یا لینک مرجع را در ادامه هماهنگ کنید", wide: true },
   ],
   wholesale: [
     { key: "category", label: "گروه محصول یا خدمت", placeholder: "مثلاً پوشاک تیمی یا خدمات چاپ" },
@@ -141,7 +159,7 @@ export default function OrderStudio() {
             {step === 1 && <div className={styles.formSection}>
               <span className={styles.kicker}>02 / TECHNICAL CONFIGURATION</span><h3>مشخصات را تعریف کنید.</h3><p>هرچه اطلاعات دقیق‌تر باشد، ارزیابی و برآورد اولیه قابل اتکاتر خواهد بود.</p>
               <div className={styles.fieldsGrid}>
-                {fieldSets[type].map((field) => <label key={field.key} className={field.wide ? styles.wide : ""}>{field.label}<input value={fields[field.key] ?? ""} onChange={(event) => updateField(field.key, event.target.value)} placeholder={field.placeholder} maxLength={500} /></label>)}
+                {fieldSets[type].map((field) => <label key={field.key} className={field.wide ? styles.wide : ""}>{field.label}{field.options ? <select value={fields[field.key] ?? ""} onChange={(event) => updateField(field.key, event.target.value)}><option value="">{field.placeholder}</option>{field.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select> : <input value={fields[field.key] ?? ""} onChange={(event) => updateField(field.key, event.target.value)} placeholder={field.placeholder} maxLength={500} />}</label>)}
               </div>
               <div className={styles.hint}>اطلاعات ناقص مانع ارسال درخواست نمی‌شود؛ موارد تکمیل‌نشده برای مشاوره و بررسی مشخص می‌شوند.</div>
             </div>}
@@ -180,7 +198,8 @@ export default function OrderStudio() {
             <div className={styles.summaryFields}>
               {fieldSets[type].map((field) => <div key={field.key}><span>{field.label}</span><b>{fields[field.key]?.trim() || "تکمیل نشده"}</b></div>)}
             </div>
-            <div className={styles.evaluation}><span className={evaluation.status === "ready_for_review" ? styles.ready : styles.incomplete}>{evaluation.status === "ready_for_review" ? "آماده بررسی کارشناسی" : "نیازمند تکمیل اطلاعات"}</span><small>{evaluation.missing?.length ? `موارد باز: ${evaluation.missing.length}` : "فیلدهای اصلی تکمیل شده‌اند."}</small></div>
+            <div className={styles.evaluation}><span className={evaluation.status === "ready_for_review" ? styles.ready : styles.incomplete}>{evaluation.status === "ready_for_review" ? "آماده بررسی کارشناسی" : "نیازمند تکمیل اطلاعات"}</span><small>{evaluation.missing?.length ? `موارد باز: ${evaluation.missing.length}` : "فیلدهای اصلی تکمیل شده‌اند."}</small>
+              {type === "print_job" && evaluation.printReadiness && <small>وضعیت پیش‌ازچاپ: {evaluation.printReadiness.state}</small>}</div>
             <div className={styles.summaryFooter}>NEMATI / ORDER INTELLIGENCE<br />قیمت و امکان اجرا پس از بررسی کارشناسی اعلام می‌شود.</div>
           </aside>
         </div>
