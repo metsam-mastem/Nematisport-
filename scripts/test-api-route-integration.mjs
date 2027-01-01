@@ -226,6 +226,51 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
     closeLocalDatabase(database);
   });
 
+  await t.test("quotation issue, customer read and acceptance enforce assigned scope", async () => {
+    const endpoint = `${baseUrl}/api/inquiries/${fixtures.inquiryId}/quotations`;
+    const payload = {
+      idempotencyKey: "route-quotation-0001",
+      currency: "IRR",
+      issueDate: "2027-01-01",
+      validUntil: "2027-01-15",
+      paymentTerms: "50% deposit; balance before dispatch (DEMO)",
+      deliveryTerms: "Delivery date subject to production confirmation (DEMO)",
+      lines: [{ description: "Custom shirt (DEMO)", quantity: 2, unit: "piece", unitPriceMinorUnits: 2500000, taxMinorUnits: 0 }],
+      discountMinorUnits: 0,
+      taxMinorUnits: 0,
+      shippingMinorUnits: 0
+    };
+    const wrongScope = await fetch(endpoint, {
+      method: "POST",
+      headers: { ...cookie(fixtures.otherManagerToken), origin: baseUrl, "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(wrongScope.status, 403);
+
+    const issued = await fetch(endpoint, {
+      method: "POST",
+      headers: { ...cookie(fixtures.managerToken), origin: baseUrl, "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(issued.status, 201);
+    const issuedBody = await issued.json();
+    const quotationId = issuedBody.quotation.id;
+    assert.equal(issuedBody.quotation.status, "issued");
+
+    const customerRead = await fetch(`${baseUrl}/api/quotations/${quotationId}`, {
+      headers: cookie(fixtures.customerToken),
+    });
+    assert.equal(customerRead.status, 200);
+
+    const accepted = await fetch(`${baseUrl}/api/quotations/${quotationId}/decision`, {
+      method: "POST",
+      headers: { ...cookie(fixtures.customerToken), origin: baseUrl, "content-type": "application/json" },
+      body: JSON.stringify({ decision: "accepted", revisionNumber: 1 }),
+    });
+    assert.equal(accepted.status, 200);
+    assert.equal((await accepted.json()).quotation.status, "accepted");
+  });
+
   await t.test("manager mutation succeeds only for its assigned scope", async () => {
     const response = await fetch(`${baseUrl}/api/manager/inquiries/${fixtures.inquiryId}/status`, {
       method: "POST",
