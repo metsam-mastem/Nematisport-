@@ -250,3 +250,37 @@ Research references: SQLite Online Backup API (https://www.sqlite.org/backup.htm
 - No merge, production deployment, external payment activation or live business-data import was performed.
 
 **Release decision:** quotation workflow remains NOT VERIFIED and must not be used for real customer offers until exact-head CI, route integration, browser review and PostgreSQL parity are completed.
+
+
+## 2027-01-02 final verification and handoff — supersedes 2027-01-01 quotation status
+
+**Verified branch head:** `ad3296b590a11361a17f2ea1df7d0b0b43678828`  
+**PR:** #153 — OPEN, mergeable, NOT MERGED.  
+**Branch comparison:** 141 commits ahead of `main`, 0 behind.  
+**Changed files:** 68.
+
+### Exact-head evidence
+
+- CI run [53197480621](https://github.com/metsam-mastem/Nematisport-/actions/runs/53197480621): PASS. Unit tests, typecheck, lint, dependency audit, build, isolated protected API integration, Docker Compose validation, production Docker image build and container/database readiness smoke test all completed successfully.
+- Security run [53197480597](https://github.com/metsam-mastem/Nematisport-/actions/runs/53197480597): PASS. Dependency advisory audit and CodeQL JavaScript/TypeScript completed successfully.
+- PostgreSQL integration [53197480546](https://github.com/metsam-mastem/Nematisport-/actions/runs/53197480546): PASS. Migration up/idempotency, schema constraints/types, SQLite/PostgreSQL parity, rollback/reapply and runtime/transaction integration completed successfully.
+- Exact-head CI, PostgreSQL and Security runs all target the same commit listed above.
+
+### Monetary normalization status
+
+- SQLite and PostgreSQL additive monetary schemas are implemented and verified in disposable CI environments.
+- Legacy Toman values are converted to IRR minor units using exact integer multiplication by ten; legacy fields remain during compatibility.
+- SQLite compatibility dual-write and reconciliation checks are covered by CI.
+- This is NOT a production database migration or production data cutover.
+
+### Remaining release gates
+
+1. Vercel Preview for this head is blocked by the free-plan daily deployment quota. The earlier preview URL predates this head and is not valid evidence for this version.
+2. Manual browser/device acceptance is NOT RUN; CI API integration and container smoke tests do not replace it.
+3. Quote-to-order conversion remains disabled until order/customer/payment APIs fully consume the normalized money contract, tax/discount allocations reconcile per line, and conversion is atomic/idempotent with audit coverage.
+4. Live data import, provider credentials, payment activation and production cutover are NOT RUN and require owner-approved infrastructure, backups and explicit operational approval.
+5. PR merge and production deployment were not performed.
+
+**Release assessment:** source/CI validation is PASS; preview/browser and live operational acceptance are BLOCKED/NOT RUN. Do not treat the branch as production-released.
+
+**Handoff pointer:** see `docs/CHAT-HANDOFF-2027-01-02.md` for the resumable project state and next actions.
