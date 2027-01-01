@@ -18,6 +18,7 @@ const tableNames = [
   "audit_events",
   "cart_checkout_requests",
   "cart_checkout_request_items",
+  "catalog_decisions",
   "ai_knowledge_sources",
   "ai_knowledge_chunks",
   "ai_conversations",
@@ -50,7 +51,7 @@ try {
     assert.deepEqual(tables.rows.map((row) => row.table_name), [...tableNames].sort());
 
     const columns = await pool.query(
-      "SELECT table_name,column_name,data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND ((table_name='commerce_order_items' AND column_name='line_position') OR (table_name='cart_checkout_request_items' AND column_name='line_position') OR (table_name='audit_events' AND column_name='payload_json') OR (table_name='product_variants' AND column_name IN ('price_toman','is_active')) OR (table_name='rate_limits' AND column_name='reset_at'))"
+      "SELECT table_name,column_name,data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND ((table_name='commerce_order_items' AND column_name='line_position') OR (table_name='cart_checkout_request_items' AND column_name='line_position') OR (table_name='audit_events' AND column_name='payload_json') OR (table_name='product_variants' AND column_name IN ('price_toman','is_active')) OR (table_name='rate_limits' AND column_name='reset_at') OR (table_name='catalog_decisions' AND column_name IN ('revision','evidence_ref','actor_id')))"
     );
     const columnMap = new Map(columns.rows.map((row) => [row.table_name + "." + row.column_name, row]));
     assert.equal(columnMap.get("commerce_order_items.line_position")?.data_type, "integer");
@@ -61,6 +62,8 @@ try {
     assert.equal(columnMap.get("product_variants.price_toman")?.data_type, "bigint");
     assert.equal(columnMap.get("product_variants.is_active")?.data_type, "boolean");
     assert.equal(columnMap.get("rate_limits.reset_at")?.data_type, "bigint");
+    assert.equal(columnMap.get("catalog_decisions.revision")?.data_type, "integer");
+    assert.equal(columnMap.get("catalog_decisions.actor_id")?.is_nullable, "NO");
 
     const productId = randomUUID();
     const variantId = randomUUID();
@@ -185,6 +188,13 @@ try {
       await client.query("DELETE FROM commerce_orders WHERE id=$1", [orderId]);
       await client.query("DELETE FROM cart_checkout_request_items WHERE request_id=$1", [requestId]);
       await client.query("DELETE FROM cart_checkout_requests WHERE id=$1", [requestId]);
+      const decisionId = randomUUID();
+      await client.query(
+        "INSERT INTO catalog_decisions(id,candidate_id,stage,revision,status,actor_id,evidence_ref,note,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+        [decisionId, "schema-probe-" + productId, "commercial", 1, "approved", "ci-admin", "seller-evidence-" + productId, null, now]
+      );
+      await expectConstraint(client, "UPDATE catalog_decisions SET status='rejected' WHERE id=$1", [decisionId], "P0001");
+      await expectConstraint(client, "DELETE FROM catalog_decisions WHERE id=$1", [decisionId], "P0001");
       await client.query("DELETE FROM products WHERE id=$1", [productId]);
     });
 
@@ -205,17 +215,18 @@ try {
         "ai_tickets_queue_idx",
         "ai_tickets_owner_idx",
         "ai_ticket_events_ticket_idx",
-        "order_inquiries_ai_conversation_idx"
+        "order_inquiries_ai_conversation_idx",
+        "catalog_decisions_candidate_idx"
       ]]
     );
-    assert.equal(indexNames.rows.length, 15);
+    assert.equal(indexNames.rows.length, 16);
     const rateLimitPrimaryKey = await pool.query(
       "SELECT contype FROM pg_constraint WHERE conrelid='rate_limits'::regclass AND conname='rate_limits_pkey'"
     );
     assert.equal(rateLimitPrimaryKey.rows[0]?.contype, "p");
 
     const migrationCount = await pool.query("SELECT COUNT(*)::INTEGER AS count FROM pgmigrations");
-    assert.equal(migrationCount.rows[0].count, 2);
+    assert.equal(migrationCount.rows[0].count, 3);
     process.stdout.write(JSON.stringify({
       status: "PASS",
       schemaTables: tableNames.length,
@@ -232,7 +243,8 @@ try {
       foreignKeyDeleteActions: "PASS",
       indexInventory: "PASS",
       jsonbValidation: "PASS",
-      migrationHistory: "PASS"
+      migrationHistory: "PASS",
+      catalogueDecisionAppendOnly: "PASS"
     }) + "\n");
   }
 } finally {
