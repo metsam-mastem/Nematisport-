@@ -29,7 +29,7 @@ REQUIRED_COLUMNS = {
     "audit_events": ("id", "event_type", "entity_type", "entity_id", "payload_json", "created_at"),
     "cart_checkout_requests": ("id", "request_number", "idempotency_key", "customer_name", "phone", "subtotal_toman", "status", "created_at"),
     "cart_checkout_request_items": ("id", "request_id", "product_name_snapshot", "review_status", "unit_price_toman", "quantity", "line_total_toman", "created_at"),
-    "catalog_decisions": ("id", "candidate_id", "stage", "revision", "status", "actor_id", "created_at"),
+    "catalog_decisions": ("id", "candidate_id", "stage", "revision", "status", "actor_id", "created_at"),\n    "catalog_import_queue": ("id", "fingerprint", "source_ref", "state", "revision", "created_by", "payload_json", "created_at", "updated_at"),\n    "catalog_import_queue_events": ("id", "queue_id", "revision", "to_state", "actor_id", "payload_json", "created_at"),
     "ai_knowledge_sources": ("id", "title", "category", "content", "sha256", "status", "uploaded_by", "created_at", "updated_at"),
     "ai_knowledge_chunks": ("id", "source_id", "ordinal", "content", "start_offset", "end_offset"),
     "ai_conversations": ("id", "language", "status", "intent", "consent_recorded", "created_at", "updated_at"),
