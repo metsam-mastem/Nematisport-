@@ -289,6 +289,13 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
       taxMinorUnits: 0,
       shippingMinorUnits: 0
     };
+    const missingOrigin = await fetch(endpoint, {
+      method: "POST",
+      headers: { ...cookie(fixtures.managerToken), "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(missingOrigin.status, 403, "quotation issue requires same-origin validation");
+
     const wrongScope = await fetch(endpoint, {
       method: "POST",
       headers: { ...cookie(fixtures.otherManagerToken), origin: baseUrl, "content-type": "application/json" },
@@ -305,6 +312,13 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
     const issuedBody = await issued.json();
     const quotationId = issuedBody.quotation.id;
     assert.equal(issuedBody.quotation.status, "issued");
+
+    const missingDecisionOrigin = await fetch(baseUrl + "/api/quotations/" + quotationId + "/decision", {
+      method: "POST",
+      headers: { ...cookie(fixtures.customerToken), "content-type": "application/json" },
+      body: JSON.stringify({ decision: "accepted", revisionNumber: 1 }),
+    });
+    assert.equal(missingDecisionOrigin.status, 403, "customer decision requires same-origin validation");
 
     const managerDecision = await fetch(baseUrl + "/api/quotations/" + quotationId + "/decision", {
       method: "POST",
