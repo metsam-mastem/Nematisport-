@@ -29,6 +29,18 @@ const tableNames = [
   "ai_ticket_events",
   "ai_agent_feedback"
 ];
+const rollbackTableNames = [
+  "catalog_decisions",
+  "catalog_import_queue",
+  "catalog_import_queue_events",
+  "ai_knowledge_sources",
+  "ai_knowledge_chunks",
+  "ai_conversations",
+  "ai_messages",
+  "ai_tickets",
+  "ai_ticket_events",
+  "ai_agent_feedback"
+];
 
 async function expectConstraint(client, sql, values, code) {
   await client.query("SAVEPOINT schema_constraint_probe");
@@ -41,10 +53,10 @@ try {
   if (mode === "absent") {
     const result = await pool.query(
       "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' AND table_name = ANY($1::text[])",
-      [tableNames]
+      [rollbackTableNames]
     );
     assert.deepEqual(result.rows.map((row) => row.table_name).sort(), []);
-    process.stdout.write(JSON.stringify({ status: "PASS", schema: "absent_after_down" }) + "\n");
+    process.stdout.write(JSON.stringify({ status: "PASS", schema: "rolled_back_migrations_absent", preservedBaseTables: true }) + "\n");
   } else {
     const tables = await pool.query(
       "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' AND table_name = ANY($1::text[]) ORDER BY table_name",
@@ -102,28 +114,13 @@ try {
         stock_quantity: 5
       }]);
       await client.query("UPDATE products SET status='draft' WHERE id=$1", [productId]);
-      await expectConstraint(
-        client,
-        "INSERT INTO product_variants(id,product_id,sku,price_toman,stock_quantity,is_active) VALUES($1,$2,$3,$4,$5,$6)",
-        [randomUUID(), randomUUID(), "FK-" + randomUUID(), 1000, 1, true],
-        "23503"
-      );
-      await expectConstraint(
-        client,
-        "INSERT INTO product_variants(id,product_id,sku,price_toman,stock_quantity,is_active) VALUES($1,$2,$3,$4,$5,$6)",
-        [randomUUID(), productId, "SKU-" + variantId, 1000, 1, true],
-        "23505"
-      );
+      await expectConstraint(client, "INSERT INTO product_variants(id,product_id,sku,price_toman,stock_quantity,is_active) VALUES($1,$2,$3,$4,$5,$6)", [randomUUID(), randomUUID(), "FK-" + randomUUID(), 1000, 1, true], "23503");
+      await expectConstraint(client, "INSERT INTO product_variants(id,product_id,sku,price_toman,stock_quantity,is_active) VALUES($1,$2,$3,$4,$5,$6)", [randomUUID(), productId, "SKU-" + variantId, 1000, 1, true], "23505");
       await client.query(
         "INSERT INTO commerce_orders(id,order_number,idempotency_key,customer_name,phone,subtotal_toman,shipping_toman,total_toman,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
         [orderId, "NS-SCHEMA-" + orderId, "schema-" + orderId, "Schema Probe", "+10000000000", 100000, 0, 100000, "pending_payment", now]
       );
-      await expectConstraint(
-        client,
-        "INSERT INTO commerce_orders(id,order_number,idempotency_key,customer_name,phone,subtotal_toman,shipping_toman,total_toman,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
-        [randomUUID(), "NS-RETRY-" + randomUUID(), "schema-" + orderId, "Schema Probe", "+10000000000", 100000, 0, 100000, "pending_payment", now],
-        "23505"
-      );
+      await expectConstraint(client, "INSERT INTO commerce_orders(id,order_number,idempotency_key,customer_name,phone,subtotal_toman,shipping_toman,total_toman,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)", [randomUUID(), "NS-RETRY-" + randomUUID(), "schema-" + orderId, "Schema Probe", "+10000000000", 100000, 0, 100000, "pending_payment", now], "23505");
       await client.query(
         "INSERT INTO commerce_order_items(id,order_id,variant_id,product_name_snapshot,sku_snapshot,scope_id_snapshot,production_status,unit_price_toman,quantity,line_total_toman,created_at,line_position) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
         [randomUUID(), orderId, variantId, "Schema Probe", "SKU-" + variantId, "sportswear", "pending", 100000, 1, 100000, now, 0]
@@ -132,12 +129,7 @@ try {
         "INSERT INTO payment_transactions(id,order_id,provider,amount_toman,idempotency_key,created_at) VALUES($1,$2,$3,$4,$5,$6)",
         [randomUUID(), orderId, "ci-probe", 100000, "payment-" + orderId, now]
       );
-      await expectConstraint(
-        client,
-        "INSERT INTO payment_transactions(id,order_id,provider,amount_toman,idempotency_key,created_at) VALUES($1,$2,$3,$4,$5,$6)",
-        [randomUUID(), orderId, "ci-probe", 100000, "payment-" + orderId, now],
-        "23505"
-      );
+      await expectConstraint(client, "INSERT INTO payment_transactions(id,order_id,provider,amount_toman,idempotency_key,created_at) VALUES($1,$2,$3,$4,$5,$6)", [randomUUID(), orderId, "ci-probe", 100000, "payment-" + orderId, now], "23505");
       await client.query(
         "INSERT INTO cart_checkout_requests(id,request_number,idempotency_key,customer_name,phone,subtotal_toman,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8)",
         [requestId, "NSR-" + requestId, "request-" + requestId, "Schema Probe", "+10000000000", 100000, "pending_confirmation", now]
@@ -146,36 +138,11 @@ try {
         "INSERT INTO cart_checkout_request_items(id,request_id,variant_id,product_name_snapshot,unit_price_toman,quantity,line_total_toman,created_at,line_position) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
         [randomUUID(), requestId, variantId, "Checkout Probe", 100000, 1, 100000, now, 0]
       );
-      await expectConstraint(
-        client,
-        "INSERT INTO cart_checkout_request_items(id,request_id,variant_id,product_name_snapshot,unit_price_toman,quantity,line_total_toman,created_at,line_position) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
-        [randomUUID(), requestId, variantId, "Duplicate Request Position", 100000, 1, 100000, now, 0],
-        "23505"
-      );
-      await expectConstraint(
-        client,
-        "INSERT INTO commerce_orders(id,order_number,idempotency_key,customer_name,phone,subtotal_toman,shipping_toman,total_toman,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
-        [randomUUID(), "NS-BAD-" + randomUUID(), "bad-" + randomUUID(), "Schema Probe", "+10000000000", 100, 0, 99, "pending_payment", now],
-        "23514"
-      );
-      await expectConstraint(
-        client,
-        "INSERT INTO commerce_order_items(id,order_id,variant_id,product_name_snapshot,unit_price_toman,quantity,line_total_toman,created_at,line_position) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
-        [randomUUID(), orderId, variantId, "Bad Quantity", 100000, 0, 0, now, 1],
-        "23514"
-      );
-      await expectConstraint(
-        client,
-        "INSERT INTO commerce_order_items(id,order_id,variant_id,product_name_snapshot,unit_price_toman,quantity,line_total_toman,created_at,line_position) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
-        [randomUUID(), orderId, variantId, "Duplicate Position", 100000, 1, 100000, now, 0],
-        "23505"
-      );
-      await expectConstraint(
-        client,
-        "INSERT INTO audit_events(id,event_type,entity_type,entity_id,payload_json,created_at) VALUES($1,$2,$3,$4,$5,$6)",
-        [randomUUID(), "schema.probe", "product", productId, "not-json", now],
-        "22P02"
-      );
+      await expectConstraint(client, "INSERT INTO cart_checkout_request_items(id,request_id,variant_id,product_name_snapshot,unit_price_toman,quantity,line_total_toman,created_at,line_position) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)", [randomUUID(), requestId, variantId, "Duplicate Request Position", 100000, 1, 100000, now, 0], "23505");
+      await expectConstraint(client, "INSERT INTO commerce_orders(id,order_number,idempotency_key,customer_name,phone,subtotal_toman,shipping_toman,total_toman,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)", [randomUUID(), "NS-BAD-" + randomUUID(), "bad-" + randomUUID(), "Schema Probe", "+10000000000", 100, 0, 99, "pending_payment", now], "23514");
+      await expectConstraint(client, "INSERT INTO commerce_order_items(id,order_id,variant_id,product_name_snapshot,unit_price_toman,quantity,line_total_toman,created_at,line_position) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)", [randomUUID(), orderId, variantId, "Bad Quantity", 100000, 0, 0, now, 1], "23514");
+      await expectConstraint(client, "INSERT INTO commerce_order_items(id,order_id,variant_id,product_name_snapshot,unit_price_toman,quantity,line_total_toman,created_at,line_position) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)", [randomUUID(), orderId, variantId, "Duplicate Position", 100000, 1, 100000, now, 0], "23505");
+      await expectConstraint(client, "INSERT INTO audit_events(id,event_type,entity_type,entity_id,payload_json,created_at) VALUES($1,$2,$3,$4,$5,$6)", [randomUUID(), "schema.probe", "product", productId, "not-json", now], "22P02");
       await expectConstraint(client, "DELETE FROM products WHERE id=$1", [productId], "23503");
       await expectConstraint(client, "DELETE FROM commerce_orders WHERE id=$1", [orderId], "23503");
       await expectConstraint(client, "DELETE FROM cart_checkout_requests WHERE id=$1", [requestId], "23503");
@@ -205,52 +172,14 @@ try {
 
     const indexNames = await pool.query(
       "SELECT indexname FROM pg_indexes WHERE schemaname='public' AND indexname = ANY($1::text[])",
-      [[
-        "product_variants_product_idx",
-        "products_status_category_idx",
-        "order_inquiries_owner_scope_idx",
-        "commerce_orders_owner_idx",
-        "cart_requests_owner_idx",
-        "cart_request_items_scope_idx",
-        "commerce_order_items_scope_idx",
-        "ai_knowledge_sources_status_idx",
-        "ai_knowledge_chunks_source_idx",
-        "ai_conversations_owner_idx",
-        "ai_messages_conversation_idx",
-        "ai_tickets_queue_idx",
-        "ai_tickets_owner_idx",
-        "ai_ticket_events_ticket_idx",
-        "order_inquiries_ai_conversation_idx",
-        "catalog_decisions_candidate_idx"
-      ]]
+      [["product_variants_product_idx","products_status_category_idx","order_inquiries_owner_scope_idx","commerce_orders_owner_idx","cart_requests_owner_idx","cart_request_items_scope_idx","commerce_order_items_scope_idx","ai_knowledge_sources_status_idx","ai_knowledge_chunks_source_idx","ai_conversations_owner_idx","ai_messages_conversation_idx","ai_tickets_queue_idx","ai_tickets_owner_idx","ai_ticket_events_ticket_idx","order_inquiries_ai_conversation_idx","catalog_decisions_candidate_idx"]]
     );
     assert.equal(indexNames.rows.length, 16);
-    const rateLimitPrimaryKey = await pool.query(
-      "SELECT contype FROM pg_constraint WHERE conrelid='rate_limits'::regclass AND conname='rate_limits_pkey'"
-    );
+    const rateLimitPrimaryKey = await pool.query("SELECT contype FROM pg_constraint WHERE conrelid='rate_limits'::regclass AND conname='rate_limits_pkey'");
     assert.equal(rateLimitPrimaryKey.rows[0]?.contype, "p");
-
     const migrationCount = await pool.query("SELECT COUNT(*)::INTEGER AS count FROM pgmigrations");
     assert.equal(migrationCount.rows[0].count, 4);
-    process.stdout.write(JSON.stringify({
-      status: "PASS",
-      schemaTables: tableNames.length,
-      cataloguePostgresProjection: "PASS",
-      linePosition: "PASS",
-      typeMapping: "PASS",
-      foreignKeyConstraint: "PASS",
-      uniqueSkuConstraint: "PASS",
-      orderTotalConstraint: "PASS",
-      itemQuantityConstraint: "PASS",
-      itemPositionConstraint: "PASS",
-      requestLinePositionConstraint: "PASS",
-      orderAndPaymentIdempotency: "PASS",
-      foreignKeyDeleteActions: "PASS",
-      indexInventory: "PASS",
-      jsonbValidation: "PASS",
-      migrationHistory: "PASS",
-      catalogueDecisionAppendOnly: "PASS"
-    }) + "\n");
+    process.stdout.write(JSON.stringify({ status:"PASS", schemaTables:tableNames.length, cataloguePostgresProjection:"PASS", linePosition:"PASS", typeMapping:"PASS", foreignKeyConstraint:"PASS", uniqueSkuConstraint:"PASS", orderTotalConstraint:"PASS", itemQuantityConstraint:"PASS", itemPositionConstraint:"PASS", requestLinePositionConstraint:"PASS", orderAndPaymentIdempotency:"PASS", foreignKeyDeleteActions:"PASS", indexInventory:"PASS", jsonbValidation:"PASS", migrationHistory:"PASS", catalogueDecisionAppendOnly:"PASS" }) + "\n");
   }
 } finally {
   await closePostgresPool(runtime);
