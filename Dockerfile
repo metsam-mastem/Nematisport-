@@ -1,4 +1,4 @@
-# Multi-stage production image for Railway and self-hosted Docker.
+# Multi-stage production image for self-hosted Docker.
 FROM node:22-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
