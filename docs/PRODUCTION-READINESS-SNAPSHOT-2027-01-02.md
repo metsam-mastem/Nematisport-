@@ -79,3 +79,12 @@ No branch with a known divergence/conflict was force-merged. No destructive over
 The project has substantial implemented functionality and green automated checks, but those checks validate code and ephemeral test infrastructure. They do not prove trusted public ingress, live identity, durable production persistence, real-data migration, payment reconciliation, artwork safety, disaster recovery or business/legal acceptance.
 
 No production server was provisioned, no production data was migrated, no external payment was activated, and no production DNS/deployment change was performed in this execution.
+
+
+## 6. Engineering acceleration update (2027-01-02)
+
+PR #181 merged a CI Docker packaging fast path. CI now packages the verified Next.js standalone output instead of reinstalling dependencies and rebuilding the application inside the Docker build. The default self-contained Docker build path remains available for normal local/self-hosted deployment. In the compared GitHub Actions runs, the Docker image build decreased from 67 seconds to 9 seconds and the full verify job from 140 seconds to 75 seconds. This is an observed comparison, not a statistically controlled benchmark.
+
+The same PR added a JSON Schema and example for bounded engineering tasks, with explicit file ownership, allowed paths, acceptance criteria, risk class, budgets, evidence references, one writer and denied merge/deploy/production-data/secret access. This is a contract artifact only; no autonomous agent runtime has been provisioned.
+
+The OSS evaluation register now covers OpenHands SDK/AgentSandbox, Open-SWE/Robin, actionlint and OpenSSF Scorecard. These are evaluated sources, not yet deployed components. Production readiness remains blocked by live ingress, identity, persistence, migration, backup/restore, artwork storage, payment and operational acceptance gates.
