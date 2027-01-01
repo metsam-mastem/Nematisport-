@@ -180,7 +180,8 @@ export default function OrderStudio() {
             <div className={styles.summaryFields}>
               {fieldSets[type].map((field) => <div key={field.key}><span>{field.label}</span><b>{fields[field.key]?.trim() || "تکمیل نشده"}</b></div>)}
             </div>
-            <div className={styles.evaluation}><span className={evaluation.status === "ready_for_review" ? styles.ready : styles.incomplete}>{evaluation.status === "ready_for_review" ? "آماده بررسی کارشناسی" : "نیازمند تکمیل اطلاعات"}</span><small>{evaluation.missing?.length ? `موارد باز: ${evaluation.missing.length}` : "فیلدهای اصلی تکمیل شده‌اند."}</small></div>
+            <div className={styles.evaluation}><span className={evaluation.status === "ready_for_review" ? styles.ready : styles.incomplete}>{evaluation.status === "ready_for_review" ? "آماده بررسی کارشناسی" : "نیازمند تکمیل اطلاعات"}</span><small>{evaluation.missing?.length ? `موارد باز: ${evaluation.missing.length}` : "فیلدهای اصلی تکمیل شده‌اند."}</small>
+              {type === "print_job" && evaluation.printReadiness && <small>وضعیت پیش‌ازچاپ: {evaluation.printReadiness.state}</small>}</div>
             <div className={styles.summaryFooter}>NEMATI / ORDER INTELLIGENCE<br />قیمت و امکان اجرا پس از بررسی کارشناسی اعلام می‌شود.</div>
           </aside>
         </div>
