@@ -13,12 +13,14 @@
 | #153 | Commercial operations, quotation lifecycle, RBAC and monetary normalization | MERGED | `95f2847ddcccc61207c99048067d2a24390051dc` |
 | #164 | Structured print-job intake and prepress readiness contract | MERGED | `c17f2c721e8fcdfe2a5c37e248b55e427ea8c3d7` |
 | #170 | Self-hosted Linux server as primary production topology | MERGED | `e9536ac79b0d5b5973fdaf38fbd7c5a2800901a0` |
+| #171 | Caddy reverse-proxy and scheduled host-side SQLite backup templates | MERGED | `6808827934a87f8f321d87119f9db7b7ad3c24fb` |
 
 ### Post-merge verification
 
 - PR #153 merge commit: CI PASS, PostgreSQL integration PASS, Security analysis PASS, Release delivery PASS.
-- PR #164 exact-head CI and Security checks passed before merge. Post-merge CI/Security runs were cancelled after subsequent main updates; Release delivery was still running at snapshot time. Do not treat cancelled runs as PASS.
-- PR #170 exact-head CI and Security checks passed before merge. Post-merge CI and CodeQL were still running at snapshot time.
+- PR #164 exact-head CI and Security checks passed before merge. Post-merge CI/Security runs were cancelled after subsequent main updates; Release delivery was still running at last inspection. Do not treat cancelled runs as PASS.
+- PR #170 exact-head CI and Security checks passed before merge. Post-merge CI and CodeQL were still running at last inspection.
+- PR #171 exact-head CI and Security checks passed before merge. Its merge was accepted after GitHub reported the branch mergeable. Post-merge workflow evidence is not yet confirmed.
 - The Vercel deployment quota was previously exhausted. No current production deployment or fresh preview is asserted.
 
 ## 2. Open implementation branches and integration constraints
@@ -29,9 +31,8 @@
 | #160 | Catalogue import queue contract | OPEN; stacked on #158 | Integrate after #158 |
 | #161 | Persistent import queue and protected admin APIs | OPEN; stacked on #160 | Integrate after #160 |
 | #165 | Artwork Vault metadata/quarantine contract | OPEN; checks passed; branch diverged; mergeable=false | Reconcile overlapping persistence/migration files, rerun checks |
-| #171 | Caddy and host backup templates | OPEN; draft; retargeted to main; branch diverged; mergeable=false | Reconcile docs/Dockerfile with merged #170; verify host backup semantics |
 | #141 | PostgreSQL rehearsal importer | OPEN; stacked on migration preflight PR #140 | Integrate prerequisite first; preserve test-only/loopback/empty-target safety |
-| #163 | Fast-track and OSS reuse documentation | OPEN; draft | Rebase/update snapshot after the above integrations |
+| #163 | Fast-track and OSS reuse documentation | OPEN; draft; stale baseline | Refresh against current main after implementation integrations |
 
 No branch with a known divergence/conflict was force-merged. No destructive overwrite or force ref update was performed.
 
@@ -61,7 +62,7 @@ No branch with a known divergence/conflict was force-merged. No destructive over
 ## 4. Fastest safe execution sequence
 
 1. **Stabilize main:** finish post-merge CI, Security, PostgreSQL and Release delivery checks for current main.
-2. **Resolve integration graph:** reconcile #158, then integrate #160 and #161; independently reconcile #165; resolve #171 after #170.
+2. **Resolve integration graph:** reconcile #158, then integrate #160 and #161; independently reconcile #165.
 3. **Complete catalogue control:** require provenance, four-stage human approval evidence, revision control and immutable decision history before any publish operation.
 4. **Complete commercial money contract:** normalized integer minor-unit reads/writes, currency consistency, exact line-level discount/tax allocation, immutable price snapshots and idempotent quote-to-order conversion tests.
 5. **Qualify print/artwork operations:** private file storage, signature/size checks, quarantine, malware scanning, normalization, human proof approval, print routing, QC and traceability.
