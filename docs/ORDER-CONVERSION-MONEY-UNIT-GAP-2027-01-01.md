@@ -83,3 +83,10 @@ The arithmetic conversion of the grand total is exact in this example, but the o
 - Monetary schema migration: IMPLEMENTED in SQLite and PostgreSQL migration sources; runtime verification pending.
 - Quotation-to-order conversion: BLOCKED pending this migration.
 - Live payment and tax integration: NOT RUN.
+
+
+## 2027-01-02 verification update — supersedes earlier implementation-pending statements
+
+The additive SQLite and PostgreSQL monetary normalization migrations are now implemented and validated by exact-head CI and PostgreSQL 15 integration. Verified coverage includes exact integer backfill, migration idempotency, constraints/types, SQLite/PostgreSQL parity, rollback/reapply, runtime and transaction integration. See `docs/PROJECT-STATUS.md` and `docs/CHAT-HANDOFF-2027-01-02.md`.
+
+The remaining blocker is no longer the base schema migration. It is the application contract cutover: customer/order/payment read and write paths must consume the normalized currency/minor-unit model; line-level discount/tax allocation and immutable price snapshots must reconcile; then quote acceptance-to-order conversion must be atomic, idempotent and audited. Until these are complete, quotation conversion remains disabled.
