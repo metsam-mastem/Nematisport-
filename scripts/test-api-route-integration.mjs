@@ -275,6 +275,79 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
     assert.equal(row.status, "in_review");
   });
 
+  await t.test("quotation issue, customer read and acceptance enforce assigned scope", async () => {
+    const endpoint = `${baseUrl}/api/inquiries/${fixtures.inquiryId}/quotations`;
+    const payload = {
+      idempotencyKey: "route-quotation-0001",
+      currency: "IRR",
+      issueDate: "2027-01-01",
+      validUntil: "2027-01-15",
+      paymentTerms: "50% deposit; balance before dispatch (DEMO)",
+      deliveryTerms: "Delivery date subject to production confirmation (DEMO)",
+      lines: [{ description: "Custom shirt (DEMO)", quantity: 2, unit: "piece", unitPriceMinorUnits: 2500000, taxMinorUnits: 0 }],
+      discountMinorUnits: 0,
+      taxMinorUnits: 0,
+      shippingMinorUnits: 0
+    };
+    const missingOrigin = await fetch(endpoint, {
+      method: "POST",
+      headers: { ...cookie(fixtures.managerToken), "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(missingOrigin.status, 403, "quotation issue requires same-origin validation");
+    assert.equal(missingOrigin.headers.get("cache-control"), "no-store");
+
+    const wrongScope = await fetch(endpoint, {
+      method: "POST",
+      headers: { ...cookie(fixtures.otherManagerToken), origin: baseUrl, "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(wrongScope.status, 403);
+    assert.equal(wrongScope.headers.get("cache-control"), "no-store");
+
+    const issued = await fetch(endpoint, {
+      method: "POST",
+      headers: { ...cookie(fixtures.managerToken), origin: baseUrl, "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(issued.status, 201);
+    assert.equal(issued.headers.get("cache-control"), "no-store");
+    const issuedBody = await issued.json();
+    const quotationId = issuedBody.quotation.id;
+    assert.equal(issuedBody.quotation.status, "issued");
+
+    const missingDecisionOrigin = await fetch(baseUrl + "/api/quotations/" + quotationId + "/decision", {
+      method: "POST",
+      headers: { ...cookie(fixtures.customerToken), "content-type": "application/json" },
+      body: JSON.stringify({ decision: "accepted", revisionNumber: 1 }),
+    });
+    assert.equal(missingDecisionOrigin.status, 403, "customer decision requires same-origin validation");
+    assert.equal(missingDecisionOrigin.headers.get("cache-control"), "no-store");
+
+    const managerDecision = await fetch(baseUrl + "/api/quotations/" + quotationId + "/decision", {
+      method: "POST",
+      headers: { ...cookie(fixtures.managerToken), origin: baseUrl, "content-type": "application/json" },
+      body: JSON.stringify({ decision: "accepted", revisionNumber: 1 }),
+    });
+    assert.equal(managerDecision.status, 403, "manager cannot impersonate customer consent");
+    assert.equal(managerDecision.headers.get("cache-control"), "no-store");
+
+    const customerRead = await fetch(`${baseUrl}/api/quotations/${quotationId}`, {
+      headers: cookie(fixtures.customerToken),
+    });
+    assert.equal(customerRead.status, 200);
+    assert.equal(customerRead.headers.get("cache-control"), "no-store");
+
+    const accepted = await fetch(`${baseUrl}/api/quotations/${quotationId}/decision`, {
+      method: "POST",
+      headers: { ...cookie(fixtures.customerToken), origin: baseUrl, "content-type": "application/json" },
+      body: JSON.stringify({ decision: "accepted", revisionNumber: 1 }),
+    });
+    assert.equal(accepted.status, 200);
+    assert.equal(accepted.headers.get("cache-control"), "no-store");
+    assert.equal((await accepted.json()).quotation.status, "accepted");
+  });
+
   await t.test("customer inquiry and checkout-request reads enforce session boundaries", async () => {
     for (const [path, key] of [["/api/account/inquiries", "inquiries"], ["/api/account/requests", "requests"]]) {
       const anonymous = await fetch(baseUrl + path);

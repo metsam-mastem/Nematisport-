@@ -235,3 +235,18 @@ Vercel preview deployment attempts for PRs #136–#138 encountered the provider'
 6. Keep read-domain shadow comparison and production cutover as separate gated changes.
 
 Research references: SQLite Online Backup API (https://www.sqlite.org/backup.html), PostgreSQL COPY (https://www.postgresql.org/docs/current/sql-copy.html), PostgreSQL transaction/savepoint behavior (https://www.postgresql.org/docs/current/tutorial-transactions.html), pgloader rejected-row handling (https://github.com/dimitri/pgloader), and the inspected checkpointed migration pattern (https://github.com/scout-off/scout-off-backend/blob/main/docs/postgres-migration.md). These are design references, not copied implementations.
+
+## 2027-01-01 execution update — quotation workflow
+
+**Reviewed branch head before this status update:** `2133445e8e0e590b44a2ff9ebab37a505d47e222`  
+**PR:** #153 — open, mergeable at last metadata read, not merged.  
+**Change scope:** versioned quotation store, protected issue/read/decision APIs, focused unit tests, API integration coverage, type declarations and DEMO sample.
+
+- Quotation lifecycle code and tests: committed; exact-head execution NOT RUN.
+- API route integration: test coverage added; exact-head execution NOT RUN.
+- Last fully successful CI and CodeQL evidence belongs to earlier commit `98ad3999de1db008293c3cea442650a253f40021`; it does not validate the quotation changes.
+- Latest exact-head workflow lookup returned no CI or security run.
+- Latest Vercel check for the new changes is blocked by the free-plan daily deployment limit (`api-deployments-free-per-day`). The earlier READY preview predates the quotation changes and must not be treated as a preview of this latest code.
+- No merge, production deployment, external payment activation or live business-data import was performed.
+
+**Release decision:** quotation workflow remains NOT VERIFIED and must not be used for real customer offers until exact-head CI, route integration, browser review and PostgreSQL parity are completed.
