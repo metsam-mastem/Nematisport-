@@ -9,6 +9,7 @@ import "../styles/ui-primitives.css";
 import "../styles/storefront-editorial.css";
 import "../styles/high-poly-fabric-mesh.css";
 import "../styles/visual-template-gallery.css";
+import "../styles/responsive-commerce.css";
 import PwaRegister from "@/components/pwa-register";
 import DocumentLocale from "@/components/document-locale";
 import CartChrome from "@/components/cart-chrome";
