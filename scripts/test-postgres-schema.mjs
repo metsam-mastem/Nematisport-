@@ -84,6 +84,24 @@ try {
         [inactiveVariantId, productId, "INACTIVE-" + inactiveVariantId, 200000, 9, false]
       );
       await client.query("UPDATE products SET status='active' WHERE id=$1", [productId]);
+      await client.query("SAVEPOINT artwork_event_probe");
+      const inquiryId = randomUUID(), artworkId = randomUUID(), reviewId = randomUUID();
+      await client.query(
+        "INSERT INTO order_inquiries(id,customer_name,phone,inquiry_type,quantity,details,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8)",
+        [inquiryId,"Artwork Probe","+10000000000","print_job",1,"Artwork review schema probe","pending",now]
+      );
+      await client.query(
+        "INSERT INTO artwork_assets(id,inquiry_id,owner_user_id,uploaded_by,original_name,extension,mime_type,byte_size,sha256,storage_provider,storage_key,created_at,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)",
+        [artworkId,inquiryId,"owner-probe","owner-probe","proof.pdf","pdf","application/pdf",1024,"a".repeat(64),"private-test","quarantine/"+artworkId+".pdf",now,now]
+      );
+      await client.query(
+        "INSERT INTO artwork_review_events(id,artwork_asset_id,actor_user_id,decision,note,created_at) VALUES($1,$2,$3,$4,$5,$6)",
+        [reviewId,artworkId,"manager-probe","changes_requested","Increase resolution",now]
+      );
+      await expectConstraint(client,"UPDATE artwork_review_events SET note='tampered' WHERE id=$1",[reviewId],"P0001");
+      await expectConstraint(client,"DELETE FROM artwork_review_events WHERE id=$1",[reviewId],"P0001");
+      await client.query("ROLLBACK TO SAVEPOINT artwork_event_probe");
+      await client.query("RELEASE SAVEPOINT artwork_event_probe");
       const catalogProducts = await listActiveProducts(client);
       assert.equal(catalogProducts.length, 1);
       assert.equal(catalogProducts[0].id, productId);
