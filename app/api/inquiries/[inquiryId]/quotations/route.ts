@@ -20,7 +20,21 @@ export async function POST(request: Request, context: { params: Promise<{ inquir
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return NextResponse.json({ error: "invalid_payload" }, { status: 422 });
   const { inquiryId } = await context.params;
   try {
-    const quotation = createQuotationRevision({ ...(payload as Record<string, unknown>), inquiryId, actorSession: session });
+    const input = payload as Record<string, unknown>;
+    const quotation = createQuotationRevision({
+      actorSession: session, inquiryId,
+      quotationId: typeof input.quotationId === "string" ? input.quotationId : null,
+      idempotencyKey: input.idempotencyKey as string,
+      currency: input.currency as string,
+      issueDate: input.issueDate as string,
+      validUntil: input.validUntil as string,
+      paymentTerms: input.paymentTerms as string,
+      deliveryTerms: input.deliveryTerms as string,
+      lines: input.lines as Array<{ description: string; quantity: number; unit: string; unitPriceMinorUnits: number; taxMinorUnits?: number }>,
+      discountMinorUnits: input.discountMinorUnits as number | undefined,
+      taxMinorUnits: input.taxMinorUnits as number | undefined,
+      shippingMinorUnits: input.shippingMinorUnits as number | undefined
+    });
     return NextResponse.json({ quotation }, { status: 201 });
   } catch (error) {
     const code = error instanceof Error ? error.message : "quotation_creation_failed";
