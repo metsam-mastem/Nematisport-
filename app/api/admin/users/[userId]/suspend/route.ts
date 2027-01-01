@@ -15,7 +15,7 @@ export async function POST(request:Request,{params}:Context){
  const pathSegments=new URL(request.url).pathname.split("/").filter(Boolean);
  const pathUserId=pathSegments.at(-2);
  const userId=typeof routeParams?.userId==="string"&&UUID.test(routeParams.userId)?routeParams.userId:pathUserId;
- if(typeof userId!=="string"||!UUID.test(userId))return NextResponse.json({error:"invalid_user_id",debug:{pathname:new URL(request.url).pathname,paramKeys:Object.keys(routeParams??{}),pathSegmentCount:pathSegments.length,pathCandidateValid:typeof pathUserId==="string"&&UUID.test(pathUserId),routeParamValid:typeof routeParams?.userId==="string"&&UUID.test(routeParams.userId)}},{status:422});
+ if(typeof userId!=="string"||!UUID.test(userId))return NextResponse.json({error:"invalid_user_id",debug:{pathname:new URL(request.url).pathname,pathSegments,routeParamValue:routeParams?.userId,pathCandidateValid:typeof pathUserId==="string"&&UUID.test(pathUserId),routeParamValid:typeof routeParams?.userId==="string"&&UUID.test(routeParams.userId)}},{status:422});
  try{return NextResponse.json({suspended:suspendIdentityUser(userId,session)},{headers:{"Cache-Control":"no-store"}});}
  catch(error){const code=error instanceof Error?error.message:"suspension_failed";const status=code==="forbidden"?403:code==="identity_not_found"?404:code==="self_suspension_forbidden"?409:503;return NextResponse.json({error:status===503?"suspension_failed":code},{status});}
 }
