@@ -10,8 +10,8 @@ export async function POST(request: Request, context: { params: Promise<{ quotat
   const origin = request.headers.get("origin");
   if (!origin) return json({ error: "invalid_origin" }, 403);
   try {
-    if (new URL(origin).origin !== new URL(request.url).origin) return NextResponse.json({ error: "invalid_origin" }, { status: 403 });
-  } catch { return NextResponse.json({ error: "invalid_origin" }, { status: 403 }); }
+    if (new URL(origin).origin !== new URL(request.url).origin) return json({ error: "invalid_origin" }, 403);
+  } catch { return json({ error: "invalid_origin" }, 403); }
   const session = await getCurrentIdentitySession();
   if (!session) return json({ error: "unauthorized" }, 401);
   let payload: unknown;
