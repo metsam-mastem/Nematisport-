@@ -56,7 +56,7 @@ export default async function AdminCatalogReviewPage() {
   const decisionsByCode=new Map(decisionEntries);
   return <PortalShell title="بازبینی کاتالوگ" subtitle="ممیزی داخلی منابع و کیفیت داده؛ این صفحه هیچ قیمت، موجودی یا تعهد تولیدی را تأیید یا منتشر نمی‌کند." roleLabel="NEMATISPORT / CATALOG REVIEW">
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <Link href="/admin" className="text-sm text-cyan-300">بازگشت به مرکز ادمین</Link>
+      <Link href="/admin" className="text-sm text-cyan-300">بازگشت به مرکز ادمین</Link>\n      <Link href="/admin/catalog/import-queue" className="text-sm text-cyan-300">صف واردسازی پایدار ↗</Link>
       <span className="text-[11px] text-neutral-500">استخراج منبع: {draft.source.extractedAt}</span>
     </div>
     <section className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
