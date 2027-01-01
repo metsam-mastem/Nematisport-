@@ -11,20 +11,20 @@ function errorResponse(error:unknown){
  const status=code==="forbidden"?403:code==="custom_role_key_exists"?409:known.includes(code)?422:503;
  return NextResponse.json({error:known.includes(code)?code:"custom_role_operation_failed"},{status,headers:{"Cache-Control":"no-store"}});
 }
-async function actor(request:Request){
- if(!sameOrigin(request))return {error:NextResponse.json({error:"invalid_origin"},{status:403})};
+async function actor(request:Request,permission:"roles:read"|"roles:assign",requireSameOrigin=true){
+ if(requireSameOrigin&&!sameOrigin(request))return {error:NextResponse.json({error:"invalid_origin"},{status:403})};
  const session=await getCurrentIdentitySession();
  if(!session)return {error:NextResponse.json({error:"unauthorized"},{status:401})};
- if(!authorizeAccess(session,"roles:assign"))return {error:NextResponse.json({error:"forbidden"},{status:403})};
+ if(!authorizeAccess(session,permission))return {error:NextResponse.json({error:"forbidden"},{status:403})};
  return {session};
 }
 export async function GET(request:Request){
- const auth=await actor(request);if("error" in auth)return auth.error;
+ const auth=await actor(request,"roles:read",false);if("error" in auth)return auth.error;
  try{return NextResponse.json({roles:listCustomRoles({actorSession:auth.session})},{headers:{"Cache-Control":"no-store"}});}
  catch(error){return errorResponse(error);}
 }
 export async function POST(request:Request){
- const auth=await actor(request);if("error" in auth)return auth.error;
+ const auth=await actor(request,"roles:assign");if("error" in auth)return auth.error;
  let body:unknown;try{body=await readJsonBody(request);}catch{return NextResponse.json({error:"invalid_json"},{status:400});}
  if(!body||typeof body!=="object"||Array.isArray(body))return NextResponse.json({error:"invalid_custom_role_input"},{status:422});
  const value=body as {name?:unknown;key?:unknown;description?:unknown};
