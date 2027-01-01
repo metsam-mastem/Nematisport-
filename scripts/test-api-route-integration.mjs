@@ -245,7 +245,7 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
       assert.equal(customer.headers.get("cache-control"), "no-store");
 
       const manager = await fetch(baseUrl + path, { headers: cookie(fixtures.managerToken) });
-      assert.equal(manager.status, 200, "a manager's own customer identity remains independently scoped");
+      assert.equal(manager.status, 403, "manager role alone must not grant customer-self access without the customer capability");
       assert.equal(manager.headers.get("cache-control"), "no-store");
     }
   });
