@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@fontsource-variable/estedad": "^5.3.1",
-    "@fontsource-variable/vazirmatn": "^5.2.6",
+    "@fontsource-variable/vazirmatn": "^6.0.0",
     "@fontsource/roboto": "^6.0.0",
     "lucide-react": "^1.96.0",
     "next": "^15.5.7",
