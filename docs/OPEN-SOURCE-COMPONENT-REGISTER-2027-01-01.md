@@ -41,3 +41,29 @@ The source review used public repository metadata and package/license files on 2
 ## Attribution and compliance
 
 This document is an evaluation register, not a license grant. A package's license does not automatically cover every bundled asset, logo, template, dependency, generated file or separately licensed module. Retain all upstream copyright and license notices when source is eventually adopted.
+
+
+## Source-code inspection: Medusa workflow engine
+
+**Inspected upstream revision:** `medusajs/medusa@15f04e74b17149bd7dd6eaaa5918def52d85d74b` (MIT scope subject to the repository's Enterprise boundary above).
+
+Exact source files inspected:
+- `packages/core/workflow-engine/ARCHITECTURE.md` — durable checkpoints, single-owner leases, retries, reverse-order compensation, crash recovery and transactional outbox.
+- `packages/core/workflows-sdk/src/utils/composer/create-workflow.ts` — deterministic workflow composition and stable transaction identity.
+- `packages/core/core-flows/src/payment/workflows/refund-payment.ts` — caller-provided idempotency key, amount validation, order locking and ordering irreversible provider actions after local preconditions.
+- `packages/core/core-flows/src/cart/steps/compensate-payment-if-needed.ts` — compensating action when cart completion fails after payment.
+
+**Nematisport implementation mapping (design decision, not a claim of copied code):**
+
+| Medusa source pattern | Nematisport target | Immediate rule |
+|---|---|---|
+| Persisted workflow checkpoints and run states | quote/order lifecycle records | Persist each business transition; never treat an in-memory promise as durable work. |
+| Ownership lease + lock | inventory reservation / order mutation | One active owner per reservation; reject stale concurrent writes. |
+| Idempotency key forwarded to provider | checkout, reservation and later payment callbacks | Same key + same request returns prior result; same key + different payload is rejected. |
+| Compensation in reverse order | stock reservation and payment lifecycle | Define release/cancel/refund compensation before enabling irreversible steps. |
+| Transactional outbox | order, payment and fulfilment events | Publish only after the database transaction commits; consumers must tolerate duplicate delivery. |
+| Workflow version registry | long-running business jobs | Persist workflow version and reject incompatible workers rather than resuming with changed semantics. |
+
+**Reuse decision:** do not import the Medusa workflow engine as a dependency. Its PostgreSQL-backed runtime, leases, timers, event bus and worker lifecycle are substantially larger than the current application. Port the small domain invariants into Nematisport's existing SQLite/PostgreSQL adapters, preserving its identity and schema. First implementation slice should be a durable catalogue decision ledger and guarded publication transaction; checkout reservation/payment compensation comes later.
+
+**Important boundary:** Nematisport's existing `evaluateCatalogApproval` is a pure evaluator only. The existing `catalog-review` page is read-only. Neither is evidence that durable approval decisions or publication mutations exist.
