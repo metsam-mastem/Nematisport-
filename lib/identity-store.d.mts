@@ -12,5 +12,5 @@ export function createLoginTransaction(input:{state:string;nonce:string;codeVeri
 export function consumeLoginTransaction(state:string,options?:{filename?:string;now?:number}):{nonce:string;codeVerifier:string;redirectTo:string}|null;
 
 export function bootstrapFirstAdmin(input:{issuer:string;subject:string;confirmation:string},options?:{filename?:string}):{userId:string;roleBindingId:string};
-export function listIdentityUsers(options?:{filename?:string;limit?:number;offset?:number;query?:string}):Array<{id:string;status:string;email:string|null;emailVerified:boolean;displayName:string|null;createdAt:string;updatedAt:string;roleBindings:IdentityRoleBinding[]}>;
+export function listIdentityUsers(options?:{filename?:string;limit?:number;offset?:number;query?:string}):Array<{id:string;status:string;email:string|null;emailVerified:boolean;displayName:string|null;createdAt:string;updatedAt:string;roleBindings:IdentityRoleBinding[];customRoleBindings?:Array<{id:string;roleId:string;key:string;name:string;scopeId:string|null}>}>;
 export function listIdentityAuditEvents(options?:{filename?:string;limit?:number;offset?:number}):Array<{id:string;eventType:string;entityType:string;entityId:string;payload:Record<string,unknown>;createdAt:string}>;
