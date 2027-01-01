@@ -119,7 +119,7 @@ Human-controlled Merge / Release
 1. Verify the corrected concurrency behavior and rerun zizmor on this branch; inspect every remaining finding.
 2. Split the current sequential CI job into independent jobs only after recording baseline timings; preserve the required check names or update branch protection deliberately.
 3. Add actionlint and OpenSSF Scorecard after pinning exact upstream commits and reviewing findings.
-4. Add a task manifest schema: `task_id`, requirement, scope, allowed paths, dependencies, acceptance tests, risk class, budget and evidence refs.
+4. Add a task manifest schema: `task_id`, requirement, scope, allowed paths, dependencies, acceptance tests, risk class, budget and evidence refs. **Draft artifacts now added on PR #179:** `schemas/engineering-task.schema.json` and `docs/engineering/examples/NS-0001.json`; validation remains pending in CI.
 5. Add a GitHub App-backed dispatcher with read-only discovery and PR-only write permissions.
 6. Pilot one low-risk task (documentation or isolated test addition) in an ephemeral worker before allowing code changes.
 7. Add Playwright only for agreed critical user journeys; avoid broad flaky E2E suites.
@@ -201,3 +201,8 @@ Sources: https://github.com/ossf/scorecard-action and https://github.com/rhysd/a
 - actionlint / Scorecard integration: **NOT RUN**.
 - Catalogue, artwork and migration PR reconciliation: **BLOCKED** pending safe current-main reconstruction and exact-head checks.
 - Production deployment, live migration, payment activation: **NOT PERFORMED**.
+
+
+## 14. Task manifest contract draft
+
+PR #179 now includes a JSON Schema at `schemas/engineering-task.schema.json` and an example at `docs/engineering/examples/NS-0001.json`. The contract captures explicit scope, excluded work, dependency IDs, allowed paths, single-writer file ownership, acceptance criteria, risk class, time/tool/cost budgets, execution mode and evidence references. It explicitly fixes merge, deployment, production-data and secret access to `false`, and caps parallel writers at one. This is a schema/example contract only; no agent dispatcher or runtime enforcement exists yet. The CI job must validate both JSON files and add negative cases before the contract is treated as enforced.
