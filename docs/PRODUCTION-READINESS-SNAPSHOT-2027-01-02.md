@@ -14,6 +14,10 @@
 | #164 | Structured print-job intake and prepress readiness contract | MERGED | `c17f2c721e8fcdfe2a5c37e248b55e427ea8c3d7` |
 | #170 | Self-hosted Linux server as primary production topology | MERGED | `e9536ac79b0d5b5973fdaf38fbd7c5a2800901a0` |
 | #171 | Caddy reverse-proxy and scheduled host-side SQLite backup templates | MERGED | `6808827934a87f8f321d87119f9db7b7ad3c24fb` |
+| #173 | CI/security workflow hardening and zizmor audit | MERGED | `d7ad1c3015fe754f6aa1181f1c72ff0817909f9a` |
+| #175 | Fast-track implementation plan and OSS roadmap refresh | MERGED | `4591aeea69c5d6b4fa38f4801e5caa02887aeac1` |
+| #176 | Roboto 6.0.0 dependency update | MERGED | `3dae5e0cb9635fb6dce079dc08b13e2e677c6f08` |
+| #181 | CI prebuilt Docker artifact reuse and bounded engineering task schema | MERGED | `18357f994238e07ecd8756534970feb435b25f4e` |
 
 ### Post-merge verification
 
@@ -21,6 +25,11 @@
 - PR #164 exact-head CI and Security checks passed before merge. Post-merge CI/Security runs were cancelled after subsequent main updates; Release delivery was still running at last inspection. Do not treat cancelled runs as PASS.
 - PR #170 exact-head CI and Security checks passed before merge. Post-merge CI and CodeQL were still running at last inspection.
 - PR #171 exact-head CI and Security checks passed before merge. Its merge was accepted after GitHub reported the branch mergeable. Post-merge workflow evidence is not yet confirmed.
+- PR #173 exact-head CI, PostgreSQL, CodeQL, dependency audit and zizmor passed.
+- PR #175 post-merge CI, Security, supply-chain analysis and Release Delivery passed.
+- PR #176 exact-head CI, PostgreSQL runtime, CodeQL, dependency audit and zizmor passed.
+- PR #181 exact-head CI, CodeQL, dependency audit and zizmor passed. Its post-merge CI, Security, supply-chain analysis and Release Delivery all passed.
+- PR #181 measured CI verify duration fell from 140 s to 75 s in the compared runs; Docker packaging fell from 67 s to 9 s. This is an observed two-run comparison, not a controlled benchmark.
 - The Vercel deployment quota was previously exhausted. No current production deployment or fresh preview is asserted.
 
 ## 2. Open implementation branches and integration constraints
@@ -30,9 +39,9 @@
 | #158 | Durable catalogue decision ledger | OPEN; checks passed; branch diverged from main; mergeable=false | Rebase/reconcile against current main, rerun exact-head checks |
 | #160 | Catalogue import queue contract | OPEN; stacked on #158 | Integrate after #158 |
 | #161 | Persistent import queue and protected admin APIs | OPEN; stacked on #160 | Integrate after #160 |
-| #165 | Artwork Vault metadata/quarantine contract | OPEN; checks passed; branch diverged; mergeable=false | Reconcile overlapping persistence/migration files, rerun checks |
-| #141 | PostgreSQL rehearsal importer | OPEN; stacked on migration preflight PR #140 | Integrate prerequisite first; preserve test-only/loopback/empty-target safety |
-| #163 | Fast-track and OSS reuse documentation | OPEN; draft; stale baseline | Refresh against current main after implementation integrations |
+| #165 | Artwork Vault metadata/quarantine contract | OPEN; branch diverged; old-head checks insufficient | Reconcile overlapping persistence/migration files, rerun checks |
+| #141 | PostgreSQL rehearsal importer | OPEN; PR #140 merged; branch diverged from current main | Reconstruct against current migration preflight; preserve test-only/loopback/empty-target safety |
+| #163 | Fast-track and OSS reuse documentation | CLOSED; superseded by #175 | No further action |
 
 No branch with a known divergence/conflict was force-merged. No destructive overwrite or force ref update was performed.
 
