@@ -50,7 +50,7 @@ try {
     assert.deepEqual(tables.rows.map((row) => row.table_name), [...tableNames].sort());
 
     const columns = await pool.query(
-      "SELECT table_name,column_name,data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND ((table_name='commerce_order_items' AND column_name='line_position') OR (table_name='cart_checkout_request_items' AND column_name='line_position') OR (table_name='audit_events' AND column_name='payload_json') OR (table_name='product_variants' AND column_name IN ('price_toman','is_active')) OR (table_name='rate_limits' AND column_name='reset_at'))"
+      "SELECT table_name,column_name,data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND ((table_name='commerce_order_items' AND column_name='line_position') OR (table_name='cart_checkout_request_items' AND column_name='line_position') OR (table_name='audit_events' AND column_name='payload_json') OR (table_name='product_variants' AND column_name IN ('price_toman','price_minor_units','currency_code','is_active')) OR (table_name='commerce_orders' AND column_name IN ('currency_code','subtotal_minor_units','discount_minor_units','tax_minor_units','shipping_minor_units','total_minor_units')) OR (table_name='commerce_order_items' AND column_name IN ('currency_code','unit_price_minor_units','discount_minor_units','tax_minor_units','line_total_minor_units')) OR (table_name='payment_transactions' AND column_name IN ('currency_code','amount_minor_units')) OR (table_name='cart_checkout_requests' AND column_name IN ('currency_code','subtotal_minor_units','discount_minor_units','tax_minor_units','shipping_minor_units','total_minor_units')) OR (table_name='cart_checkout_request_items' AND column_name IN ('currency_code','unit_price_minor_units','discount_minor_units','tax_minor_units','line_total_minor_units')) OR (table_name='rate_limits' AND column_name='reset_at'))"
     );
     const columnMap = new Map(columns.rows.map((row) => [row.table_name + "." + row.column_name, row]));
     assert.equal(columnMap.get("commerce_order_items.line_position")?.data_type, "integer");
@@ -59,6 +59,18 @@ try {
     assert.equal(columnMap.get("cart_checkout_request_items.line_position")?.is_nullable, "NO");
     assert.equal(columnMap.get("audit_events.payload_json")?.data_type, "jsonb");
     assert.equal(columnMap.get("product_variants.price_toman")?.data_type, "bigint");
+    assert.equal(columnMap.get("product_variants.price_minor_units")?.data_type, "bigint");
+    assert.equal(columnMap.get("product_variants.currency_code")?.data_type, "text");
+    for (const [table, names] of Object.entries({
+      commerce_orders: ["subtotal_minor_units","discount_minor_units","tax_minor_units","shipping_minor_units","total_minor_units"],
+      commerce_order_items: ["unit_price_minor_units","discount_minor_units","tax_minor_units","line_total_minor_units"],
+      payment_transactions: ["amount_minor_units"],
+      cart_checkout_requests: ["subtotal_minor_units","discount_minor_units","tax_minor_units","shipping_minor_units","total_minor_units"],
+      cart_checkout_request_items: ["unit_price_minor_units","discount_minor_units","tax_minor_units","line_total_minor_units"],
+    })) {
+      for (const name of names) assert.equal(columnMap.get(table + "." + name)?.data_type, "bigint", table + "." + name);
+      assert.equal(columnMap.get(table + ".currency_code")?.data_type, "text", table + ".currency_code");
+    }
     assert.equal(columnMap.get("product_variants.is_active")?.data_type, "boolean");
     assert.equal(columnMap.get("rate_limits.reset_at")?.data_type, "bigint");
 
@@ -205,17 +217,20 @@ try {
         "ai_tickets_queue_idx",
         "ai_tickets_owner_idx",
         "ai_ticket_events_ticket_idx",
-        "order_inquiries_ai_conversation_idx"
+        "order_inquiries_ai_conversation_idx",
+        "product_variants_currency_price_idx",
+        "commerce_orders_currency_created_idx",
+        "payment_transactions_currency_status_idx"
       ]]
     );
-    assert.equal(indexNames.rows.length, 15);
+    assert.equal(indexNames.rows.length, 18);
     const rateLimitPrimaryKey = await pool.query(
       "SELECT contype FROM pg_constraint WHERE conrelid='rate_limits'::regclass AND conname='rate_limits_pkey'"
     );
     assert.equal(rateLimitPrimaryKey.rows[0]?.contype, "p");
 
     const migrationCount = await pool.query("SELECT COUNT(*)::INTEGER AS count FROM pgmigrations");
-    assert.equal(migrationCount.rows[0].count, 2);
+    assert.equal(migrationCount.rows[0].count, 3);
     process.stdout.write(JSON.stringify({
       status: "PASS",
       schemaTables: tableNames.length,

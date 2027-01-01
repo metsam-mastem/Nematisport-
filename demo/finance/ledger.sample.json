@@ -1,0 +1,134 @@
+{
+  "dataset_id": "nemati-finance-demo-2027-01",
+  "dataset_type": "DEMO_ONLY",
+  "currency": "IRR",
+  "currency_unit": "rial",
+  "period": {
+    "code": "DEMO-FY2027",
+    "starts_on": "2027-01-01",
+    "ends_on": "2027-12-31",
+    "status": "demo_open"
+  },
+  "accounts": [
+    {
+      "code": "1000",
+      "name_fa": "صندوق و بانک",
+      "name_en": "Cash and Bank",
+      "account_type": "asset",
+      "normal_balance": "debit"
+    },
+    {
+      "code": "1200",
+      "name_fa": "موجودی مواد اولیه",
+      "name_en": "Raw Materials Inventory",
+      "account_type": "asset",
+      "normal_balance": "debit"
+    },
+    {
+      "code": "2000",
+      "name_fa": "حساب‌های پرداختنی",
+      "name_en": "Accounts Payable",
+      "account_type": "liability",
+      "normal_balance": "credit"
+    },
+    {
+      "code": "3000",
+      "name_fa": "سرمایه",
+      "name_en": "Owner Capital",
+      "account_type": "equity",
+      "normal_balance": "credit"
+    },
+    {
+      "code": "4000",
+      "name_fa": "درآمد فروش",
+      "name_en": "Sales Revenue",
+      "account_type": "revenue",
+      "normal_balance": "credit"
+    },
+    {
+      "code": "5100",
+      "name_fa": "هزینهٔ برق و انرژی",
+      "name_en": "Utilities Expense",
+      "account_type": "expense",
+      "normal_balance": "debit"
+    }
+  ],
+  "journals": [
+    {
+      "id": "DEMO-JRN-001",
+      "date": "2027-01-01",
+      "description_fa": "نمونهٔ آوردهٔ اولیه",
+      "description_en": "Demo opening capital",
+      "status": "demo_only",
+      "lines": [
+        {
+          "account_code": "1000",
+          "direction": "debit",
+          "amount_minor_units": 50000000
+        },
+        {
+          "account_code": "3000",
+          "direction": "credit",
+          "amount_minor_units": 50000000
+        }
+      ]
+    },
+    {
+      "id": "DEMO-JRN-002",
+      "date": "2027-01-05",
+      "description_fa": "نمونهٔ فروش نقدی",
+      "description_en": "Demo cash sale",
+      "status": "demo_only",
+      "lines": [
+        {
+          "account_code": "1000",
+          "direction": "debit",
+          "amount_minor_units": 12000000
+        },
+        {
+          "account_code": "4000",
+          "direction": "credit",
+          "amount_minor_units": 12000000
+        }
+      ]
+    },
+    {
+      "id": "DEMO-JRN-003",
+      "date": "2027-01-08",
+      "description_fa": "نمونهٔ خرید مواد اولیه نقدی",
+      "description_en": "Demo raw material purchase",
+      "status": "demo_only",
+      "lines": [
+        {
+          "account_code": "1200",
+          "direction": "debit",
+          "amount_minor_units": 4000000
+        },
+        {
+          "account_code": "1000",
+          "direction": "credit",
+          "amount_minor_units": 4000000
+        }
+      ]
+    },
+    {
+      "id": "DEMO-JRN-004",
+      "date": "2027-01-10",
+      "description_fa": "نمونهٔ هزینهٔ انرژی پرداخت‌نشده",
+      "description_en": "Demo unpaid utilities expense",
+      "status": "demo_only",
+      "lines": [
+        {
+          "account_code": "5100",
+          "direction": "debit",
+          "amount_minor_units": 1500000
+        },
+        {
+          "account_code": "2000",
+          "direction": "credit",
+          "amount_minor_units": 1500000
+        }
+      ]
+    }
+  ]
+}

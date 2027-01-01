@@ -1,0 +1,50 @@
+{
+  "dataset_id": "nemati-faq-demo-2027-01",
+  "dataset_type": "DEMO_ONLY",
+  "locale": [
+    "fa-IR",
+    "en"
+  ],
+  "entries": [
+    {
+      "id": "faq-order-custom",
+      "category": "orders",
+      "question_fa": "چطور سفارش لباس یا چاپ سفارشی ثبت کنم؟",
+      "answer_fa": "نوع محصول یا خدمت، تعداد، سایزبندی، فایل طرح و زمان موردنیاز را در فرم استعلام وارد کنید. پس از بررسی امکان تولید، پیش‌فاکتور برای شما ارسال می‌شود.",
+      "answer_en": "Submit the product or service, quantity, sizes, artwork and required date. A quotation follows after production review.",
+      "requires_business_confirmation": true
+    },
+    {
+      "id": "faq-minimum-quantity",
+      "category": "orders",
+      "question_fa": "حداقل تیراژ سفارش چقدر است؟",
+      "answer_fa": "حداقل تیراژ به نوع محصول، روش چاپ و ظرفیت تولید وابسته است. مقدار قطعی پس از بررسی سفارش اعلام می‌شود.",
+      "answer_en": "Minimum order quantity depends on product, print method and production capacity. It is confirmed per request.",
+      "requires_business_confirmation": true
+    },
+    {
+      "id": "faq-artwork",
+      "category": "artwork",
+      "question_fa": "فایل طرح را با چه فرمتی ارسال کنم؟",
+      "answer_fa": "برای بررسی اولیه فایل PDF، PNG یا JPG قابل ارسال است. برای چاپ نهایی ممکن است فایل برداری یا فایل با رزولوشن و ابعاد مشخص درخواست شود.",
+      "answer_en": "PDF, PNG or JPG can be used for initial review. Production may require vector artwork or print-ready files.",
+      "requires_business_confirmation": true
+    },
+    {
+      "id": "faq-delivery",
+      "category": "shipping",
+      "question_fa": "زمان آماده‌سازی و ارسال چقدر است؟",
+      "answer_fa": "زمان تحویل پس از مشخص‌شدن تیراژ، پیچیدگی طرح، موجودی مواد اولیه و تأیید پیش‌فاکتور اعلام می‌شود.",
+      "answer_en": "Lead time is confirmed after quantity, artwork complexity, material availability and quotation approval.",
+      "requires_business_confirmation": true
+    },
+    {
+      "id": "faq-payment",
+      "category": "payment",
+      "question_fa": "روش پرداخت چیست؟",
+      "answer_fa": "شرایط پرداخت باید در پیش‌فاکتور رسمی هر سفارش درج و پیش از پرداخت توسط واحد فروش تأیید شود.",
+      "answer_en": "Payment terms must be stated on the official quotation and confirmed by sales before payment.",
+      "requires_business_confirmation": true
+    }
+  ]
+}
