@@ -82,6 +82,7 @@ jobs:
           npm run db:migrate -- down
           npm run db:migrate -- down
           npm run db:migrate -- down
+          npm run db:migrate -- down
           npm run test:postgres-schema -- absent
           npm run db:migrate -- up
           npm run test:postgres-schema
