@@ -231,4 +231,74 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
     const row = db.prepare("SELECT status FROM order_inquiries WHERE id=?").get(fixtures.inquiryId);
     assert.equal(row.status, "in_review");
   });
+
+  await t.test("customer inquiry and checkout-request reads enforce session boundaries", async () => {
+    for (const [path, key] of [["/api/account/inquiries", "inquiries"], ["/api/account/requests", "requests"]]) {
+      const anonymous = await fetch(baseUrl + path);
+      assert.equal(anonymous.status, 401, path + " must reject anonymous access");
+      assert.equal(anonymous.headers.get("cache-control"), "no-store");
+
+      const customer = await fetch(baseUrl + path, { headers: cookie(fixtures.customerToken) });
+      assert.equal(customer.status, 200);
+      const payload = await customer.json();
+      assert.ok(Array.isArray(payload[key]), path + " must return a collection");
+      assert.equal(customer.headers.get("cache-control"), "no-store");
+
+      const manager = await fetch(baseUrl + path, { headers: cookie(fixtures.managerToken) });
+      assert.equal(manager.status, 200, "a manager's own customer identity remains independently scoped");
+      assert.equal(manager.headers.get("cache-control"), "no-store");
+    }
+  });
+
+  await t.test("administrator audit and user directory reads reject non-admin sessions", async () => {
+    for (const path of ["/api/admin/audit", "/api/admin/users"]) {
+      const anonymous = await fetch(baseUrl + path);
+      assert.equal(anonymous.status, 401, path + " must reject anonymous access");
+      assert.equal(anonymous.headers.get("cache-control"), "no-store");
+
+      const manager = await fetch(baseUrl + path, { headers: cookie(fixtures.managerToken) });
+      assert.equal(manager.status, 403, path + " must reject manager access");
+      assert.equal(manager.headers.get("cache-control"), "no-store");
+
+      const customer = await fetch(baseUrl + path, { headers: cookie(fixtures.customerToken) });
+      assert.equal(customer.status, 403, path + " must reject customer access");
+      assert.equal(customer.headers.get("cache-control"), "no-store");
+
+      const admin = await fetch(baseUrl + path, { headers: cookie(fixtures.adminToken) });
+      assert.equal(admin.status, 200, path + " must allow administrator access");
+      const payload = await admin.json();
+      assert.ok(Array.isArray(path.endsWith("/audit") ? payload.events : payload.users));
+      assert.equal(admin.headers.get("cache-control"), "no-store");
+    }
+  });
+
+  await t.test("manager inquiry, order and checkout-request reads are scoped", async () => {
+    const cases = [
+      ["/api/manager/inquiries", "inquiries"],
+      ["/api/manager/orders", "orders"],
+      ["/api/manager/requests", "requests"],
+    ];
+    for (const [path, key] of cases) {
+      const anonymous = await fetch(baseUrl + path);
+      assert.equal(anonymous.status, 401, path + " must reject anonymous access");
+      assert.equal(anonymous.headers.get("cache-control"), "no-store");
+
+      const customer = await fetch(baseUrl + path, { headers: cookie(fixtures.customerToken) });
+      assert.equal(customer.status, 403, path + " must reject customer-only access");
+      assert.equal(customer.headers.get("cache-control"), "no-store");
+
+      const manager = await fetch(baseUrl + path, { headers: cookie(fixtures.managerToken) });
+      assert.equal(manager.status, 200, path + " must allow an assigned manager");
+      const payload = await manager.json();
+      assert.ok(Array.isArray(payload[key]));
+      assert.equal(manager.headers.get("cache-control"), "no-store");
+
+      const otherScope = await fetch(baseUrl + path, { headers: cookie(fixtures.otherManagerToken) });
+      assert.equal(otherScope.status, 200, "a manager with another valid scope may read only that scope");
+      const otherPayload = await otherScope.json();
+      assert.ok(Array.isArray(otherPayload[key]));
+      assert.equal(otherScope.headers.get("cache-control"), "no-store");
+    }
+  });
+
 });
