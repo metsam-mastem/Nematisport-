@@ -45,7 +45,7 @@ jobs:
       - name: Validate Docker Compose configuration
         run: docker compose config --quiet
       - name: Build production Docker image
-        run: docker build --target prebuilt-runner --tag nematisport:ci .
+        run: docker buildx build --load --build-context prebuilt=.next --target prebuilt-runner --tag nematisport:ci .
       - name: Smoke-test production container and database readiness
         run: |
           set -eu
