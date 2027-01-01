@@ -2,7 +2,7 @@
 
 **Date:** 2027-01-02  
 **Repository:** `metsam-mastem/Nematisport-`  
-**Baseline:** `18357f994238e07ecd8756534970feb435b25f4e` (after PR #181)  
+**Baseline:** `459d68b681e636211e4b232ed5abfb2fc94186dc` (after PR #183)  
 **Implementation branch:** `main` contains the workflow changes via PR #173; this document is being refreshed on a new docs-only branch.
 
 ## 1. Objective
@@ -197,7 +197,9 @@ Sources: https://github.com/ossf/scorecard-action and https://github.com/rhysd/a
 - PR #175 merge: **PASS**.
 - PR #175 post-merge CI, Security, supply-chain analysis and Release Delivery: **PASS**.
 - PR #176 Roboto 6.0.0 update: **MERGED**; exact-head CI, PostgreSQL runtime, CodeQL, dependency audit and zizmor: **PASS**.
-- PR #181 prebuilt Docker packaging and task manifest: **MERGED**; exact-head CI, CodeQL, dependency audit and zizmor: **PASS**. Post-merge CI, Security, supply-chain analysis and Release Delivery: **PASS**.
+- PR #181 prebuilt Docker packaging and task manifest: **MERGED**; exact-head and post-merge CI, CodeQL, dependency audit, zizmor, Security and Release Delivery: **PASS**.
+- PR #182 production-readiness and CI benchmark documentation: **MERGED**; exact-head and post-merge CI, CodeQL, dependency audit, zizmor, Security and Release Delivery: **PASS**.
+- PR #183 Fontsource variable font 6.0.0 and zizmor-action v0.9.2 updates: **MERGED**; exact-head CI, PostgreSQL runtime, CodeQL, dependency audit and zizmor: **PASS**. Post-merge CI, PostgreSQL, Security and Release Delivery were running at the last inspection; post-merge supply-chain analysis: **PASS**.
 - OpenHands SDK execution in this repository: **NOT RUN**.
 - Open-SWE deployment: **NOT RUN**.
 - actionlint / Scorecard integration: **NOT RUN**.
@@ -236,8 +238,9 @@ Baseline run: `53208025018`. Optimized exact-head run: `53208771104`. The two ru
 ## 16. Repository state after PR #181
 
 - Main baseline: `18357f994238e07ecd8756534970feb435b25f4e`.
-- PR #181 merged with exact-head CI, CodeQL, dependency audit and zizmor checks all passing.
-- Post-merge CI, Security, supply-chain analysis and Release Delivery: **PASS**.
+- PR #181 merged with exact-head and post-merge CI, CodeQL, dependency audit, zizmor, Security and Release Delivery all passing.
+- PR #182 merged with exact-head and post-merge CI, CodeQL, dependency audit, zizmor, Security and Release Delivery all passing.
+- PR #183 merged with exact-head CI, PostgreSQL runtime, CodeQL, dependency audit and zizmor passing; post-merge CI, PostgreSQL, Security and Release Delivery were in progress at last inspection, while supply-chain analysis passed.
 - PR #163, #179 and #180 were closed as superseded documentation/implementation branches. Their useful content was carried into merged PR #175 and #181.
 - PR #158 remains open and diverged; #160 and #161 remain stacked on it. PR #165 and #141 remain open and require current-main reconstruction.
 - OpenHands SDK, Open-SWE/Robin, actionlint and Scorecard remain evaluated/documented; no agent runtime, external credentials or Scorecard workflow has been deployed.
