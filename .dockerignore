@@ -1,6 +1,12 @@
 .git
 .github
 .next
+!.next/
+.next/*
+!.next/standalone/
+!.next/standalone/**
+!.next/static/
+!.next/static/**
 node_modules
 .local-data
 release-artifacts
