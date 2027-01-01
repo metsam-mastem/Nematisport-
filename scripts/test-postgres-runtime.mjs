@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import {
   getPostgresPool,
   closePostgresPool,
@@ -45,9 +46,9 @@ try {
   assert.equal(finalCount, 1, "rolled-back writes must not persist");
 
   const queueEnv = { ...process.env, NEMATISPORT_PERSISTENCE: "postgres" };
-  const queueDraft = { code: "CI-" + crypto.randomUUID(), title: "PostgreSQL persistence probe" };
+  const queueDraft = { code: "CI-" + randomUUID(), title: "PostgreSQL persistence probe" };
   const queueManifest = { source: "ci-fixture", files: [] };
-  const queueSourceRef = "ci://catalog/" + crypto.randomUUID();
+  const queueSourceRef = "ci://catalog/" + randomUUID();
   const queued = await createCatalogImportQueueEntry(queueDraft, queueManifest, {
     env: queueEnv, pool, actorId: "ci:postgres-runtime", sourceRef: queueSourceRef
   });
