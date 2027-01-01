@@ -233,14 +233,23 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
     closeLocalDatabase(database);
   });
 
-  await t.test("quotation issue, customer read and acceptance enforce assigned scope", async () => {
-    const review = await fetch(baseUrl + "/api/manager/inquiries/" + fixtures.inquiryId + "/status", {
+  await t.test("manager mutation succeeds only for its assigned scope", async () => {
+    const response = await fetch(`${baseUrl}/api/manager/inquiries/${fixtures.inquiryId}/status`, {
       method: "POST",
       headers: { ...cookie(fixtures.managerToken), origin: baseUrl, "content-type": "application/json" },
       body: JSON.stringify({ status: "in_review" }),
     });
-    assert.equal(review.status, 200);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { inquiryId: fixtures.inquiryId, status: "in_review" });
 
+    const db = openLocalDatabase(database);
+    const row = db.prepare("SELECT status FROM order_inquiries WHERE id=?").get(fixtures.inquiryId);
+    assert.equal(row.status, "in_review");
+  });
+
+
+  await t.test("quotation issue, customer read and acceptance enforce assigned scope", async () => {
     const endpoint = `${baseUrl}/api/inquiries/${fixtures.inquiryId}/quotations`;
     const payload = {
       idempotencyKey: "route-quotation-0001",
@@ -292,18 +301,4 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
     assert.equal((await accepted.json()).quotation.status, "accepted");
   });
 
-  await t.test("manager mutation succeeds only for its assigned scope", async () => {
-    const response = await fetch(`${baseUrl}/api/manager/inquiries/${fixtures.inquiryId}/status`, {
-      method: "POST",
-      headers: { ...cookie(fixtures.managerToken), origin: baseUrl, "content-type": "application/json" },
-      body: JSON.stringify({ status: "in_review" }),
-    });
-    assert.equal(response.status, 200);
-    assert.equal(response.headers.get("cache-control"), "no-store");
-    assert.deepEqual(await response.json(), { inquiryId: fixtures.inquiryId, status: "in_review" });
-
-    const db = openLocalDatabase(database);
-    const row = db.prepare("SELECT status FROM order_inquiries WHERE id=?").get(fixtures.inquiryId);
-    assert.equal(row.status, "in_review");
-  });
 });
