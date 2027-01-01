@@ -16,7 +16,7 @@ export default async function CatalogImportQueuePage() {
   const session = await getCurrentIdentitySession();
   if (!session) redirect("/login?next=%2Fadmin%2Fcatalog%2Fimport-queue");
   if (!authorizeAccess(session,"catalog:read:any")) redirect("/forbidden");
-  let items = [];
+  let items: Awaited<ReturnType<typeof listCatalogImportQueue>> = [];
   let unavailable = false;
   try { items = await listCatalogImportQueue(); } catch { unavailable = true; }
   return <PortalShell title="صف واردسازی کاتالوگ" subtitle="ثبت و پیگیری منابع واردشده؛ این صف به‌تنهایی مجوز فروش یا انتشار محصول نیست." roleLabel="NEMATISPORT / IMPORT QUEUE">
@@ -34,7 +34,7 @@ export default async function CatalogImportQueuePage() {
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-neutral-500">
           <span>نسخه: {item.revision}</span><span>ثبت‌کننده: {item.createdBy}</span>
           <span>آخرین تغییر: {new Date(item.updatedAt).toLocaleString("fa-IR")}</span>
-        <ImportQueueReviewAction id={item.id} revision={item.revision} state={item.state} />
+          <ImportQueueReviewAction id={item.id} revision={item.revision} state={item.state} />
         </div>
       </article>)}</div>}
     <p className="mt-5 rounded-xl border border-amber-300/20 bg-amber-300/[.04] p-4 text-xs leading-6 text-amber-100/80">انتقال به وضعیت انتشار در API تا زمان اتصال ممیزی ساختاری و چهار تأیید مستندشده مسدود است. هیچ‌یک از این رکوردها به‌صورت خودکار به محصولات فروشگاه تبدیل نمی‌شوند.</p>
