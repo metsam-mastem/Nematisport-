@@ -7,11 +7,10 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request, context: { params: Promise<{ quotationId: string }> }) {
   const origin = request.headers.get("origin");
-  if (origin) {
-    try {
-      if (new URL(origin).origin !== new URL(request.url).origin) return NextResponse.json({ error: "invalid_origin" }, { status: 403 });
-    } catch { return NextResponse.json({ error: "invalid_origin" }, { status: 403 }); }
-  }
+  if (!origin) return NextResponse.json({ error: "invalid_origin" }, { status: 403 });
+  try {
+    if (new URL(origin).origin !== new URL(request.url).origin) return NextResponse.json({ error: "invalid_origin" }, { status: 403 });
+  } catch { return NextResponse.json({ error: "invalid_origin" }, { status: 403 }); }
   const session = await getCurrentIdentitySession();
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   let payload: unknown;
