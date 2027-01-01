@@ -1,5 +1,6 @@
 "use client";
 import {useState} from "react";
+import {PERMISSION_CATALOG} from "@/lib/permission-catalog.mjs";
 type Role="customer"|"manager";
 type CustomRole={id:string;key:string;name:string;description:string|null;status:string;permissions:string[]};
 type Props={userId:string;self:boolean;customRoles:CustomRole[]};
@@ -19,7 +20,7 @@ const messages:Record<string,string>={
 export default function AdminUserControls({userId,self,customRoles}:Props){
  const [role,setRole]=useState<Role>("manager"),[scope,setScope]=useState(""),[customRoleId,setCustomRoleId]=useState(""),[customScope,setCustomScope]=useState(""),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
  const selectedRole=customRoles.find(item=>item.id===customRoleId);
- const customScopeRequired=selectedRole?.permissions.some(permission=>permission.endsWith(":scope"))??false;
+ const customScopeRequired=selectedRole?.permissions.some(permission=>PERMISSION_CATALOG.find(item=>item.key===permission)?.scope==="scope")??false;
  async function mutate(action:"assign"|"revoke"|"suspend"){
   setBusy(true);setMessage("");
   try{
