@@ -21,7 +21,7 @@ The score is based on ten release gates below. Only three gates currently have i
 | G5 Verified products, variants, price and inventory | 15 | [ ] BLOCKED | No seller-confirmed current price, variant-level stock, currency policy and media-rights evidence set is available for publication. | 0 |
 | G6 Reservation and order lifecycle | 10 | [ ] NOT RUN | Implement atomic reservation, expiry, cancellation, release, immutable order snapshots, concurrency and idempotency tests. | 0 |
 | G7 Payment, shipping and fulfilment | 10 | [ ] BLOCKED | Payment callbacks are disabled. Implement signed callbacks, replay protection, settlement reconciliation, shipping, delivery and refunds before activation. | 0 |
-| G8 Admin roles, customer operations and audit | 5 | [ ] IN PROGRESS | Identity, admin and audit foundations exist. PR #153 adds custom-role and responsive refinements but is open; an earlier CI run failed one test, while CI and security checks for the current head are still in progress. | 0 |
+| G8 Admin roles, customer operations and audit | 5 | [ ] IN PROGRESS | Identity, admin and audit foundations exist. PR #153's latest exact-head CI completed successfully, including tests, typecheck, lint, dependency audit, build, protected-route integration and container smoke test; the PR remains open and unmerged. | 0 |
 | G9 Browser, accessibility, responsive and performance acceptance | 10 | [ ] NOT RUN | No passing browser E2E, automated accessibility report, manual RTL/LTR device matrix or performance baseline was found for this execution. | 0 |
 | G10 Production release and recovery | 5 | [ ] NOT RUN | Verify hosting, trusted ingress, secrets, database topology, monitoring, backup/restore, rollback and release artifact. | 0 |
 | **Total** | **100** | | | **30%** |
@@ -118,7 +118,7 @@ The score is based on ten release gates below. Only three gates currently have i
 2. **Admin approval is not wired to persistence.** The evaluator and read-only review page exist, but no complete authorized approval/publish workflow is connected.
 3. **Checkout is request-only.** No stock reservation or paid order is created.
 4. **Payments remain disabled.** Callback, replay, settlement and refund lifecycle gates remain.
-5. **PR #153 is not integrated.** Its latest inspected CI run failed one custom-role test; security analysis passed. Do not count the PR as released until exact-head CI is green.
+5. **PR #153 is not integrated.** Its latest inspected exact-head CI run completed successfully, including the full test suite, typecheck, lint, high-severity dependency audit, production build, protected-route integration, Docker build and container/database smoke test. Security analysis and CodeQL also passed. The PR remains open and unmerged; do not count it as released.
 6. **Production recovery is unverified.** Hosting, trusted ingress and restore evidence remain separate release gates.
 
 ## Active work and branch safety
