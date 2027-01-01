@@ -1,0 +1,6 @@
+# Replace shop.example.com with the production hostname before enabling.
+# Caddy obtains and renews HTTPS certificates automatically when DNS and ports 80/443 are correct.
+shop.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000
+}
