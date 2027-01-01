@@ -4,6 +4,7 @@ import PortalShell from "@/components/portal-shell";
 import { getCurrentIdentitySession } from "@/lib/identity-server";
 import { authorizeAccess } from "@/lib/identity-access.mjs";
 import { listCatalogImportQueue } from "@/lib/catalog-import-queue-store.mjs";
+import ImportQueueReviewAction from "./review-action";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ export default async function CatalogImportQueuePage() {
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-neutral-500">
           <span>نسخه: {item.revision}</span><span>ثبت‌کننده: {item.createdBy}</span>
           <span>آخرین تغییر: {new Date(item.updatedAt).toLocaleString("fa-IR")}</span>
+        <ImportQueueReviewAction id={item.id} revision={item.revision} state={item.state} />
         </div>
       </article>)}</div>}
     <p className="mt-5 rounded-xl border border-amber-300/20 bg-amber-300/[.04] p-4 text-xs leading-6 text-amber-100/80">انتقال به وضعیت انتشار در API تا زمان اتصال ممیزی ساختاری و چهار تأیید مستندشده مسدود است. هیچ‌یک از این رکوردها به‌صورت خودکار به محصولات فروشگاه تبدیل نمی‌شوند.</p>
