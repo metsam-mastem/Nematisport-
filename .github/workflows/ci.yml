@@ -40,6 +40,8 @@ jobs:
       - run: npm audit --audit-level=high
       - name: Build Next.js production artifact
         run: mkdir -p public && npm run build
+      - name: Verify standalone artifact for Docker packaging
+        run: test -f .next/standalone/server.js && test -d .next/static
       - name: Test protected API route handlers against isolated production server
         run: npm run test:route-integration
       - name: Validate Docker Compose configuration
