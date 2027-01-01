@@ -24,7 +24,9 @@ const tableNames = [
   "ai_messages",
   "ai_tickets",
   "ai_ticket_events",
-  "ai_agent_feedback"
+  "ai_agent_feedback",
+  "artwork_assets",
+  "artwork_review_events"
 ];
 
 async function expectConstraint(client, sql, values, code) {
@@ -205,10 +207,13 @@ try {
         "ai_tickets_queue_idx",
         "ai_tickets_owner_idx",
         "ai_ticket_events_ticket_idx",
-        "order_inquiries_ai_conversation_idx"
+        "order_inquiries_ai_conversation_idx",
+        "artwork_assets_owner_inquiry_idx",
+        "artwork_assets_review_queue_idx",
+        "artwork_review_events_asset_idx"
       ]]
     );
-    assert.equal(indexNames.rows.length, 15);
+    assert.equal(indexNames.rows.length, 18);
     const rateLimitPrimaryKey = await pool.query(
       "SELECT contype FROM pg_constraint WHERE conrelid='rate_limits'::regclass AND conname='rate_limits_pkey'"
     );
