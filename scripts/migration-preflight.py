@@ -48,7 +48,7 @@ BOOLEAN_COLUMNS = {"is_active", "ai_consent_recorded"}
 TIMESTAMP_COLUMNS = {
     "created_at", "updated_at", "production_updated_at", "reviewed_at", "verified_at",
 }
-JSONB_COLUMNS = {"audit_events": {"payload_json"}}
+JSONB_COLUMNS = {\n    "audit_events": {"payload_json"},\n    "catalog_import_queue": {"payload_json"},\n    "catalog_import_queue_events": {"payload_json"},\n}
 LINE_POSITION_RULES = {
     "commerce_order_items": {
         "parent": "order_id",
