@@ -13,7 +13,7 @@ from typing import Any
 EXPECTED_TABLES = (
     "order_inquiries", "products", "product_variants", "commerce_orders",
     "commerce_order_items", "payment_transactions", "rate_limits", "audit_events",
-    "cart_checkout_requests", "cart_checkout_request_items", "catalog_decisions",
+    "cart_checkout_requests", "cart_checkout_request_items", "catalog_decisions", "catalog_import_queue", "catalog_import_queue_events",
     "ai_knowledge_sources", "ai_knowledge_chunks", "ai_conversations", "ai_messages",
     "ai_tickets", "ai_ticket_events", "ai_agent_feedback",
 )
