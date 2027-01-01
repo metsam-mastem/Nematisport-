@@ -6,6 +6,8 @@
 - Verify that the hosting proxy overwrites forwarding headers and that direct-origin access is blocked.
 - Do not trust caller-supplied client-IP headers.
 - Replace the temporary shared rate-limit bucket with a trusted edge-managed or distributed per-client limiter before public launch.
+- Do not trust caller-supplied forwarding headers. Select and document the active ingress, prove direct-origin restrictions and the provider's header-overwrite contract before deriving a client IP.
+- Follow [Security Next-Gates Decision Record](SECURITY-NEXT-GATES-DECISION-RECORD.md) for the evidence matrix, OIDC staging, MFA/step-up and recovery gates.
 - Keep secrets in the hosting secret manager.
 - Verify security headers, session cookie flags, health endpoints and log redaction.
 
