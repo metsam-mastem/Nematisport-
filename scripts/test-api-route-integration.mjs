@@ -64,6 +64,7 @@ function seedIdentityFixtures(filename) {
   const otherManagerSession = createIdentitySession(otherManagerIdentity.userId, { filename });
 
   const customerIdentity = external("customer");
+  const targetIdentity = external("role-target");
   const customerSession = createIdentitySession(customerIdentity.userId, { filename });
 
   const inquiry = saveOrderInquiry({
@@ -80,6 +81,7 @@ function seedIdentityFixtures(filename) {
     customerToken: customerSession.token,
     managerToken: managerSession.token,
     otherManagerToken: otherManagerSession.token,
+    targetUserId: targetIdentity.userId,
     inquiryId: inquiry.id,
   };
 }
@@ -270,6 +272,61 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
       assert.ok(Array.isArray(path.endsWith("/audit") ? payload.events : payload.users));
       assert.equal(admin.headers.get("cache-control"), "no-store");
     }
+  });
+
+
+  await t.test("administrator role assignment route enforces admin, origin and input boundaries", async () => {
+    const endpoint = baseUrl + "/api/admin/users/" + fixtures.targetUserId + "/roles";
+    const body = JSON.stringify({ role: "manager", scopeId: "sportswear" });
+
+    const anonymous = await fetch(endpoint, { method: "POST", headers: { origin: baseUrl, "content-type": "application/json" }, body });
+    assert.equal(anonymous.status, 401);
+
+    const manager = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.managerToken), origin: baseUrl, "content-type": "application/json" }, body });
+    assert.equal(manager.status, 403);
+
+    const crossOrigin = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.adminToken), origin: "https://attacker.invalid", "content-type": "application/json" }, body });
+    assert.equal(crossOrigin.status, 403);
+    assert.deepEqual(await crossOrigin.json(), { error: "invalid_origin" });
+
+    const invalid = await fetch(baseUrl + "/api/admin/users/not-a-uuid/roles", {
+      method: "POST",
+      headers: { ...cookie(fixtures.adminToken), origin: baseUrl, "content-type": "application/json" },
+      body,
+    });
+    assert.equal(invalid.status, 422);
+
+    const allowed = await fetch(endpoint, {
+      method: "POST",
+      headers: { ...cookie(fixtures.adminToken), origin: baseUrl, "content-type": "application/json" },
+      body,
+    });
+    assert.equal(allowed.status, 201);
+    assert.equal(allowed.headers.get("cache-control"), "no-store");
+    assert.equal((await allowed.json()).roleBinding.role, "manager");
+  });
+
+  await t.test("administrator suspension route enforces admin, origin and self-suspension guard", async () => {
+    const endpoint = baseUrl + "/api/admin/users/" + fixtures.targetUserId + "/suspend";
+    const anonymous = await fetch(endpoint, { method: "POST", headers: { origin: baseUrl } });
+    assert.equal(anonymous.status, 401);
+
+    const manager = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.managerToken), origin: baseUrl } });
+    assert.equal(manager.status, 403);
+
+    const crossOrigin = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.adminToken), origin: "https://attacker.invalid" } });
+    assert.equal(crossOrigin.status, 403);
+    assert.deepEqual(await crossOrigin.json(), { error: "invalid_origin" });
+
+    const invalid = await fetch(baseUrl + "/api/admin/users/not-a-uuid/suspend", {
+      method: "POST", headers: { ...cookie(fixtures.adminToken), origin: baseUrl },
+    });
+    assert.equal(invalid.status, 422);
+
+    const allowed = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.adminToken), origin: baseUrl } });
+    assert.equal(allowed.status, 200);
+    assert.deepEqual(await allowed.json(), { suspended: true });
+    assert.equal(allowed.headers.get("cache-control"), "no-store");
   });
 
   await t.test("manager inquiry, order and checkout-request reads are scoped", async () => {
