@@ -2,8 +2,8 @@
 
 **Date:** 2027-01-02  
 **Repository:** `metsam-mastem/Nematisport-`  
-**Baseline:** `8e624762da03c55ee3e53775738b860d2d58b81f`  
-**Implementation branch:** `chore/engineering-acceleration-oss-2027-01-02`
+**Baseline:** `4591aeea69c5d6b4fa38f4801e5caa02887aeac1` (after PR #175)  
+**Implementation branch:** `main` contains the workflow changes via PR #173; this document is being refreshed on a new docs-only branch.
 
 ## 1. Objective
 
@@ -23,7 +23,7 @@ This register distinguishes:
 4. Dependabot already updates npm and GitHub Actions weekly. Adding Renovate in parallel would duplicate dependency PRs and create noise.
 5. The repository has no coding-agent execution boundary or policy for sandboxed, parallel agent tasks. Do not grant a general-purpose agent repository write access or production secrets.
 
-## 3. Adopted changes in this branch
+## 3. Adopted changes in main (PR #173)
 
 ### 3.1 Main-branch workflow evidence protection
 
@@ -49,18 +49,18 @@ The first exact-head zizmor run inspected all seven workflow files plus Dependab
 - **Medium — `dependabot-cooldown` (2):** npm and GitHub Actions update schedules had no explicit cooldown. Added `cooldown.default-days: 7` to both ecosystems.
 - **Low — `artipacked` (7):** checkout credentials persisted in CI, PostgreSQL, Release, Security and Telegram workflows. Added `persist-credentials: false` to all checkout steps. Telegram's later push now configures Git authentication explicitly in the single step that needs it via `gh auth setup-git`.
 
-These are source-level corrections, not yet verified fixes. The updated exact head must pass a new zizmor run before any finding can be marked resolved. Do not blanket-suppress the scanner or downgrade severity to obtain a green check.
+The corrective changes were merged through PR #173. Its exact-head `zizmor workflow audit`, `Security analysis`, `Dependency advisory audit`, PostgreSQL integration and main CI checks passed. The post-merge runs on main also completed successfully. Do not infer that a successful scan means zero findings unless the audit output is reviewed.
 
 ## 4. OSS source register
 
 | Project | Source | License / provenance | Relevance | Decision |
 |---|---|---|---|---|
 | zizmor | https://github.com/zizmorcore/zizmor | MIT; official action separately pinned by commit SHA | Detects GitHub Actions template injection, credential leakage, excessive permissions and unsafe references | **ADOPTED** via workflow |
-| OpenHands Agent Canvas | https://github.com/OpenHands/OpenHands | Public upstream; verify exact license and version before packaging | Self-hosted control plane for coding agents, automations, backends and event-driven work | **EVALUATE** as optional operator interface |
-| OpenHands Software Agent SDK | https://github.com/OpenHands/software-agent-sdk | Verify exact license and dependency policy at adoption time | Ephemeral workspaces, agent server, tools, event model and API for bounded code tasks | **EVALUATE** as execution adapter |
-| LangChain Open-SWE / Robin | https://github.com/langchain-ai/open-swe | Verify exact license and dependency policy at adoption time | Asynchronous issue-to-PR workflow: investigate, implement, validate, review and monitor CI | **EVALUATE** for task orchestration patterns |
-| OpenSSF Scorecard Action | https://github.com/ossf/scorecard-action | Official OpenSSF action; check current license and pin SHA at integration | Continuous repository supply-chain posture checks | **NEXT** after workflow audit baseline |
-| actionlint | https://github.com/rhysd/actionlint | Verify current release/license before vendoring | Fast syntax and semantic linting for workflow YAML | **NEXT**; can run locally and in CI |
+| OpenHands Agent Canvas | https://github.com/OpenHands/OpenHands | MIT upstream; pin release and audit dependencies before packaging | Self-hosted developer control plane; supports local, Docker, VM and remote agent backends, automation triggers and ACP-compatible agents | **EVALUATE** as optional operator interface; never run untrusted agent code on the control-plane host |
+| OpenHands Software Agent SDK | https://github.com/OpenHands/software-agent-sdk | MIT upstream; pin SDK and transitive dependencies before adoption | Python/TypeScript/REST APIs, Agent Server, conversations, tools, event stream and ephemeral Docker/Kubernetes workspaces | **EVALUATE** as execution adapter; preferred pilot candidate |
+| LangChain Open-SWE / Robin | https://github.com/langchain-ai/open-swe | MIT for Robin repository code; `vendor/` is not covered by that license; verify all vendored dependencies | Asynchronous issue-to-PR workflow, subagents, persistent per-thread sandboxes, PR review and CI monitoring | **EVALUATE** for patterns only; self-hosting as-is depends on Managed Deep Agents and has active-development caveats |
+| OpenSSF Scorecard Action | https://github.com/ossf/scorecard-action | Official OpenSSF action; pin immutable commit SHA; v2 publishing requires job-scoped `id-token: write` | Continuous repository supply-chain posture checks | **NEXT**; use non-publishing mode first, isolate any OIDC publishing job and follow official workflow restrictions |
+| actionlint | https://github.com/rhysd/actionlint | MIT; v1.7.12 release notes dated 2026-03-30; pin binary/action by digest or commit | Fast syntax and semantic linting for workflow YAML | **NEXT**; verify compatibility with newer `cache-mode` keys (v1.7.12 does not recognize it) |
 | Dependabot | https://github.com/dependabot | GitHub-native; current repository configuration already active | npm and Actions dependency updates | **KEEP**; do not add Renovate concurrently |
 | Playwright | https://github.com/microsoft/playwright | Verify current package license/version before adoption | Browser E2E for checkout, admin, RTL/LTR and critical customer journeys | **DEFER** until critical journeys and stable test fixtures are defined |
 
@@ -143,3 +143,61 @@ Human-controlled Merge / Release
 - Final zizmor disposition: **NOT RUN** — do not claim clean until the new run and annotations are inspected.
 - Agent orchestration: **DEFERRED** — no worker service or credentials provisioned.
 - Production deployment or data changes: **NOT PERFORMED**.
+
+
+## 9. Post-merge verification update (2027-01-02)
+
+PR #173 merged as `d7ad1c3015fe754f6aa1181f1c72ff0817909f9a`. Its exact-head checks were all successful: main CI, PostgreSQL integration, CodeQL, dependency advisory audit, zizmor workflow audit and release delivery. PR #175 subsequently merged as `4591aeea69c5d6b4fa38f4801e5caa02887aeac1`, refreshing the fast-track plan and dependency graph. Post-merge CI, Security, supply-chain analysis and Release Delivery for #175 were started; final conclusions must be refreshed from GitHub before declaring their post-merge status.
+
+## 10. Updated source findings and adoption constraints
+
+### OpenHands Software Agent SDK
+
+The current SDK provides Python, TypeScript and REST interfaces. The Agent Server owns execution of conversations, tools, workspaces and event delivery; the TypeScript client consumes the OpenAPI contract; Agent Canvas provides the operator UI; the separate automation layer owns scheduling, webhooks, run history and dispatch. Keep these responsibilities separate rather than embedding all behavior into the Nematisport Next.js runtime.
+
+The SDK supports ephemeral workspaces. Its Kubernetes AgentSandbox integration documents warm pools with sub-second sandbox claim/start behavior and gVisor/Kata runtime-class isolation options. This is a promising route to reduce cold-start latency, but requires a Kubernetes control plane and is not an immediate low-cost deployment choice. Start with one disposable Docker worker; evaluate Kubernetes only after task volume and measured startup latency justify it.
+
+Sources: https://github.com/OpenHands/software-agent-sdk and https://github.com/OpenHands/software-agent-sdk/tree/main/openhands-workspace/openhands/workspace/agent_sandbox.
+
+### Open-SWE / Robin
+
+Robin demonstrates issue-to-PR orchestration, context hydration, subagents, isolated per-thread sandboxes, PR review and CI babysitting. However, the upstream README describes it as under active development and says self-hosting as-is requires Managed Deep Agents. The repository MIT license does not extend to its `vendor/` directory. Reuse architectural patterns first; do not vendor or deploy blindly.
+
+Source: https://github.com/langchain-ai/open-swe.
+
+### actionlint and OpenSSF Scorecard
+
+The upstream Scorecard Action documents a v2 OIDC requirement for publishing results, strict job restrictions, immutable action SHA pinning and the recommendation to isolate the Scorecard job. Do not grant `id-token: write` to the entire workflow. Its documentation also notes that actionlint v1.7.12 and earlier do not recognize GitHub Actions' newer `cache-mode` key; choose a compatible linter version or narrowly suppress only that known schema warning.
+
+Sources: https://github.com/ossf/scorecard-action and https://github.com/rhysd/actionlint.
+
+## 11. Updated PR reconciliation evidence
+
+- #158: 16 commits ahead / 11 behind current main at the last comparison. Its old versions of `lib/local-db.mjs`, `scripts/migration-preflight.py`, `scripts/test-postgres-schema.mjs`, `lib/local-db.test.mjs` and the PostgreSQL workflow are not safe to copy over main. Current main's money-schema initialization, streaming preflight, currency/minor-unit assertions, current index inventory and `persist-credentials: false` must be preserved. Reconcile catalogue additions into current files.
+- #165: 18 ahead / 7 behind; persistence/migration files overlap. Retain the artwork vault contract but reconcile against current monetary schema and streaming preflight. Do not activate upload routes merely by merging metadata/quarantine contracts.
+- #141: 19 ahead / 16 behind; #140 is merged but the importer branch still predates current preflight safeguards. Preserve test-only, loopback and empty-target guards; no production migration is authorized.
+- #160 and #161 remain stacked on #158; do not merge until parent reconciliation and exact-head checks complete.
+
+## 12. Revised execution priorities
+
+1. Refresh and record the final post-merge checks for #175.
+2. Reconcile #158 against current main without replacing monetary schema and streaming migration protections; add a batched decision-list query to avoid one database round trip per catalogue item if profiling confirms the current page fan-out.
+3. Rebase/reconstruct #160 and #161 in dependency order, preserving the human approval gate and proving the import queue cannot auto-publish price, stock or media.
+4. Reconcile #165 independently, then prove private storage isolation, traversal/symlink/overwrite defenses, scanning and DB+asset backup/restore before enabling uploads.
+5. Reconcile #141 only after reviewing #140 and proving destructive-target refusal, snapshot immutability, row/FK/financial reconciliation and sequence handling.
+6. Pilot OpenHands SDK on a documentation-only or isolated-test task in a disposable Docker workspace with no production secrets, no merge/deploy permission and explicit budgets.
+7. Measure baseline and new CI stage durations before splitting the sequential CI workflow; optimize based on measured critical path, not assumed parallelism.
+8. Add actionlint and Scorecard only after immutable pinning and compatible configuration review.
+
+## 13. Current verification status
+
+- PR #173 exact-head workflow checks: **PASS**.
+- PR #173 merge: **PASS**.
+- PR #175 exact-head checks: **PASS**.
+- PR #175 merge: **PASS**.
+- PR #175 post-merge workflow conclusions: **NOT VERIFIED IN THIS DOCUMENT**; refresh from GitHub Actions.
+- OpenHands SDK execution in this repository: **NOT RUN**.
+- Open-SWE deployment: **NOT RUN**.
+- actionlint / Scorecard integration: **NOT RUN**.
+- Catalogue, artwork and migration PR reconciliation: **BLOCKED** pending safe current-main reconstruction and exact-head checks.
+- Production deployment, live migration, payment activation: **NOT PERFORMED**.
