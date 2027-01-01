@@ -15,7 +15,7 @@ EXPECTED_TABLES = (
     "commerce_order_items", "payment_transactions", "rate_limits", "audit_events",
     "cart_checkout_requests", "cart_checkout_request_items",
     "ai_knowledge_sources", "ai_knowledge_chunks", "ai_conversations", "ai_messages",
-    "ai_tickets", "ai_ticket_events", "ai_agent_feedback",
+    "ai_tickets", "ai_ticket_events", "ai_agent_feedback", "artwork_assets", "artwork_review_events",
 )
 
 REQUIRED_COLUMNS = {
@@ -36,16 +36,18 @@ REQUIRED_COLUMNS = {
     "ai_tickets": ("id", "ticket_number", "customer_name", "contact", "subject", "description", "category", "priority", "status", "consent_recorded", "created_at", "updated_at"),
     "ai_ticket_events": ("id", "ticket_id", "event_type", "created_at"),
     "ai_agent_feedback": ("id", "conversation_id", "rating", "created_at"),
+    "artwork_assets": ("id", "inquiry_id", "owner_user_id", "uploaded_by", "original_name", "extension", "mime_type", "byte_size", "sha256", "storage_provider", "storage_key", "upload_status", "scan_status", "content_status", "review_status", "created_at", "updated_at"),
+    "artwork_review_events": ("id", "artwork_asset_id", "actor_user_id", "decision", "note", "created_at"),
 }
 
 BIGINT_COLUMNS = {
     "price_toman", "subtotal_toman", "shipping_toman", "total_toman",
     "unit_price_toman", "line_total_toman", "amount_toman", "reset_at",
 }
-INTEGER_COLUMNS = {"quantity", "stock_quantity", "count", "ordinal", "start_offset", "end_offset", "consent_recorded"}
+INTEGER_COLUMNS = {"quantity", "stock_quantity", "count", "ordinal", "start_offset", "end_offset", "consent_recorded", "byte_size"}
 BOOLEAN_COLUMNS = {"is_active", "ai_consent_recorded"}
 TIMESTAMP_COLUMNS = {
-    "created_at", "updated_at", "production_updated_at", "reviewed_at", "verified_at",
+    "created_at", "updated_at", "production_updated_at", "reviewed_at", "verified_at", "scan_completed_at", "normalized_at",
 }
 JSONB_COLUMNS = {"audit_events": {"payload_json"}}
 LINE_POSITION_RULES = {
