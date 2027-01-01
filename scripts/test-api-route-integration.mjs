@@ -13,6 +13,7 @@ import {
   createIdentitySession,
   findOrCreateExternalIdentity,
   resolveIdentitySession,
+  revokeIdentityRole,
 } from "../lib/identity-store.mjs";
 import { closeLocalDatabase, openLocalDatabase, saveOrderInquiry } from "../lib/local-db.mjs";
 import { SESSION_COOKIE } from "../lib/identity-access.mjs";
@@ -63,9 +64,41 @@ function seedIdentityFixtures(filename) {
   }, { filename });
   const otherManagerSession = createIdentitySession(otherManagerIdentity.userId, { filename });
 
+  const managerOnlyIdentity = external("manager-only");
+  assignIdentityRole({
+    actorSession: adminActor,
+    userId: managerOnlyIdentity.userId,
+    role: "manager",
+    scopeId: "sportswear",
+  }, { filename });
+  revokeIdentityRole({
+    actorSession: adminActor,
+    userId: managerOnlyIdentity.userId,
+    role: "customer",
+    scopeId: null,
+  }, { filename });
+  const managerOnlySession = createIdentitySession(managerOnlyIdentity.userId, { filename });
+
   const customerIdentity = external("customer");
-  const targetIdentity = external("role-target");
+  const targetIdentity = { userId: "00000000-0000-4000-8000-000000000001" };
+  const fixtureDb = openLocalDatabase(filename);
+  const fixtureNow = new Date().toISOString();
+  fixtureDb.prepare("INSERT INTO identity_users(id,status,email,email_verified,display_name,created_at,updated_at) VALUES(?,'active',NULL,0,'Role target',?,?)")
+    .run(targetIdentity.userId, fixtureNow, fixtureNow);
   const customerSession = createIdentitySession(customerIdentity.userId, { filename });
+
+  const orderId = randomUUID();
+  const orderItemId = randomUUID();
+  const requestId = randomUUID();
+  const requestItemId = randomUUID();
+  fixtureDb.prepare("INSERT INTO commerce_orders(id,order_number,idempotency_key,request_fingerprint,customer_name,phone,email,address,notes,subtotal_toman,shipping_toman,total_toman,customer_user_id,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    .run(orderId, `NS-IT-${suffix.slice(0, 8)}`, `order-${suffix}`, null, "Integration Test", "09120000000", null, null, null, 100, 0, 100, customerIdentity.userId, "paid", fixtureNow);
+  fixtureDb.prepare("INSERT INTO commerce_order_items(id,order_id,variant_id,product_name_snapshot,sku_snapshot,size_snapshot,color_snapshot,scope_id_snapshot,production_status,unit_price_toman,quantity,line_total_toman,created_at) VALUES(?,?,NULL,?,?,?,?,?,'pending',100,1,100,?)")
+    .run(orderItemId, orderId, "Integration Product", "IT-SKU", "M", "Black", "sportswear", fixtureNow);
+  fixtureDb.prepare("INSERT INTO cart_checkout_requests(id,request_number,idempotency_key,request_fingerprint,customer_name,phone,email,address,notes,subtotal_toman,customer_user_id,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    .run(requestId, `NSR-IT-${suffix.slice(0, 8)}`, `request-${suffix}`, null, "Integration Test", "09120000000", null, null, null, 100, customerIdentity.userId, "pending_confirmation", fixtureNow);
+  fixtureDb.prepare("INSERT INTO cart_checkout_request_items(id,request_id,variant_id,product_name_snapshot,sku_snapshot,size_snapshot,color_snapshot,scope_id_snapshot,review_status,unit_price_toman,quantity,line_total_toman,created_at) VALUES(?,?,NULL,?,?,?,?,?,'pending',100,1,100,?)")
+    .run(requestItemId, requestId, "Integration Product", "IT-SKU", "M", "Black", "sportswear", fixtureNow);
 
   const inquiry = saveOrderInquiry({
     customer_name: "Integration Test",
@@ -80,8 +113,13 @@ function seedIdentityFixtures(filename) {
     adminToken: adminSession.token,
     customerToken: customerSession.token,
     managerToken: managerSession.token,
+    managerOnlyToken: managerOnlySession.token,
     otherManagerToken: otherManagerSession.token,
     targetUserId: targetIdentity.userId,
+    orderId,
+    orderItemId,
+    requestId,
+    requestItemId,
     inquiryId: inquiry.id,
   };
 }
@@ -252,9 +290,9 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
       }
       assert.equal(customer.headers.get("cache-control"), "no-store");
 
-      const manager = await fetch(baseUrl + path, { headers: cookie(fixtures.managerToken) });
-      assert.equal(manager.status, 403, "manager role alone must not grant customer-self access without the customer capability");
-      assert.equal(manager.headers.get("cache-control"), "no-store");
+      const managerOnly = await fetch(baseUrl + path, { headers: cookie(fixtures.managerOnlyToken) });
+      assert.equal(managerOnly.status, 403, "manager-only identity must not gain customer-self access");
+      assert.equal(managerOnly.headers.get("cache-control"), "no-store");
     }
   });
 
@@ -331,12 +369,63 @@ test("actual Next.js protected API route handlers enforce identity and scope", a
     });
     assert.equal(invalid.status, 422);
 
-    assert.match(fixtures.targetUserId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
-      "suspension fixture must use a valid UUID v4 target");
+    assert.match(fixtures.targetUserId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/i);
     const allowed = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.adminToken), origin: baseUrl } });
     const allowedPayload = await allowed.json();
     assert.equal(allowed.status, 200, "valid admin suspension should succeed; response: " + JSON.stringify(allowedPayload));
     assert.deepEqual(allowedPayload, { suspended: true });
+    assert.equal(allowed.headers.get("cache-control"), "no-store");
+  });
+
+  await t.test("manager production mutation enforces authentication, origin, scope and paid-order transition", async () => {
+    const endpoint = baseUrl + `/api/manager/orders/${fixtures.orderId}/items/${fixtures.orderItemId}/production`;
+    const body = JSON.stringify({ status: "queued", note: "Integration test production queue" });
+
+    const anonymous = await fetch(endpoint, { method: "POST", headers: { origin: baseUrl, "content-type": "application/json" }, body });
+    assert.equal(anonymous.status, 401);
+
+    const crossOrigin = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.managerToken), origin: "https://attacker.invalid", "content-type": "application/json" }, body });
+    assert.equal(crossOrigin.status, 403);
+    assert.deepEqual(await crossOrigin.json(), { error: "invalid_origin" });
+
+    const wrongScope = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.otherManagerToken), origin: baseUrl, "content-type": "application/json" }, body });
+    assert.equal(wrongScope.status, 403);
+    assert.deepEqual(await wrongScope.json(), { error: "forbidden_scope" });
+
+    const invalidId = await fetch(baseUrl + "/api/manager/orders/not-a-uuid/items/" + fixtures.orderItemId + "/production", {
+      method: "POST", headers: { ...cookie(fixtures.managerToken), origin: baseUrl, "content-type": "application/json" }, body,
+    });
+    assert.equal(invalidId.status, 422);
+
+    const allowed = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.managerToken), origin: baseUrl, "content-type": "application/json" }, body });
+    assert.equal(allowed.status, 200);
+    assert.deepEqual(await allowed.json(), { itemId: fixtures.orderItemId, productionStatus: "queued" });
+    assert.equal(allowed.headers.get("cache-control"), "no-store");
+  });
+
+  await t.test("manager request-item review enforces authentication, origin and resource scope", async () => {
+    const endpoint = baseUrl + `/api/manager/requests/${fixtures.requestId}/items/${fixtures.requestItemId}/review`;
+    const body = JSON.stringify({ status: "accepted", note: "Integration test review" });
+
+    const anonymous = await fetch(endpoint, { method: "POST", headers: { origin: baseUrl, "content-type": "application/json" }, body });
+    assert.equal(anonymous.status, 401);
+
+    const crossOrigin = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.managerToken), origin: "https://attacker.invalid", "content-type": "application/json" }, body });
+    assert.equal(crossOrigin.status, 403);
+    assert.deepEqual(await crossOrigin.json(), { error: "invalid_origin" });
+
+    const wrongScope = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.otherManagerToken), origin: baseUrl, "content-type": "application/json" }, body });
+    assert.equal(wrongScope.status, 403);
+    assert.deepEqual(await wrongScope.json(), { error: "forbidden_scope" });
+
+    const invalidId = await fetch(baseUrl + "/api/manager/requests/not-a-uuid/items/" + fixtures.requestItemId + "/review", {
+      method: "POST", headers: { ...cookie(fixtures.managerToken), origin: baseUrl, "content-type": "application/json" }, body,
+    });
+    assert.equal(invalidId.status, 422);
+
+    const allowed = await fetch(endpoint, { method: "POST", headers: { ...cookie(fixtures.managerToken), origin: baseUrl, "content-type": "application/json" }, body });
+    assert.equal(allowed.status, 200);
+    assert.deepEqual(await allowed.json(), { itemId: fixtures.requestItemId, reviewStatus: "accepted", scopeStatus: "accepted" });
     assert.equal(allowed.headers.get("cache-control"), "no-store");
   });
 
