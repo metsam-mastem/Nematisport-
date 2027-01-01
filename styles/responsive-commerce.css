@@ -113,3 +113,13 @@
 @media (prefers-reduced-motion:reduce) {
   .site *, .site *::before, .site *::after { scroll-behavior:auto!important; animation:none!important; transition:none!important; }
 }
+
+/* Product photography: preserve garment identity and source framing across devices. */
+.site .product-photo img { object-position: center 38%; }
+.site .product-photo:focus-visible { outline: 3px solid var(--ns-site-teal); outline-offset: 3px; }
+.site .product-info > div { min-width: 0; }
+.site .product-info h3 { overflow-wrap: anywhere; }
+@media (max-width:760px) {
+  .site .product-photo img { object-position: center 32%; }
+  .site .product-code,.site .product-brand,.site .product-number { max-width: calc(100% - 24px); }
+}
