@@ -19,6 +19,8 @@ const tableNames = [
   "cart_checkout_requests",
   "cart_checkout_request_items",
   "catalog_decisions",
+  "catalog_import_queue",
+  "catalog_import_queue_events",
   "ai_knowledge_sources",
   "ai_knowledge_chunks",
   "ai_conversations",
@@ -64,6 +66,9 @@ try {
     assert.equal(columnMap.get("rate_limits.reset_at")?.data_type, "bigint");
     assert.equal(columnMap.get("catalog_decisions.revision")?.data_type, "integer");
     assert.equal(columnMap.get("catalog_decisions.actor_id")?.is_nullable, "NO");
+    const queueColumns = await pool.query("SELECT table_name,column_name,data_type FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('catalog_import_queue','catalog_import_queue_events')");
+    assert.ok(queueColumns.rows.some((row) => row.table_name === "catalog_import_queue" && row.column_name === "fingerprint" && row.data_type === "text"));
+    assert.ok(queueColumns.rows.some((row) => row.table_name === "catalog_import_queue_events" && row.column_name === "queue_id"));
 
     const productId = randomUUID();
     const variantId = randomUUID();
